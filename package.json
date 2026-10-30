@@ -11,7 +11,7 @@
     "healthcheck": "node scripts/healthcheck.mjs",
     "check:build": "node scripts/check-build.mjs",
     "test:refresh": "node --test scripts/refresh.test.mjs",
-    "audit:production": "npm audit --omit=dev --audit-level=high"
+    "audit:production": "npm audit --omit=dev --audit-level=moderate"
   },
   "keywords": [],
   "author": "",
@@ -26,5 +26,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.154.0"
+  },
+  "overrides": {
+    "fflate": "0.7.5"
   }
 }
