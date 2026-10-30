@@ -15,3 +15,11 @@ Run `npm ci`, `npm run build`, then `npm run check:build` to check the generated
 `.github/workflows/static-site.yml` runs those checks on pull requests and pushes to `master` with read-only permissions. It does **not** deploy the site, refresh catalog data or make checkout requests.
 
 `npm run healthcheck` is a separate live-site diagnostic. It targets the configured public site and may check external links; it is **not** run in CI to avoid coupling source quality checks to unrelated network services.
+
+## Safe catalog metadata refresh
+
+Run `npm run refresh -- --dry-run` to preview changes to GitHub stars, last push date and license without touching listing files. Run `npm run refresh` to apply the validated changes. Set `GITHUB_TOKEN` only when additional GitHub API rate limit is needed; never commit it.
+
+The refresher uses a 10-second timeout for each GitHub API request and checks repository paths, star counts, timestamps and archived status. All fetches and validations must succeed before **any** listing is written. Files are then replaced individually using temporary files and renames. A filesystem write failure can still leave a partially completed batch, so inspect the reported error and review the diff before committing.
+
+`npm run test:refresh` runs only local synthetic API fixtures, including a dry-run and failed-request rollback check. It makes no real GitHub API calls and is enforced in `Static site quality` CI.
