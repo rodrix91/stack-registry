@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
 import { SITE, ANALYTICS } from '../config';
 import { t, type Lang } from '../i18n/ui';
 interface Props { title: string; description?: string; image?: string; jsonld?: object | object[]; lang?: Lang; noindex?: boolean }
@@ -19,9 +20,11 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.n
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex" />}
 <link rel="alternate" hreflang="en" href={canonical} /><link rel="alternate" hreflang="x-default" href={canonical} />
+<link rel="preload" href="/fonts/bricolage-grotesque-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/atkinson-hyperlegible-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
-<meta name="theme-color" content="#0a0b0a" /><meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0d1238" /><meta name="color-scheme" content="light" />
 <meta property="og:type" content="website" /><meta property="og:site_name" content={SITE.name} /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} /><meta property="og:image" content={ogImage} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={fullTitle} /><meta name="twitter:description" content={description} /><meta name="twitter:image" content={ogImage} />
 <script type="application/ld+json" set:html={JSON.stringify(ld)} />
@@ -29,18 +32,20 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.n
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site"><div class="wrap">
-  <a class="logo" href="/" aria-label={`${SITE.name} home`}><img src="/favicon.svg" width="28" height="28" alt="" />{SITE.name}</a>
-  <button class="btn sm menu-btn" aria-expanded="false" aria-controls="nav" id="menu">Menu</button>
-  <nav class="main" id="nav" aria-label="Main">{nav.map(([h, l]) => <a href={h} aria-current={path.startsWith(h) ? 'page' : undefined}>{l}</a>)}</nav>
-  <a class="btn sm primary cta" href="/submit/">{tr('cta.submit')}</a>
-</div></header>
+<div class="topbar"><a href="/"><Wordmark /></a><button class="menu" aria-expanded="false" aria-controls="rail" id="menu">Index</button></div>
+<aside class="rail" id="rail" aria-label="Site index">
+  <a href="/"><Wordmark /></a>
+  <nav aria-label="Main"><ol>{nav.map(([h, l], i) => <li><a href={h} aria-current={path.startsWith(h) ? 'page' : undefined}><span>0{i + 1}</span>{l}</a></li>)}</ol></nav>
+  <a class="submit" href="/submit/"><strong>{tr('cta.submit')} →</strong>Free review. Fast-track in 72h.</a>
+</aside>
+<div class="page">
 <main id="main"><slot /></main>
 <footer class="site"><div class="wrap"><div class="cols">
-  <div><a class="logo" href="/"><img src="/favicon.svg" width="24" height="24" alt="" />{SITE.name}</a><p style="margin-top:12px;max-width:340px">{SITE.tagline} Independent and reader-first: sponsored placements are always labelled.</p></div>
+  <div><Wordmark /><p style="margin-top:14px;max-width:340px">{SITE.tagline} Independent and reader-first: paid placements are always stamped.</p></div>
   <div><h2>Explore</h2><ul><li><a href="/directory/">Directory</a></li><li><a href="/stacks/">Starter stacks</a></li><li><a href="/finder/">Stack finder</a></li><li><a href="/newsletter/">Newsletter</a></li></ul></div>
   <div><h2>Makers</h2><ul><li><a href="/makers/">Pricing</a></li><li><a href="/submit/">Submit a tool</a></li><li><a href="/api/listings.json">JSON API</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
-  <div><h2>Company</h2><ul><li><a href="/about/">About &amp; method</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/rss.xml">RSS</a></li></ul></div>
-</div><p class="dim" style="margin-top:32px;font-size:.82rem">© {new Date().getFullYear()} {SITE.name}. Listings link to third-party projects owned by their maintainers.</p></div></footer>
-<script>const b=document.getElementById('menu'),n=document.getElementById('nav');b?.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',String(o))});</script>
+  <div><h2>Registry</h2><ul><li><a href="/about/">About &amp; method</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/rss.xml">RSS</a></li></ul></div>
+</div><p class="dim" style="margin-top:32px;font-size:.82rem">© {new Date().getFullYear()} {SITE.name}. Listed projects belong to their maintainers.</p></div></footer>
+</div>
+<script>const b=document.getElementById('menu'),n=document.getElementById('rail');b?.addEventListener('click',()=>{const o=n!.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'Close':'Index'});</script>
 </body></html>

@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ListingCard from '../../components/ListingCard.astro';
-import { getCollection } from 'astro:content';
+import Row from '../../components/Row.astro';
+import { listings } from '../../lib';
 import { CATEGORIES } from '../../data/taxonomy';
-export async function getStaticPaths() { const all = (await getCollection('listings')).map(e => e.data); return Object.keys(CATEGORIES).filter(c => all.some(l => l.category === c)).map(c => ({ params: { cat: c }, props: { items: all.filter(l => l.category === c).sort((a, b) => b.stars - a.stars), c } })); }
+export async function getStaticPaths() { const all = await listings(); return Object.keys(CATEGORIES).filter(c => all.some(l => l.category === c)).map(c => ({ params: { cat: c }, props: { items: all.filter(l => l.category === c).sort((a, b) => b.stars - a.stars), c } })); }
 const { items, c } = Astro.props; const v = CATEGORIES[c];
 ---
 <Base title={`Best ${v.name} MCP servers & agent tools`} description={`${v.blurb} ${items.length} curated listings with install configs from official docs.`}>
-<section style="padding-top:56px"><div class="wrap"><span class="eyebrow">Category</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">{v.name}</h1><p class="muted lede">{v.blurb}</p><div class="cards" style="margin-top:28px">{items.map(l => <ListingCard l={l} />)}</div></div></section>
+<section style="padding-top:56px"><div class="wrap"><span class="label">Drawer · {items.length} entries</span><h1 style="font-size:clamp(2.2rem,5vw,3.6rem);margin-top:12px">{v.name}</h1><p class="muted" style="font-size:1.15rem">{v.blurb}</p><div class="ledger" style="margin-top:28px">{items.map(l => <Row l={l} />)}</div></div></section>
 </Base>

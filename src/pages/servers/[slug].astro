@@ -1,43 +1,47 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
-import ListingCard from '../../components/ListingCard.astro';
-import { getCollection } from 'astro:content';
+import Row from '../../components/Row.astro';
+import { listings } from '../../lib';
 import { CATEGORIES, AUTH, fmtStars } from '../../data/taxonomy';
 import { SITE } from '../../config';
-export async function getStaticPaths() { const all = (await getCollection('listings')).map(e => e.data); return all.map(l => ({ params: { slug: l.slug }, props: { l, all } })); }
+export async function getStaticPaths() { const all = await listings(); return all.map(l => ({ params: { slug: l.slug }, props: { l, all } })); }
 const { l, all } = Astro.props;
-const related = all.filter(x => x.category === l.category && x.slug !== l.slug).slice(0, 3);
+const related = all.filter(x => x.category === l.category && x.slug !== l.slug).slice(0, 4);
 const cat = CATEGORIES[l.category];
 const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: l.name, description: l.description, applicationCategory: 'DeveloperApplication', operatingSystem: 'Cross-platform', url: `${SITE.url}/servers/${l.slug}/`, sameAs: l.readme, license: l.license !== 'NOASSERTION' ? l.license : undefined, author: { '@type': 'Organization', name: l.owner }, dateModified: l.pushed, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Directory', item: `${SITE.url}/directory/` }, { '@type': 'ListItem', position: 2, name: cat.name, item: `${SITE.url}/category/${l.category}/` }, { '@type': 'ListItem', position: 3, name: l.name }] }];
 ---
 <Base title={`${l.name} — install config & review`} description={`${l.name}: ${l.description}`.slice(0, 158)} image={`/og/${l.slug}.png`} jsonld={ld}>
-<section style="padding-top:48px"><div class="wrap">
-  <nav aria-label="Breadcrumb" class="dim" style="font:500 .82rem var(--mono)"><a href="/directory/">Directory</a> / <a href={`/category/${l.category}/`}>{cat.name}</a> / {l.name}</nav>
-  <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;margin-top:24px" class="detail">
-    <article>
-      <span class="badge">{l.kind === 'mcp-server' ? 'MCP server' : l.kind === 'skill-pack' ? 'Skill pack' : 'Framework'}</span>
-      <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:14px">{l.name}</h1>
-      <p class="lede muted" style="font-size:1.15rem">{l.description}</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 36px"><a class="btn primary" href={l.readme} rel="noopener">Official README ↗</a>{l.homepage && <a class="btn" href={l.homepage} rel="noopener">Website ↗</a>}</div>
-      <h2 style="font-size:1.4rem">Install</h2>
-      {l.configs.length ? <div style="display:grid;gap:14px">{l.configs.map(c => <CodeBlock label={c.client} code={c.code} />)}</div>
-        : <p class="muted">The maintainers document several install options (and they change often), so we link to the source instead of copying a snippet that could go stale. <a href={l.readme} rel="noopener">Read the install section →</a></p>}
-      <p class="dim" style="font-size:.85rem;margin-top:14px">Replace placeholder paths and keys with your own. Never paste real secrets into shared configs.</p>
-      <h2 style="font-size:1.4rem;margin-top:36px">Verification</h2>
-      <p class="muted">{l.verification}</p>
-    </article>
-    <aside><div class="panel" style="padding:22px"><dl class="kv">
-      <dt>Repo</dt><dd><a href={`https://github.com/${l.repo}`} rel="noopener">{l.repo}</a></dd>
-      <dt>Maintainer</dt><dd>{l.owner}</dd><dt>Stars</dt><dd>★ {fmtStars(l.stars)}{l.path && <span class="dim"> (monorepo)</span>}</dd>
-      <dt>Last commit</dt><dd>{l.pushed}</dd><dt>License</dt><dd>{l.license === 'NOASSERTION' ? 'See repo' : l.license}</dd>
-      <dt>Auth</dt><dd>{AUTH[l.auth]}</dd><dt>Checked</dt><dd>{l.verified}</dd>
-      <dt>Tags</dt><dd class="chips">{l.tags.map(t => <a class="chip" href={`/directory/?q=${t}`}>{t}</a>)}</dd>
-    </dl></div>
-    <p class="dim" style="font-size:.85rem;margin-top:14px">Maintain this project? <a href="/submit/">Request a correction</a> or <a href="/makers/">feature it</a>.</p></aside>
-  </div>
-  {related.length > 0 && <div style="margin-top:64px"><h2 style="font-size:1.4rem">More in {cat.name}</h2><div class="cards">{related.map(r => <ListingCard l={r} />)}</div></div>}
+<section style="padding-top:40px"><div class="wrap">
+  <nav aria-label="Breadcrumb" class="mono dim" style="font-size:.8rem"><a href="/directory/">Ledger</a> / <a href={`/category/${l.category}/`}>{cat.name}</a> / {l.rid}</nav>
+  <article class="sheet" style="margin-top:22px;box-shadow:10px 10px 0 var(--ink)">
+    <header style="display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:start;padding:32px;border-bottom:1.5px solid var(--ink)" class="entryhead">
+      <div style="font:700 clamp(2.4rem,6vw,4.4rem)/.9 var(--display);color:var(--cobalt);letter-spacing:-.04em">{l.rid.slice(3)}</div>
+      <div><span class="label">{l.kind === 'mcp-server' ? 'MCP server' : l.kind === 'skill-pack' ? 'Skill pack' : 'Framework'} · {cat.name}</span>
+        <h1 style="font-size:clamp(2rem,4.4vw,3.4rem);margin:10px 0">{l.name}</h1><p class="muted" style="font-size:1.12rem;margin:0">{l.description}</p></div>
+      <span class="stamp">Checked {l.verified}</span>
+    </header>
+    <div class="entrybody" style="display:grid;grid-template-columns:minmax(0,1fr) 300px">
+      <div style="padding:32px;border-right:1.5px solid var(--ink)">
+        <h2 style="font-size:1.5rem">Install</h2>
+        {l.configs.length ? <div style="display:grid;gap:16px">{l.configs.map(c => <CodeBlock label={c.client} code={c.code} />)}</div>
+          : <p class="muted">The maintainers document several install options and change them often, so we link to the source instead of copying a snippet that could go stale. <a href={l.readme} rel="noopener">Read the install section →</a></p>}
+        <p class="dim" style="font-size:.88rem;margin-top:14px">Replace placeholder paths and keys with your own. Never paste real secrets into shared configs.</p>
+        <h2 style="font-size:1.5rem;margin-top:34px">Verification note</h2><p class="muted">{l.verification}</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:22px"><a class="btn primary" href={l.readme} rel="noopener">Official README ↗</a>{l.homepage && <a class="btn" href={l.homepage} rel="noopener">Website ↗</a>}</div>
+      </div>
+      <dl class="spec" style="margin:0;padding:24px 24px 28px;border-top:0;grid-template-columns:96px 1fr;align-content:start;font-size:.94rem">
+        <dt>Repo</dt><dd style="overflow-wrap:anywhere"><a href={`https://github.com/${l.repo}`} rel="noopener">{l.repo}</a></dd>
+        <dt>Maintainer</dt><dd>{l.owner}</dd><dt>Stars</dt><dd>★ {fmtStars(l.stars)}{l.path && <span class="dim"> (monorepo)</span>}</dd>
+        <dt>Commit</dt><dd>{l.pushed}</dd><dt>License</dt><dd>{l.license === 'NOASSERTION' ? 'See repo' : l.license}</dd>
+        <dt>Auth</dt><dd>{AUTH[l.auth]}</dd>
+        <dt>Tags</dt><dd class="chips">{l.tags.map(t => <a class="chip" href={`/directory/?q=${t}`}>{t}</a>)}</dd>
+      </dl>
+    </div>
+  </article>
+  <p class="dim" style="font-size:.9rem;margin-top:24px">Maintain this project? <a href="/submit/">Request a correction</a> or <a href="/makers/">feature it</a>.</p>
+  {related.length > 0 && <div style="margin-top:48px"><div class="head"><h2 style="font-size:1.5rem">Same drawer: {cat.name}</h2></div><div class="ledger">{related.map(r => <Row l={r} />)}</div></div>}
 </div></section>
-<style>@media (max-width:900px){.detail{grid-template-columns:1fr!important}}</style>
+<style>@media (max-width:900px){.entryhead{grid-template-columns:1fr!important;padding:22px!important}.entrybody{grid-template-columns:minmax(0,1fr)!important}.entrybody>div{border-right:0!important;border-bottom:1.5px solid var(--ink);padding:22px!important}}</style>
 </Base>

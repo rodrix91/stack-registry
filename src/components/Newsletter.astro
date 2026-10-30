@@ -1,12 +1,11 @@
 ---
 import { NEWSLETTER, SITE } from '../config';
-const action = NEWSLETTER.action || `mailto:${SITE.email}?subject=Subscribe`;
-const isMail = !NEWSLETTER.action;
+const isMail = !NEWSLETTER.action; const action = NEWSLETTER.action || `mailto:${SITE.email}?subject=Subscribe`;
 ---
-<div class="panel" style="display:grid;gap:12px">
-  <span class="eyebrow">Weekly · free</span>
+<div class="sheet" style="padding:32px;display:grid;gap:12px;box-shadow:8px 8px 0 var(--cobalt)">
+  <span class="label">The Weekly Index · free</span>
   <h2 style="margin:0">One email. The agent tools worth installing this week.</h2>
-  <p class="muted" style="margin:0">New and updated MCP servers, one starter stack, and what broke. No spam, unsubscribe in one click.</p>
+  <p class="muted" style="margin:0">New and updated MCP servers, one starter stack, and what broke. Unsubscribe in one click.</p>
   {isMail ? <a class="btn primary" style="justify-self:start" href={action}>Subscribe by email</a> :
-  <form class="search" action={action} method={NEWSLETTER.method} style="margin:0"><label class="sr" for="nl-email">Email address</label><input id="nl-email" type="email" name={NEWSLETTER.emailField} required placeholder="you@domain.com" autocomplete="email" /><button class="btn primary" type="submit">Subscribe</button></form>}
+  <form class="bigsearch" action={action} method={NEWSLETTER.method}><label class="sr" for="nl-email">Email address</label><input id="nl-email" type="email" name={NEWSLETTER.emailField} required placeholder="you@domain.com" autocomplete="email" /><button class="btn primary" type="submit">Subscribe</button></form>}
 </div>

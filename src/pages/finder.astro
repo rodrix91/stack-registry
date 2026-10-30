@@ -2,9 +2,9 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Stack finder — describe your goal, get tools" description="Describe what you're building and get a recommended set of MCP servers and agent tools. Runs entirely in your browser.">
-<section style="padding-top:56px"><div class="wrap" style="max-width:860px"><span class="eyebrow">✦ Stack finder</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">What are you building?</h1>
-<p class="muted lede">Describe your goal in plain words. We match it against every listing's tags, category and description — privately, in your browser.</p>
-<form id="finder" class="search" role="search"><label class="sr" for="goal">Your goal</label><input id="goal" placeholder="e.g. a SaaS with postgres auth that I test in the browser" /><button class="btn primary">Find tools</button></form>
+<section style="padding-top:56px"><div class="wrap" style="max-width:860px"><span class="label">Stack finder · runs in your browser</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">What are you building?</h1>
+<p class="muted" style="font-size:1.15rem">Describe your goal in plain words. We match it against every listing's tags, category and description — privately, in your browser.</p>
+<form id="finder" class="bigsearch" role="search"><label class="sr" for="goal">Your goal</label><input id="goal" placeholder="e.g. a SaaS with postgres auth that I test in the browser" /><button class="btn primary">Find tools</button></form>
 <div class="chips" style="margin-top:14px">{['debug production errors in my next.js app','scrape websites for research','make a unity game prototype','turn figma designs into react'].map(x => <button class="chip ex" type="button">{x}</button>)}</div>
 <div id="out" aria-live="polite" style="margin-top:32px"></div></div></section>
 <script>
@@ -16,8 +16,8 @@ async function go(){data??=await (await fetch('/api/listings.json')).json().then
  const scored=data!.map(l=>{const hay=(l.name+' '+l.description).toLowerCase();let s=cats.has(l.category)?3:0;for(const w of words){if(l.tags.some(t=>t.startsWith(w)))s+=3;else if(hay.includes(w))s+=1}return{l,s:s+Math.log10(l.stars+1)/10}}).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s);
  const picked:L[]=[];const used=new Set<string>();for(const{l}of scored){if(picked.length>=5)break;if(used.has(l.category)&&picked.length<3)continue;used.add(l.category);picked.push(l)}
  out.innerHTML='';if(!picked.length){out.innerHTML='<p class="muted">No strong match. Try different words or <a href="/directory/">browse the directory</a>.</p>';return}
- const h=document.createElement('h2');h.textContent='Suggested stack';h.style.fontSize='1.4rem';out.append(h);const g=document.createElement('div');g.className='cards';
- for(const l of picked){const a=document.createElement('a');a.className='card';a.href='/servers/'+l.slug+'/';const t=document.createElement('h3');t.textContent=l.name;const p=document.createElement('p');p.textContent=l.description;a.append(t,p);g.append(a)}out.append(g);
+ const h=document.createElement('h2');h.textContent='Suggested stack';h.style.fontSize='1.4rem';out.append(h);const g=document.createElement('div');g.className='ledger';
+ picked.forEach((l,i)=>{const a=document.createElement('a');a.className='row';a.style.gridTemplateColumns='60px 1fr';a.href='/servers/'+l.slug+'/';const n=document.createElement('span');n.className='id';n.textContent='#'+(i+1);const w=document.createElement('span');const t=document.createElement('span');t.className='nm';t.textContent=l.name;const p=document.createElement('span');p.className='ds';p.textContent=l.description;w.append(t,p);a.append(n,w);g.append(a)});out.append(g);
  const n=document.createElement('p');n.className='dim';n.style.marginTop='16px';n.textContent='Matching is keyword-based and runs locally. Always read each tool\'s README before installing.';out.append(n)}
 document.getElementById('finder')!.addEventListener('submit',e=>{e.preventDefault();go()});document.querySelectorAll<HTMLButtonElement>('.ex').forEach(b=>b.addEventListener('click',()=>{inp.value=b.textContent!;go()}));
 </script>

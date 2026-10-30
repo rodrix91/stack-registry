@@ -4,8 +4,8 @@ import { SUBMIT, SITE } from '../config';
 import { CATEGORIES } from '../data/taxonomy';
 ---
 <Base title="Submit a tool" description="Submit an MCP server, agent skill or starter stack to Stack Registry. Free review, or fast-track in 72 hours.">
-<section style="padding-top:56px"><div class="wrap"><span class="eyebrow">Submit</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">Submit a tool</h1>
-<p class="muted lede">Free listings are reviewed in order. Need it faster? <a href="/makers/">Fast-track review</a>.</p>
+<section style="padding-top:56px"><div class="wrap"><span class="label">Submit</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">Submit a tool</h1>
+<p class="muted" style="font-size:1.15rem">Free listings are reviewed in order. Need it faster? <a href="/makers/">Fast-track review</a>.</p>
 <form class="stack" id="submit" action={SUBMIT.action || '#'} method="post" data-mail={SITE.email}>
  <label>Tool name<input name="name" required maxlength="80" /></label>
  <label>Repository URL<input name="repo" type="url" required placeholder="https://github.com/owner/repo" pattern="https://.+" /></label>

@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import ListingCard from '../components/ListingCard.astro';
-import { getCollection } from 'astro:content';
+import Row from '../components/Row.astro';
+import { listings } from '../lib';
 import { CATEGORIES, AUTH } from '../data/taxonomy';
-const all = (await getCollection('listings')).map(e => e.data).sort((a, b) => b.stars - a.stars);
+const all = await listings();
 ---
 <Base title="Directory of MCP servers & agent tools" description={`Search ${all.length} MCP servers, agent skills and frameworks by category and auth type, with install configs from official docs.`}>
 <section style="padding-top:56px"><div class="wrap">
-  <span class="eyebrow">Directory</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">All tools</h1>
+  <span class="label">The ledger</span><h1 style="font-size:clamp(2.2rem,5vw,3.6rem);margin-top:12px">All {all.length} entries</h1>
   <div class="filters" role="search">
     <label class="q"><span class="sr">Search</span><input id="f-q" type="search" placeholder="Search name, tag or description" /></label>
     <label><span class="sr">Category</span><select id="f-cat"><option value="">All categories</option>{Object.entries(CATEGORIES).map(([k, v]) => <option value={k}>{v.name}</option>)}</select></label>
@@ -15,7 +15,7 @@ const all = (await getCollection('listings')).map(e => e.data).sort((a, b) => b.
     <label><span class="sr">Sort</span><select id="f-sort"><option value="stars">Most stars</option><option value="name">A–Z</option></select></label>
   </div>
   <h2 class="sr">Results</h2><p class="dim" id="count" aria-live="polite">{all.length} results</p>
-  <div class="cards" id="list">{all.map(l => <ListingCard l={l} />)}</div>
+  <div class="ledger"><div class="row ledger-h" aria-hidden="true"><span>No.</span><span>Entry</span><span>Drawer</span><span class="au">Auth</span><span style="text-align:right">Stars</span></div><div id="list">{all.map(l => <Row l={l} />)}</div></div>
   <p id="empty" hidden class="muted">No match. Try the <a href="/finder/">stack finder</a> or <a href="/submit/">suggest a tool</a>.</p>
 </div></section>
 <script>
@@ -24,7 +24,7 @@ const p=new URLSearchParams(location.search);$('f-q').value=p.get('q')||'';$('f-
 cards.forEach((c,i)=>c.dataset.i=String(i));
 function run(){const q=$('f-q').value.toLowerCase().trim().split(/\s+/).filter(Boolean),cat=$('f-cat').value,auth=$('f-auth').value;let n=0;
  for(const c of cards){const ok=(!cat||c.dataset.cat===cat)&&(!auth||c.dataset.auth===auth)&&q.every(w=>c.dataset.text!.includes(w));c.hidden=!ok;if(ok)n++}
- const sorted=$('f-sort').value==='name'?[...cards].sort((a,b)=>a.querySelector('h3')!.textContent!.localeCompare(b.querySelector('h3')!.textContent!)):[...cards].sort((a,b)=>+a.dataset.i!-+b.dataset.i!);sorted.forEach(c=>list.appendChild(c));
+ const sorted=$('f-sort').value==='name'?[...cards].sort((a,b)=>a.querySelector('.nm')!.textContent!.localeCompare(b.querySelector('.nm')!.textContent!)):[...cards].sort((a,b)=>+a.dataset.i!-+b.dataset.i!);sorted.forEach(c=>list.appendChild(c));
  $('count').textContent=n+' result'+(n===1?'':'s');$('empty').hidden=n>0;
  const u=new URLSearchParams();if($('f-q').value)u.set('q',$('f-q').value);if(cat)u.set('category',cat);if(auth)u.set('auth',auth);history.replaceState(null,'',u.toString()?'?'+u:location.pathname)}
 ['f-q','f-cat','f-auth','f-sort'].forEach(i=>$(i).addEventListener('input',run));run();

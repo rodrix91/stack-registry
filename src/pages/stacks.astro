@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
+import { listings } from '../lib';
 import { STACKS } from '../data/stacks';
-const all = (await getCollection('listings')).map(e => e.data);
+const all = await listings();
 ---
 <Base title="Starter stacks for AI coding agents" description="Opinionated MCP server combinations for common goals: full-stack apps, debugging, research, game dev and design-to-code.">
-<section style="padding-top:56px"><div class="wrap"><span class="eyebrow">Starter stacks</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">Proven combinations, not just lists.</h1><p class="muted lede">Each stack is a small set of tools that work well together for one goal. Install only what you need.</p>
-<div style="display:grid;gap:16px;margin-top:32px">{STACKS.map(s => <article class="panel" id={s.slug}><div class="split" style="align-items:start"><div><h2 style="font-size:1.5rem">{s.name}</h2><p>{s.goal}</p><p class="muted">{s.why}</p></div><ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">{s.items.map(i => { const l = all.find(x => x.slug === i); return l && <li><a class="card" style="padding:14px" href={`/servers/${l.slug}/`}><strong>{l.name}</strong><span class="dim" style="font-size:.85rem">{l.description.slice(0, 90)}</span></a></li>; })}</ul></div></article>)}</div></div></section>
+<section style="padding-top:56px"><div class="wrap"><span class="label">Starter stacks</span><h1 style="font-size:clamp(2.2rem,5vw,3.6rem);margin-top:12px">Proven combinations, not just lists.</h1><p class="muted" style="font-size:1.15rem">Each stack is a small set of tools that work well together for one goal. Install only what you need.</p>
+<div style="display:grid;gap:16px;margin-top:32px">{STACKS.map(s => <article class="sheet" style="padding:28px" id={s.slug}><div class="stackgrid"><div><span class="stamp">Stack {s.items.length} tools</span><h2 style="font-size:1.7rem;margin-top:14px">{s.name}</h2><p>{s.goal}</p><p class="muted">{s.why}</p></div><ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">{s.items.map(i => { const l = all.find(x => x.slug === i); return l && <li><a class="row" style="grid-template-columns:64px 1fr;padding:10px 6px" href={`/servers/${l.slug}/`}><span class="id">{l.rid}</span><span><span class="nm">{l.name}</span><span class="ds">{l.description}</span></span></a></li>; })}</ul></div></article>)}</div></div></section>
+<style>.stackgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:28px}@media (max-width:900px){.stackgrid{grid-template-columns:1fr}}</style>
 </Base>
