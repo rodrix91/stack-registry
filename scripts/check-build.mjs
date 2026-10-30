@@ -39,6 +39,9 @@ if (existsSync(output('api/listings.json'))) {
       const slugs = entries.map((entry) => entry.slug);
       check(slugs.every((slug) => typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)), 'listing slugs are URL-safe');
       check(new Set(slugs).size === slugs.length, 'listing slugs are unique');
+      check(entries.every((entry) => typeof entry.archived === 'boolean'), 'all API listings expose explicit archive status');
+      const firstArchived = entries.findIndex((entry) => entry.archived);
+      check(firstArchived === -1 || entries.slice(firstArchived).every((entry) => entry.archived), 'archived listings sort after all active listings');
       for (const slug of slugs.filter((x) => typeof x === 'string')) {
         check(existsSync(output(`servers/${slug}/index.html`)), `listing page generated: ${slug}`);
       }
