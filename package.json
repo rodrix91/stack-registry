@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0 --port 4321",
     "refresh": "node scripts/refresh.mjs",
-    "healthcheck": "node scripts/healthcheck.mjs"
+    "healthcheck": "node scripts/healthcheck.mjs",
+    "check:build": "node scripts/check-build.mjs"
   },
   "keywords": [],
   "author": "",
