@@ -14,12 +14,14 @@ export function updatedListing(listing, metadata) {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
     throw new Error('GitHub response is not an object');
   }
-  if (metadata.archived !== undefined && typeof metadata.archived !== 'boolean') {
-    throw new Error('GitHub response has an invalid archived flag');
+  // The GitHub repository API always includes a boolean archived flag. Missing
+  // data must fail closed rather than reclassifying an archived listing as active.
+  if (typeof metadata.archived !== 'boolean') {
+    throw new Error('GitHub response is missing a valid archived flag');
   }
   // Archived upstream repos stay listed but are flagged (badge + excluded from picks/ranking).
   // The field is only written when true, or to clear a previously set flag.
-  const archived = metadata.archived === true;
+  const archived = metadata.archived;
   if (!Number.isSafeInteger(metadata.stargazers_count) || metadata.stargazers_count < 0) {
     throw new Error('GitHub response has an invalid star count');
   }
