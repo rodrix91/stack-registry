@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { PRICING, CHECKOUT, SITE } from '../config';
+import { PRICING, CHECKOUT, CHECKOUT_GUMROAD, SITE } from '../config';
 const faq = [
  ['Is a free listing really free?', 'Yes. Submit any open MCP server or agent tool and we review it in order. Paid options only change speed and placement, never whether a good tool gets listed.'],
  ['Does paying change your review?', 'No. Paid listings go through the same checks. Featured and sponsored placements are always visibly labelled.'],
@@ -11,6 +11,7 @@ const faq = [
 ];
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 const href = (id: string, name: string) => (CHECKOUT as Record<string, string>)[id] || (SITE.email ? `mailto:${SITE.email}?subject=${encodeURIComponent(name)}` : '');
+const gum = (id: string) => (CHECKOUT_GUMROAD as Record<string, string>)[id] || '';
 ---
 <Base title="For makers — get your MCP server in front of builders" description="Fast-track review, featured listings and weekly sponsorships for MCP server and agent tool makers. Simple pricing, always labelled." jsonld={ld}>
 <section style="padding-top:64px"><div class="wrap">
@@ -19,9 +20,9 @@ const href = (id: string, name: string) => (CHECKOUT as Record<string, string>)[
  <div style="margin-top:44px">{PRICING.map((p, i) => { const hl = 'highlight' in p && p.highlight; return <div class={`ticket ${hl ? 'hl' : ''}`}>
   <div><span class="label" style={hl ? 'color:#c9ccff' : ''}>Ticket 0{i + 1}</span><h2 style="font-size:1.6rem;margin-top:10px">{p.name}</h2>{hl && <span class="stamp" style="color:#fff">Recommended</span>}</div>
   <div><p class="muted" style="font-size:1.05rem">{p.blurb}</p><ul>{p.features.map(f => <li>{f}</li>)}</ul></div>
-  <div class="stub"><div><span class="amount">{p.price}</span> <span class={hl ? '' : 'dim'}>{p.cadence}</span></div>{href(p.id, p.name) ? <a class={`btn ${hl ? '' : 'primary'}`} style="justify-content:center" href={href(p.id, p.name)} rel="noopener">Get {p.name.toLowerCase()}</a> : <span class={hl ? '' : 'dim'} style="font-weight:600">Checkout opening soon</span>}</div>
+  <div class="stub"><div><span class="amount">{p.price}</span> <span class={hl ? '' : 'dim'}>{p.cadence}</span></div>{href(p.id, p.name) ? <a class={`btn ${hl ? '' : 'primary'}`} style="justify-content:center" href={href(p.id, p.name)} rel="noopener">Get {p.name.toLowerCase()}</a> : <span class={hl ? '' : 'dim'} style="font-weight:600">Checkout opening soon</span>}{gum(p.id) && <a class="gumroad" href={gum(p.id)} rel="noopener" style={`display:block;text-align:center;margin-top:8px;font-size:.85rem;${hl ? 'color:#fff' : ''}`}>Also on Gumroad{p.id === 'sponsorship' ? ' (one-time, 1 week)' : ''}</a>}</div>
  </div>; })}</div>
- <p class="dim" style="margin-top:8px;font-size:.9rem">Prices in USD. Paid placements are not on sale yet; checkout opens soon. Free listings stay available via <a href="/submit/">the submit form</a>.</p>
+ <p class="dim" style="margin-top:8px;font-size:.9rem">Prices in USD. Checkout runs on Whop, with a Gumroad mirror if you prefer it. Free listings stay available via <a href="/submit/">the submit form</a>.</p>
 </div></section>
 <section><div class="wrap" style="max-width:820px"><div class="head"><h2>Questions, answered</h2></div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
 </Base>

@@ -14,6 +14,12 @@ export const CHECKOUT = {
   featured: 'https://whop.com/checkout/plan_MGSwS0lLOUZYn',       // $149 / month featured slot (subscription)
   sponsorship: 'https://whop.com/checkout/plan_fdADqIsvT9qmj',    // $99 / week newsletter + homepage sponsor
 };
+export const CHECKOUT_GUMROAD = {
+  // Secondary mirror checkout: Gumroad (Rodrix Lab). Whop stays primary.
+  fastTrack: 'https://rodrix91.gumroad.com/l/goykz',    // $59 one-time fast-track review
+  featured: 'https://rodrix91.gumroad.com/l/vrwyhr',    // $149 featured slot
+  sponsorship: 'https://rodrix91.gumroad.com/l/oizzdi', // $99 sponsor, one-time (1 week)
+};
 export const NEWSLETTER = {
   // TODO(rodrigo): provider form action (e.g. Buttondown/beehiiv/Kit embed URL). Empty => mailto fallback.
   action: '',

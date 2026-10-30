@@ -9,7 +9,7 @@
   "local",
   "files"
  ],
- "description": "Model Context Protocol Servers",
+ "description": "Official reference MCP server for reading, writing and searching local files within allowed directories.",
  "stars": 91701,
  "pushed": "2026-10-29",
  "license": "NOASSERTION",

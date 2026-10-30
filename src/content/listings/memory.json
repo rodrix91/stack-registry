@@ -8,7 +8,7 @@
   "memory",
   "knowledge-graph"
  ],
- "description": "Model Context Protocol Servers",
+ "description": "Official reference MCP server providing persistent memory as a local knowledge graph of entities and relations.",
  "stars": 91701,
  "pushed": "2026-10-29",
  "license": "NOASSERTION",

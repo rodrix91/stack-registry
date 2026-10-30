@@ -8,7 +8,7 @@
   "git",
   "version-control"
  ],
- "description": "Model Context Protocol Servers",
+ "description": "Official reference MCP server for reading and manipulating local Git repositories (status, diff, log, commit).",
  "stars": 91701,
  "pushed": "2026-10-29",
  "license": "NOASSERTION",

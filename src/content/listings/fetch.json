@@ -9,7 +9,7 @@
   "fetch",
   "markdown"
  ],
- "description": "Model Context Protocol Servers",
+ "description": "Official reference MCP server that fetches a URL and converts the page to Markdown for LLM context.",
  "stars": 91701,
  "pushed": "2026-10-29",
  "license": "NOASSERTION",

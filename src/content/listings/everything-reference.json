@@ -8,7 +8,7 @@
   "reference",
   "testing"
  ],
- "description": "Model Context Protocol Servers",
+ "description": "Official MCP test server that exercises every protocol feature (tools, resources, prompts) for client builders.",
  "stars": 91701,
  "pushed": "2026-10-29",
  "license": "NOASSERTION",
