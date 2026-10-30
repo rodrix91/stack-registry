@@ -3,6 +3,6 @@ import { CATEGORIES, AUTH, fmtStars } from '../data/taxonomy';
 const { l, stamp } = Astro.props;
 ---
 <a class="tile" href={`/servers/${l.slug}/`}><span class="tab">{CATEGORIES[l.category]?.name}</span>
- <div class="sheet ruled" style="border-top-left-radius:0"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><span class="id">{l.rid}</span>{stamp && <span class={`stamp ${stamp === 'Featured' ? 'paid' : ''}`}>{stamp}</span>}</div>
+ <div class="sheet ruled" style="border-top-left-radius:0"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><span class="id">{l.rid}</span>{stamp && <span class={`stamp ${stamp === 'Featured' ? 'paid' : ''}`}>{stamp}</span>}{l.archived && <span class="stamp archived" title="The upstream GitHub repository is archived (read-only).">Archived upstream</span>}</div>
  <h3 style="margin:10px 0 0">{l.name}</h3><p style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{l.description}</p>
  <p class="mono" style="font-size:.78rem;color:var(--ink3);margin-top:12px">★ {fmtStars(l.stars)} · {AUTH[l.auth]}</p></div></a>

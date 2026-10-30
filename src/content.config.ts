@@ -10,6 +10,7 @@ const listings = defineCollection({
     license: z.string(), owner: z.string(), homepage: z.string().default(''), readme: z.string().url(),
     configs: z.array(z.object({ client: z.string(), language: z.string(), code: z.string() })),
     verified: z.string(), verification: z.string(),
+    archived: z.boolean().default(false),
   }),
 });
 export const collections = { listings };

@@ -14,9 +14,12 @@ export function updatedListing(listing, metadata) {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
     throw new Error('GitHub response is not an object');
   }
-  if (metadata.archived === true) {
-    throw new Error('upstream repository is archived; review manually');
+  if (metadata.archived !== undefined && typeof metadata.archived !== 'boolean') {
+    throw new Error('GitHub response has an invalid archived flag');
   }
+  // Archived upstream repos stay listed but are flagged (badge + excluded from picks/ranking).
+  // The field is only written when true, or to clear a previously set flag.
+  const archived = metadata.archived === true;
   if (!Number.isSafeInteger(metadata.stargazers_count) || metadata.stargazers_count < 0) {
     throw new Error('GitHub response has an invalid star count');
   }
@@ -33,5 +36,6 @@ export function updatedListing(listing, metadata) {
     pushed: pushedAt.slice(0, 10),
     license,
     description: listing.description || upstreamDescription,
+    ...(archived || 'archived' in listing ? { archived } : {}),
   };
 }

@@ -19,5 +19,6 @@
  "configs": [],
  "verified": "2026-10-30",
  "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
- "kind": "mcp-server"
+ "kind": "mcp-server",
+ "archived": true
 }

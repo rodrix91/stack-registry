@@ -13,7 +13,7 @@ const SYN:Record<string,string[]>={database:['db','postgres','sql','data','supab
 let data:L[]|null=null;const out=document.getElementById('out')!,inp=document.getElementById('goal') as HTMLInputElement;
 async function go(){data??=await (await fetch('/api/listings.json')).json().then(j=>j.listings);const words=inp.value.toLowerCase().split(/[^a-z0-9.]+/).filter(w=>w.length>2);if(!words.length){out.textContent='Type a goal to get suggestions.';return}
  const cats=new Set(Object.entries(SYN).filter(([c,s])=>words.some(w=>c.startsWith(w)||s.some(x=>x.startsWith(w)||w.startsWith(x)))).map(([c])=>c));
- const scored=data!.map(l=>{const hay=(l.name+' '+l.description).toLowerCase();let s=cats.has(l.category)?3:0;for(const w of words){if(l.tags.some(t=>t.startsWith(w)))s+=3;else if(hay.includes(w))s+=1}return{l,s:s+Math.log10(l.stars+1)/10}}).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s);
+ const scored=data!.filter(l=>!l.archived).map(l=>{const hay=(l.name+' '+l.description).toLowerCase();let s=cats.has(l.category)?3:0;for(const w of words){if(l.tags.some(t=>t.startsWith(w)))s+=3;else if(hay.includes(w))s+=1}return{l,s:s+Math.log10(l.stars+1)/10}}).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s);
  const picked:L[]=[];const used=new Set<string>();for(const{l}of scored){if(picked.length>=5)break;if(used.has(l.category)&&picked.length<3)continue;used.add(l.category);picked.push(l)}
  out.innerHTML='';if(!picked.length){out.innerHTML='<p class="muted">No strong match. Try different words or <a href="/directory/">browse the directory</a>.</p>';return}
  const h=document.createElement('h2');h.textContent='Suggested stack';h.style.fontSize='1.4rem';out.append(h);const g=document.createElement('div');g.className='ledger';

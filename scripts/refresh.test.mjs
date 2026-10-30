@@ -10,6 +10,12 @@ import { updatedListing, validateRepository } from './refresh-core.mjs';
 const listing = { repo: 'acme/one', slug: 'one', stars: 1, pushed: '2026-01-01', license: 'MIT', description: 'Curated summary' };
 const metadata = { stargazers_count: 9, pushed_at: '2026-10-29T12:30:00Z', license: { spdx_id: 'Apache-2.0' }, description: 'Upstream summary', archived: false };
 
+test('archived upstream repos are flagged, not rejected', () => {
+  assert.equal(updatedListing(listing, { ...metadata, archived: true }).archived, true);
+  assert.equal(updatedListing({ ...listing, archived: true }, metadata).archived, false);
+  assert.equal('archived' in updatedListing(listing, metadata), false);
+});
+
 test('validated metadata updates only expected fields', () => {
   assert.equal(validateRepository(listing.repo), 'acme/one');
   assert.deepEqual(updatedListing(listing, metadata), { ...listing, stars: 9, pushed: '2026-10-29', license: 'Apache-2.0' });
@@ -22,7 +28,7 @@ test('invalid repository paths and incomplete API metadata fail safely', () => {
     assert.throws(() => validateRepository(repo), /GitHub owner\/repository/);
   }
   for (const invalid of [
-    { ...metadata, archived: true },
+    { ...metadata, archived: 'yes' },
     { ...metadata, stargazers_count: -1 },
     { ...metadata, stargazers_count: '9' },
     { ...metadata, pushed_at: null },

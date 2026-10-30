@@ -47,6 +47,8 @@ p{margin:0 0 1em}.muted{color:var(--ink2)}.dim{color:var(--ink3)}
 .ruled{background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
 .stamp{display:inline-block;font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;border:1.5px solid currentColor;padding:6px 8px;border-radius:3px;transform:rotate(-2deg);color:var(--cobalt)}
 .stamp.paid{color:#9b2c8a}
+.stamp.archived{color:var(--ink3);transform:none}
+.tagarch{display:inline-block;margin-left:8px;font:500 .66rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);border:1px solid currentColor;border-radius:3px;padding:3px 5px;vertical-align:middle}
 .tab{display:inline-block;font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px 6px;border:1.5px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;background:var(--sky)}
 section{padding:64px 0}
 .head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:28px}

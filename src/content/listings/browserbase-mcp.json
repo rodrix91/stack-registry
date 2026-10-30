@@ -26,5 +26,6 @@
  ],
  "verified": "2026-10-30",
  "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
- "kind": "mcp-server"
+ "kind": "mcp-server",
+ "archived": true
 }

@@ -27,6 +27,7 @@ for (const filename of files) {
     });
     if (!response.ok) throw new Error(`GitHub API HTTP ${response.status}`);
     const next = updatedListing(listing, await response.json());
+    if (next.archived && !listing.archived) console.log(`${filename}: archived upstream -> archived: true`);
     if (JSON.stringify(listing) !== JSON.stringify(next)) {
       changes.push({ filePath, content: JSON.stringify(next, null, 1) });
     }

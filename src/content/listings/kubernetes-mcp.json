@@ -9,7 +9,7 @@
   "containers",
   "devops"
  ],
- "description": "Model Context Protocol (MCP) server for Kubernetes and OpenShift",
+ "description": "Native Go MCP server for Kubernetes and OpenShift: CRUD on any resource, pod logs/exec, events, Helm releases and Tekton pipelines, no kubectl required.",
  "stars": 2207,
  "pushed": "2026-10-30",
  "license": "Apache-2.0",

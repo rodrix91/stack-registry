@@ -20,7 +20,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', 
       <div style="font:700 clamp(2.4rem,6vw,4.4rem)/.9 var(--display);color:var(--cobalt);letter-spacing:-.04em">{l.rid.slice(3)}</div>
       <div><span class="label">{l.kind === 'mcp-server' ? 'MCP server' : l.kind === 'skill-pack' ? 'Skill pack' : 'Framework'} · {cat.name}</span>
         <h1 style="font-size:clamp(2rem,4.4vw,3.4rem);margin:10px 0">{l.name}</h1><p class="muted" style="font-size:1.12rem;margin:0">{l.description}</p></div>
-      <span class="stamp">Checked {l.verified}</span>
+      <span style="display:grid;gap:10px;justify-items:end"><span class="stamp">Checked {l.verified}</span>{l.archived && <span class="stamp archived" title="The upstream GitHub repository is archived (read-only).">Archived upstream</span>}</span>
     </header>
     <div class="entrybody" style="display:grid;grid-template-columns:minmax(0,1fr) 300px">
       <div style="padding:32px;border-right:1.5px solid var(--ink)">
