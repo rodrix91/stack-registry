@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Validate generated artifacts without calling a live website or external APIs.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = 'dist';
+const failures = [];
+const check = (condition, message) => {
+  console.log(`${condition ? 'PASS' : 'FAIL'} ${message}`);
+  if (!condition) failures.push(message);
+};
+const output = (path) => join(root, path);
+const required = [
+  'index.html',
+  'directory/index.html',
+  'llms.txt',
+  'llms-full.txt',
+  'api/listings.json',
+  'rss.xml',
+  'robots.txt',
+  'sitemap-index.xml',
+  '_headers',
+];
+
+for (const path of required) check(existsSync(output(path)), `generated ${path}`);
+
+if (existsSync(output('index.html'))) {
+  const home = readFileSync(output('index.html'), 'utf8');
+  check(/<html\b/i.test(home) && /<title\b/i.test(home), 'homepage has HTML and a title');
+}
+
+if (existsSync(output('api/listings.json'))) {
+  try {
+    const data = JSON.parse(readFileSync(output('api/listings.json'), 'utf8'));
+    const entries = data.listings;
+    check(Array.isArray(entries) && entries.length > 0, 'listings API has entries');
+    if (Array.isArray(entries)) {
+      check(data.count === entries.length, 'listings API count matches array length');
+      const slugs = entries.map((entry) => entry.slug);
+      check(slugs.every((slug) => typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)), 'listing slugs are URL-safe');
+      check(new Set(slugs).size === slugs.length, 'listing slugs are unique');
+      for (const slug of slugs.filter((x) => typeof x === 'string')) {
+        check(existsSync(output(`servers/${slug}/index.html`)), `listing page generated: ${slug}`);
+      }
+    }
+  } catch (error) {
+    check(false, `listings API is parseable JSON: ${error.message}`);
+  }
+}
+
+if (existsSync(output('llms.txt'))) {
+  const llms = readFileSync(output('llms.txt'), 'utf8');
+  check(llms.startsWith('# ') && llms.includes('/api/listings.json'), 'LLM index names the directory API');
+}
+if (existsSync(output('sitemap-index.xml'))) {
+  check(/<sitemapindex\b/.test(readFileSync(output('sitemap-index.xml'), 'utf8')), 'sitemap index contains sitemapindex XML');
+}
+if (existsSync(output('robots.txt'))) {
+  check(readFileSync(output('robots.txt'), 'utf8').includes('/sitemap-index.xml'), 'robots.txt advertises the sitemap');
+}
+if (existsSync(output('rss.xml'))) {
+  check(/<rss\b/.test(readFileSync(output('rss.xml'), 'utf8')), 'RSS feed contains an rss element');
+}
+
+console.log(`\n${failures.length ? `${failures.length} verification(s) failed` : 'All static build checks passed'}`);
+if (failures.length) process.exitCode = 1;
