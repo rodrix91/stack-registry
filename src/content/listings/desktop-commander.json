@@ -10,7 +10,7 @@
   "local"
  ],
  "description": "This is MCP server for Claude that gives it terminal control, file system search and diff file editing capabilities",
- "stars": 10170,
+ "stars": 10173,
  "pushed": "2026-10-30",
  "license": "MIT",
  "owner": "wonderwhy-er",

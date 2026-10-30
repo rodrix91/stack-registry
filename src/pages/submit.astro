@@ -6,6 +6,7 @@ import { CATEGORIES } from '../data/taxonomy';
 <Base title="Submit a tool" description="Submit an MCP server, agent skill or starter stack to Stack Registry. Free review, or fast-track in 72 hours.">
 <section style="padding-top:56px"><div class="wrap"><span class="label">Submit</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">Submit a tool</h1>
 <p class="muted" style="font-size:1.15rem">Free listings are reviewed in order. Need it faster? <a href="/makers/">Fast-track review</a>.</p>
+{!SUBMIT.action && !SITE.email ? <div class="sheet" style="padding:24px;margin-top:24px"><p style="margin:0"><strong>Submissions open soon.</strong> <span class="muted">The review queue is not accepting entries yet, so there is no form to fill in today. Check back shortly.</span></p></div> :
 <form class="stack" id="submit" action={SUBMIT.action || '#'} method="post" data-mail={SITE.email}>
  <label>Tool name<input name="name" required maxlength="80" /></label>
  <label>Repository URL<input name="repo" type="url" required placeholder="https://github.com/owner/repo" pattern="https://.+" /></label>
@@ -16,10 +17,10 @@ import { CATEGORIES } from '../data/taxonomy';
  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
  <button class="btn primary" style="justify-self:start" type="submit">Submit for review</button>
  <p id="msg" class="muted" aria-live="polite"></p>
-</form></div></section>
+</form>}</div></section>
 <script>
-const f=document.getElementById('submit') as HTMLFormElement;
-f.addEventListener('submit',async e=>{const d=new FormData(f);if(d.get('website')){e.preventDefault();return}
+const f=document.getElementById('submit') as HTMLFormElement|null;
+if(f)f.addEventListener('submit',async e=>{const d=new FormData(f!);if(d.get('website')){e.preventDefault();return}
  if(f.getAttribute('action')==='#'){e.preventDefault();const body=[...d].filter(([k])=>k!=='website').map(([k,v])=>`${k}: ${v}`).join('\n');location.href=`mailto:${f.dataset.mail}?subject=${encodeURIComponent('Submission: '+d.get('name'))}&body=${encodeURIComponent(body)}`;document.getElementById('msg')!.textContent='Opening your email app…';return}
  e.preventDefault();try{const r=await fetch(f.action,{method:'POST',body:d,headers:{Accept:'application/json'}});document.getElementById('msg')!.textContent=r.ok?'Thanks! We\'ll review it soon.':'Something went wrong. Email us instead.'}catch{document.getElementById('msg')!.textContent='Network error. Email us instead.'}});
 </script>

@@ -10,18 +10,18 @@ const faq = [
  ['Can I update my listing?', 'Yes, request a correction any time from the submit page. Changes ship in the next site refresh.'],
 ];
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-const href = (id: string, name: string) => (CHECKOUT as Record<string, string>)[id] || `mailto:${SITE.email}?subject=${encodeURIComponent(name)}`;
+const href = (id: string, name: string) => (CHECKOUT as Record<string, string>)[id] || (SITE.email ? `mailto:${SITE.email}?subject=${encodeURIComponent(name)}` : '');
 ---
 <Base title="For makers — get your MCP server in front of builders" description="Fast-track review, featured listings and weekly sponsorships for MCP server and agent tool makers. Simple pricing, always labelled." jsonld={ld}>
 <section style="padding-top:64px"><div class="wrap">
  <span class="label">For makers · rate card</span><h1 style="font-size:clamp(2.4rem,5.4vw,4.2rem);margin-top:12px;max-width:860px">Reach builders at the moment they pick their stack.</h1>
  <p class="muted" style="font-size:1.15rem;max-width:640px">Registry readers arrive with intent: they are deciding what to install today. Get filed faster, sit on top of your drawer, or own the week.</p>
  <div style="margin-top:44px">{PRICING.map((p, i) => { const hl = 'highlight' in p && p.highlight; return <div class={`ticket ${hl ? 'hl' : ''}`}>
-  <div><span class="label" style={hl ? 'color:#c9ccff' : ''}>Ticket 0{i + 1}</span><h2 style="font-size:1.6rem;margin-top:10px">{p.name}</h2>{hl && <span class="stamp" style="color:#fff">Most booked</span>}</div>
+  <div><span class="label" style={hl ? 'color:#c9ccff' : ''}>Ticket 0{i + 1}</span><h2 style="font-size:1.6rem;margin-top:10px">{p.name}</h2>{hl && <span class="stamp" style="color:#fff">Recommended</span>}</div>
   <div><p class="muted" style="font-size:1.05rem">{p.blurb}</p><ul>{p.features.map(f => <li>{f}</li>)}</ul></div>
-  <div class="stub"><div><span class="amount">{p.price}</span> <span class={hl ? '' : 'dim'}>{p.cadence}</span></div><a class={`btn ${hl ? '' : 'primary'}`} style="justify-content:center" href={href(p.id, p.name)} rel="noopener">Get {p.name.toLowerCase()}</a></div>
+  <div class="stub"><div><span class="amount">{p.price}</span> <span class={hl ? '' : 'dim'}>{p.cadence}</span></div>{href(p.id, p.name) ? <a class={`btn ${hl ? '' : 'primary'}`} style="justify-content:center" href={href(p.id, p.name)} rel="noopener">Get {p.name.toLowerCase()}</a> : <span class={hl ? '' : 'dim'} style="font-weight:600">Checkout opening soon</span>}</div>
  </div>; })}</div>
- <p class="dim" style="margin-top:8px;font-size:.9rem">Prices in USD. Free listings stay available via <a href="/submit/">the submit form</a>.</p>
+ <p class="dim" style="margin-top:8px;font-size:.9rem">Prices in USD. Paid placements are not on sale yet; checkout opens soon. Free listings stay available via <a href="/submit/">the submit form</a>.</p>
 </div></section>
 <section><div class="wrap" style="max-width:820px"><div class="head"><h2>Questions, answered</h2></div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
 </Base>
