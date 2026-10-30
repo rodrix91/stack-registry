@@ -29,6 +29,11 @@ for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss
   else if (p.endsWith('.json')) { try { const d = JSON.parse(r.body); ok(`${p} 200 ${r.ms}ms (count=${d.count ?? d.listings?.length ?? '?'})`); } catch { fail(`${p} invalid JSON`); } }
   else ok(`${p} 200 ${r.ms}ms`);
 }
+{
+  const GSV = '<meta name="google-site-verification" content="JAC6HnFJKS9AK7ligZgx1ZbeZGZWmVEsYp6LdNs8ibg"';
+  const h = await get(BASE + '/');
+  if (h.body.includes(GSV)) ok('home has google-site-verification meta'); else fail('home missing google-site-verification meta');
+}
 
 // 2. Sitemaps
 console.log('[sitemap]');
