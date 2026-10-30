@@ -9,10 +9,10 @@ export const SITE = {
   locale: 'en',
 };
 export const CHECKOUT = {
-  // TODO(rodrigo): paste Gumroad / Whop / Payhip product URLs. Empty string => button falls back to email.
-  fastTrack: '',      // $59 one-time fast-track review
-  featured: '',       // $149 / month featured slot (subscription)
-  sponsorship: '',    // $99 / week newsletter + homepage sponsor
+  // Primary checkout: Whop (business 'Stack Registry', biz_lDFrvEaNjWT4JW).
+  fastTrack: 'https://whop.com/checkout/plan_cNb8ZAzXZU4yT',      // $59 one-time fast-track review
+  featured: 'https://whop.com/checkout/plan_MGSwS0lLOUZYn',       // $149 / month featured slot (subscription)
+  sponsorship: 'https://whop.com/checkout/plan_fdADqIsvT9qmj',    // $99 / week newsletter + homepage sponsor
 };
 export const NEWSLETTER = {
   // TODO(rodrigo): provider form action (e.g. Buttondown/beehiiv/Kit embed URL). Empty => mailto fallback.
