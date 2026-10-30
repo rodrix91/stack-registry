@@ -1,0 +1,29 @@
+{
+ "repo": "modelcontextprotocol/servers",
+ "path": "src/memory",
+ "name": "Memory",
+ "category": "memory",
+ "auth": "none",
+ "tags": [
+  "memory",
+  "knowledge-graph"
+ ],
+ "description": "Model Context Protocol Servers",
+ "stars": 91695,
+ "pushed": "2026-10-29",
+ "license": "NOASSERTION",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://modelcontextprotocol.io",
+ "readme": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+ "slug": "memory",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"memory\": {\n      \"command\": \"docker\",\n      \"args\": [\"run\", \"-i\", \"-v\", \"claude-memory:/app/dist\", \"--rm\", \"mcp/memory\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

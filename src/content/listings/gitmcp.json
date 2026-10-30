@@ -1,0 +1,30 @@
+{
+ "repo": "idosal/git-mcp",
+ "path": "",
+ "name": "GitMCP",
+ "category": "docs",
+ "auth": "none",
+ "tags": [
+  "github",
+  "docs",
+  "remote"
+ ],
+ "description": "Put an end to code hallucinations! GitMCP is a free, open-source, remote MCP server for any GitHub project",
+ "stars": 8498,
+ "pushed": "2026-05-08",
+ "license": "Apache-2.0",
+ "owner": "idosal",
+ "homepage": "https://gitmcp.io",
+ "readme": "https://github.com/idosal/git-mcp",
+ "slug": "gitmcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n     \"mcpServers\": {\n       \"gitmcp\": {\n         \"url\": \"https://gitmcp.io/{owner}/{repo}\"\n       }\n     }\n   }"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

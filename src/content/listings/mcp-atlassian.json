@@ -1,0 +1,29 @@
+{
+ "repo": "sooperset/mcp-atlassian",
+ "path": "",
+ "name": "MCP Atlassian",
+ "category": "productivity",
+ "auth": "api-key",
+ "tags": [
+  "jira",
+  "confluence"
+ ],
+ "description": "MCP server for Atlassian tools (Confluence, Jira)",
+ "stars": 6069,
+ "pushed": "2026-09-19",
+ "license": "MIT",
+ "owner": "sooperset",
+ "homepage": "https://mcp-atlassian.soomiles.com",
+ "readme": "https://github.com/sooperset/mcp-atlassian",
+ "slug": "mcp-atlassian",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"mcp-atlassian\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-atlassian\"],\n      \"env\": {\n        \"JIRA_URL\": \"https://your-company.atlassian.net\",\n        \"JIRA_USERNAME\": \"your.email@company.com\",\n        \"JIRA_API_TOKEN\": \"your_api_token\",\n        \"CONFLUENCE_URL\": \"https://your-company.atlassian.net/wiki\",\n        \"CONFLUENCE_USERNAME\": \"your.email@company.com\",\n        \"CONFLUENCE_API_TOKEN\": \"your_api_token\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

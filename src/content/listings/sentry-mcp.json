@@ -1,0 +1,30 @@
+{
+ "repo": "getsentry/sentry-mcp",
+ "path": "",
+ "name": "Sentry MCP",
+ "category": "observability",
+ "auth": "oauth",
+ "tags": [
+  "errors",
+  "monitoring",
+  "debugging"
+ ],
+ "description": "Agentic tooling for Sentry",
+ "stars": 950,
+ "pushed": "2026-10-30",
+ "license": "NOASSERTION",
+ "owner": "getsentry",
+ "homepage": "https://mcp.sentry.dev",
+ "readme": "https://github.com/getsentry/sentry-mcp",
+ "slug": "sentry-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"sentry\": {\n      \"url\": \"https://mcp.sentry.dev/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Sentry-Bearer ${SENTRY_ACCESS_TOKEN}\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

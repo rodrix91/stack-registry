@@ -1,0 +1,30 @@
+{
+ "repo": "ChromeDevTools/chrome-devtools-mcp",
+ "path": "",
+ "name": "Chrome DevTools MCP",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "chrome",
+  "debugging",
+  "performance"
+ ],
+ "description": "Chrome DevTools for coding agents",
+ "stars": 54490,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "ChromeDevTools",
+ "homepage": "https://developer.chrome.com/docs/devtools/agents",
+ "readme": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+ "slug": "chrome-devtools-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"chrome-devtools\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"chrome-devtools-mcp@latest\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

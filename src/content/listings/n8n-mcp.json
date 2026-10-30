@@ -1,0 +1,24 @@
+{
+ "repo": "czlonkowski/n8n-mcp",
+ "path": "",
+ "name": "n8n MCP",
+ "category": "automation",
+ "auth": "optional-key",
+ "tags": [
+  "n8n",
+  "workflows",
+  "automation"
+ ],
+ "description": "A MCP for Claude Desktop / Claude Code / Windsurf / Cursor to build n8n workflows for you ",
+ "stars": 23171,
+ "pushed": "2026-10-27",
+ "license": "MIT",
+ "owner": "czlonkowski",
+ "homepage": "https://www.n8n-mcp.com/",
+ "readme": "https://github.com/czlonkowski/n8n-mcp",
+ "slug": "n8n-mcp",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "mcp-server"
+}

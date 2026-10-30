@@ -1,0 +1,30 @@
+{
+ "repo": "redis/mcp-redis",
+ "path": "",
+ "name": "Redis MCP",
+ "category": "database",
+ "auth": "token",
+ "tags": [
+  "redis",
+  "cache",
+  "database"
+ ],
+ "description": "The official Redis MCP Server is a natural language interface designed for agentic applications to manage and search data in Redis efficiently",
+ "stars": 641,
+ "pushed": "2026-10-26",
+ "license": "MIT",
+ "owner": "redis",
+ "homepage": "https://redis.io/docs/latest/integrate/redis-mcp/",
+ "readme": "https://github.com/redis/mcp-redis",
+ "slug": "redis-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"RedisMCPServer\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"--from\",\n        \"redis-mcp-server@latest\",\n        \"redis-mcp-server\",\n        \"--url\",\n        \"\\\"redis://localhost:6379/0\\\"\"\n      ]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

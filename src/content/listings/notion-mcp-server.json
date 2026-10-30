@@ -1,0 +1,30 @@
+{
+ "repo": "makenotion/notion-mcp-server",
+ "path": "",
+ "name": "Notion MCP Server",
+ "category": "productivity",
+ "auth": "token",
+ "tags": [
+  "notion",
+  "docs",
+  "notes"
+ ],
+ "description": "Official Notion MCP Server",
+ "stars": 4687,
+ "pushed": "2026-10-29",
+ "license": "MIT",
+ "owner": "makenotion",
+ "homepage": "",
+ "readme": "https://github.com/makenotion/notion-mcp-server",
+ "slug": "notion-mcp-server",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"notionApi\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@notionhq/notion-mcp-server\"],\n      \"env\": {\n        \"NOTION_TOKEN\": \"ntn_****\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

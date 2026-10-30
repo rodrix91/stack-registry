@@ -1,0 +1,30 @@
+{
+ "repo": "getzep/graphiti",
+ "path": "mcp_server",
+ "name": "Graphiti MCP",
+ "category": "memory",
+ "auth": "api-key",
+ "tags": [
+  "memory",
+  "knowledge-graph",
+  "agents"
+ ],
+ "description": "Build Real-Time Knowledge Graphs for AI Agents",
+ "stars": 32369,
+ "pushed": "2026-10-28",
+ "license": "Apache-2.0",
+ "owner": "getzep",
+ "homepage": "https://help.getzep.com/graphiti",
+ "readme": "https://github.com/getzep/graphiti/tree/main/mcp_server",
+ "slug": "graphiti-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"graphiti\": {\n      \"uri\": \"http://localhost:8000/mcp/\",\n      \"transport\": {\n        \"type\": \"http\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,29 @@
+{
+ "repo": "BrowserMCP/mcp",
+ "path": "",
+ "name": "Browser MCP",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "browser",
+  "automation"
+ ],
+ "description": "Browser MCP is a Model Context Provider (MCP) server that allows AI applications to control your browser",
+ "stars": 7255,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "BrowserMCP",
+ "homepage": "https://browsermcp.io",
+ "readme": "https://github.com/BrowserMCP/mcp",
+ "slug": "browser-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n     \"mcpServers\": {\n       \"browsermcp\": {\n         \"command\": \"node\",\n         \"args\": [\"/path/to/browsermcp/packages/mcp/dist/index.js\"]\n       }\n     }\n   }"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

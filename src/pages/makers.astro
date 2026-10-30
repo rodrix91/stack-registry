@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { PRICING, CHECKOUT, SITE } from '../config';
+const faq = [
+ ['Is a free listing really free?', 'Yes. Submit any open MCP server or agent tool and we review it in order. Paid options only change speed and placement, never whether a good tool gets listed.'],
+ ['Does paying change your review?', 'No. Paid listings go through the same checks. Featured and sponsored placements are always visibly labelled.'],
+ ['What does "verified" mean here?', 'We copy install snippets from your official docs and record the date and method on the listing. We only say a tool was run when we actually ran it.'],
+ ['How do payments work?', 'Checkout runs on a trusted third-party store (receipts and invoices included). Monthly plans can be cancelled anytime from the receipt email.'],
+ ['What if my tool is not accepted?', 'Fast-track fees are refunded if a listing is rejected for anything other than missing information or a broken install.'],
+ ['Can I update my listing?', 'Yes, request a correction any time from the submit page. Changes ship in the next site refresh.'],
+];
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const href = (id: string, name: string) => (CHECKOUT as Record<string, string>)[id] || `mailto:${SITE.email}?subject=${encodeURIComponent(name)}`;
+---
+<Base title="For makers — get your MCP server in front of builders" description="Fast-track review, featured listings and weekly sponsorships for MCP server and agent tool makers. Simple pricing, always labelled." jsonld={ld}>
+<section style="padding-top:64px"><div class="wrap">
+ <span class="eyebrow">For makers</span><h1 style="font-size:clamp(2.2rem,5vw,3.6rem);margin-top:12px;max-width:820px">Reach developers at the moment they choose their stack.</h1>
+ <p class="muted lede">Stack Registry readers arrive with intent: they are deciding what to install today. Get reviewed faster, rank higher in your category, or own the week.</p>
+ <div class="price" style="margin-top:40px">{PRICING.map(p => <div class={`card ${'highlight' in p && p.highlight ? 'hl' : ''}`} style="padding:28px">
+  <div style="display:flex;justify-content:space-between"><h2 style="font-size:1.15rem;margin:0">{p.name}</h2>{'highlight' in p && p.highlight && <span class="badge acc">Most popular</span>}</div>
+  <div><span class="amount">{p.price}</span> <span class="dim">{p.cadence}</span></div><p>{p.blurb}</p><ul>{p.features.map(f => <li>{f}</li>)}</ul>
+  <a class={`btn ${'highlight' in p && p.highlight ? 'primary' : ''}`} style="justify-content:center;margin-top:auto" href={href(p.id, p.name)} rel="noopener">Get {p.name.toLowerCase()}</a></div>)}</div>
+ <p class="dim" style="margin-top:16px;font-size:.88rem">Prices in USD. Free listings remain available via <a href="/submit/">the submit form</a>.</p>
+</div></section>
+<section><div class="wrap" style="max-width:820px"><h2>Questions</h2>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+</Base>

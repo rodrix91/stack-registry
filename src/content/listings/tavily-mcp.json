@@ -1,0 +1,24 @@
+{
+ "repo": "tavily-ai/tavily-mcp",
+ "path": "",
+ "name": "Tavily MCP",
+ "category": "search",
+ "auth": "api-key",
+ "tags": [
+  "search",
+  "web",
+  "research"
+ ],
+ "description": "Production ready MCP server with real-time search, extract, map & crawl.",
+ "stars": 2464,
+ "pushed": "2026-10-29",
+ "license": "MIT",
+ "owner": "tavily-ai",
+ "homepage": "",
+ "readme": "https://github.com/tavily-ai/tavily-mcp",
+ "slug": "tavily-mcp",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "mcp-server"
+}

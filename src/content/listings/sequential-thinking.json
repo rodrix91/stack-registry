@@ -1,0 +1,29 @@
+{
+ "repo": "modelcontextprotocol/servers",
+ "path": "src/sequentialthinking",
+ "name": "Sequential Thinking",
+ "category": "reasoning",
+ "auth": "none",
+ "tags": [
+  "reasoning",
+  "planning"
+ ],
+ "description": "Model Context Protocol Servers",
+ "stars": 91695,
+ "pushed": "2026-10-29",
+ "license": "NOASSERTION",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://modelcontextprotocol.io",
+ "readme": "https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking",
+ "slug": "sequential-thinking",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"sequential-thinking\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@modelcontextprotocol/server-sequential-thinking\"\n      ]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

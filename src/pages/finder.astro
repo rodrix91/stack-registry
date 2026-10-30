@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Stack finder — describe your goal, get tools" description="Describe what you're building and get a recommended set of MCP servers and agent tools. Runs entirely in your browser.">
+<section style="padding-top:56px"><div class="wrap" style="max-width:860px"><span class="eyebrow">✦ Stack finder</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">What are you building?</h1>
+<p class="muted lede">Describe your goal in plain words. We match it against every listing's tags, category and description — privately, in your browser.</p>
+<form id="finder" class="search" role="search"><label class="sr" for="goal">Your goal</label><input id="goal" placeholder="e.g. a SaaS with postgres auth that I test in the browser" /><button class="btn primary">Find tools</button></form>
+<div class="chips" style="margin-top:14px">{['debug production errors in my next.js app','scrape websites for research','make a unity game prototype','turn figma designs into react'].map(x => <button class="chip ex" type="button">{x}</button>)}</div>
+<div id="out" aria-live="polite" style="margin-top:32px"></div></div></section>
+<script>
+type L={slug:string;name:string;description:string;tags:string[];category:string;stars:number};
+const SYN:Record<string,string[]>={database:['db','postgres','sql','data','supabase','mongo'],browser:['test','ui','e2e','screenshot','click','frontend'],search:['research','web','find','news'],web:['scrape','crawl','website','extract'],docs:['documentation','library','api','framework','hallucinat','next.js','react'],gamedev:['game','unity','blender','3d','godot'],design:['figma','ui','component','react','tailwind'],observability:['error','bug','debug','log','monitor','production','crash'],memory:['remember','context','knowledge'],cloud:['deploy','aws','infra','kubernetes','server'],'dev-tools':['code','github','repo','git','pr'],automation:['workflow','n8n','automate'],productivity:['notion','jira','docs','notes'],payments:['stripe','billing','checkout','saas']};
+let data:L[]|null=null;const out=document.getElementById('out')!,inp=document.getElementById('goal') as HTMLInputElement;
+async function go(){data??=await (await fetch('/api/listings.json')).json().then(j=>j.listings);const words=inp.value.toLowerCase().split(/[^a-z0-9.]+/).filter(w=>w.length>2);if(!words.length){out.textContent='Type a goal to get suggestions.';return}
+ const cats=new Set(Object.entries(SYN).filter(([c,s])=>words.some(w=>c.startsWith(w)||s.some(x=>x.startsWith(w)||w.startsWith(x)))).map(([c])=>c));
+ const scored=data!.map(l=>{const hay=(l.name+' '+l.description).toLowerCase();let s=cats.has(l.category)?3:0;for(const w of words){if(l.tags.some(t=>t.startsWith(w)))s+=3;else if(hay.includes(w))s+=1}return{l,s:s+Math.log10(l.stars+1)/10}}).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s);
+ const picked:L[]=[];const used=new Set<string>();for(const{l}of scored){if(picked.length>=5)break;if(used.has(l.category)&&picked.length<3)continue;used.add(l.category);picked.push(l)}
+ out.innerHTML='';if(!picked.length){out.innerHTML='<p class="muted">No strong match. Try different words or <a href="/directory/">browse the directory</a>.</p>';return}
+ const h=document.createElement('h2');h.textContent='Suggested stack';h.style.fontSize='1.4rem';out.append(h);const g=document.createElement('div');g.className='cards';
+ for(const l of picked){const a=document.createElement('a');a.className='card';a.href='/servers/'+l.slug+'/';const t=document.createElement('h3');t.textContent=l.name;const p=document.createElement('p');p.textContent=l.description;a.append(t,p);g.append(a)}out.append(g);
+ const n=document.createElement('p');n.className='dim';n.style.marginTop='16px';n.textContent='Matching is keyword-based and runs locally. Always read each tool\'s README before installing.';out.append(n)}
+document.getElementById('finder')!.addEventListener('submit',e=>{e.preventDefault();go()});document.querySelectorAll<HTMLButtonElement>('.ex').forEach(b=>b.addEventListener('click',()=>{inp.value=b.textContent!;go()}));
+</script>
+</Base>

@@ -1,0 +1,30 @@
+{
+ "repo": "modelcontextprotocol/servers",
+ "path": "src/fetch",
+ "name": "Fetch",
+ "category": "web",
+ "auth": "none",
+ "tags": [
+  "web",
+  "fetch",
+  "markdown"
+ ],
+ "description": "Model Context Protocol Servers",
+ "stars": 91695,
+ "pushed": "2026-10-29",
+ "license": "NOASSERTION",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://modelcontextprotocol.io",
+ "readme": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+ "slug": "fetch",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"fetch\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-fetch\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,30 @@
+{
+ "repo": "googleapis/genai-toolbox",
+ "path": "",
+ "name": "MCP Toolbox for Databases",
+ "category": "database",
+ "auth": "token",
+ "tags": [
+  "databases",
+  "sql",
+  "google"
+ ],
+ "description": "MCP Toolbox for Databases is an open source MCP server for databases.",
+ "stars": 16760,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "googleapis",
+ "homepage": "https://mcp-toolbox.dev/documentation/introduction/",
+ "readme": "https://github.com/googleapis/genai-toolbox",
+ "slug": "mcp-toolbox-for-databases",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n      \"mcpServers\": {\n        \"toolbox-postgres\": {\n          \"command\": \"npx\",\n          \"args\": [\n            \"-y\",\n            \"@toolbox-sdk/server\",\n            \"--prebuilt=postgres\",\n            \"--stdio\"\n          ]\n        }\n      }\n    }"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

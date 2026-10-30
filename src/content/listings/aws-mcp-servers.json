@@ -1,0 +1,30 @@
+{
+ "repo": "awslabs/mcp",
+ "path": "",
+ "name": "AWS MCP Servers",
+ "category": "cloud",
+ "auth": "token",
+ "tags": [
+  "aws",
+  "cloud",
+  "infrastructure"
+ ],
+ "description": "Open source MCP Servers for AWS",
+ "stars": 9850,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "awslabs",
+ "homepage": "https://awslabs.github.io/mcp/",
+ "readme": "https://github.com/awslabs/mcp",
+ "slug": "aws-mcp-servers",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"awslabs-core-mcp-server\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"awslabs.core-mcp-server@latest\"\n      ],\n      \"env\": {\n        \"FASTMCP_LOG_LEVEL\": \"ERROR\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

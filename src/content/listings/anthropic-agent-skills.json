@@ -1,0 +1,24 @@
+{
+ "repo": "anthropics/skills",
+ "path": "",
+ "name": "Anthropic Agent Skills",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "skills",
+  "claude",
+  "agent-skills"
+ ],
+ "description": "Public repository for Agent Skills",
+ "stars": 185102,
+ "pushed": "2026-10-28",
+ "license": "NOASSERTION",
+ "owner": "anthropics",
+ "homepage": "",
+ "readme": "https://github.com/anthropics/skills",
+ "slug": "anthropic-agent-skills",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "skill-pack"
+}

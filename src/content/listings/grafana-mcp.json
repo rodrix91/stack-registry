@@ -1,0 +1,30 @@
+{
+ "repo": "grafana/mcp-grafana",
+ "path": "",
+ "name": "Grafana MCP",
+ "category": "observability",
+ "auth": "api-key",
+ "tags": [
+  "grafana",
+  "dashboards",
+  "metrics"
+ ],
+ "description": "MCP server for Grafana",
+ "stars": 3629,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "grafana",
+ "homepage": "",
+ "readme": "https://github.com/grafana/mcp-grafana",
+ "slug": "grafana-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"grafana\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-grafana\"],\n      \"env\": {\n        \"GRAFANA_URL\": \"http://localhost:3000\",\n        \"GRAFANA_SERVICE_ACCOUNT_TOKEN\": \"<your service account token>\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,24 @@
+{
+ "repo": "modelcontextprotocol/inspector",
+ "path": "",
+ "name": "MCP Inspector",
+ "category": "frameworks",
+ "auth": "none",
+ "tags": [
+  "debugging",
+  "testing",
+  "build-mcp"
+ ],
+ "description": "Deterministic testing tools for MCP servers",
+ "stars": 11195,
+ "pushed": "2026-10-29",
+ "license": "NOASSERTION",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector",
+ "readme": "https://github.com/modelcontextprotocol/inspector",
+ "slug": "mcp-inspector",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "framework"
+}

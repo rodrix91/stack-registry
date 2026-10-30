@@ -1,0 +1,29 @@
+{
+ "repo": "brave/brave-search-mcp-server",
+ "path": "",
+ "name": "Brave Search MCP",
+ "category": "search",
+ "auth": "api-key",
+ "tags": [
+  "search",
+  "web"
+ ],
+ "description": "",
+ "stars": 1545,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "brave",
+ "homepage": "",
+ "readme": "https://github.com/brave/brave-search-mcp-server",
+ "slug": "brave-search-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"brave-search\": {\n      \"command\": \"docker\",\n      \"args\": [\"run\", \"-i\", \"--rm\", \"-e\", \"BRAVE_API_KEY\", \"docker.io/mcp/brave-search\"],\n      \"env\": {\n        \"BRAVE_API_KEY\": \"YOUR_API_KEY_HERE\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

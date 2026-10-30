@@ -1,0 +1,23 @@
+{
+ "repo": "korotovsky/slack-mcp-server",
+ "path": "",
+ "name": "Slack MCP Server",
+ "category": "communication",
+ "auth": "token",
+ "tags": [
+  "slack",
+  "chat"
+ ],
+ "description": "The most powerful MCP Slack Server with no permission requirements, Apps support, GovSlack, DMs, Group DMs and smart history fetch logic.",
+ "stars": 1880,
+ "pushed": "2026-07-16",
+ "license": "MIT",
+ "owner": "korotovsky",
+ "homepage": "",
+ "readme": "https://github.com/korotovsky/slack-mcp-server",
+ "slug": "slack-mcp-server",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "mcp-server"
+}

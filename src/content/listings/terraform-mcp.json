@@ -1,0 +1,35 @@
+{
+ "repo": "hashicorp/terraform-mcp-server",
+ "path": "",
+ "name": "Terraform MCP",
+ "category": "cloud",
+ "auth": "none",
+ "tags": [
+  "terraform",
+  "iac",
+  "infrastructure"
+ ],
+ "description": "The Terraform MCP Server provides seamless integration with Terraform ecosystem, enabling advanced automation and interaction capabilities for Infrastructure as Code (IaC) development.",
+ "stars": 1556,
+ "pushed": "2026-10-30",
+ "license": "MPL-2.0",
+ "owner": "hashicorp",
+ "homepage": "",
+ "readme": "https://github.com/hashicorp/terraform-mcp-server",
+ "slug": "terraform-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"terraform\": {\n      \"command\": \"docker\",\n      \"args\": [\n        \"run\",\n        \"-i\",\n        \"--rm\",\n        \"-e\", \"TFE_ADDRESS=<<PASTE_TFE_ADDRESS_HERE>>\",\n        \"-e\", \"TFE_TOKEN=<<PASTE_TFE_TOKEN_HERE>>\",\n        \"hashicorp/terraform-mcp-server:1.4.1\"\n      ]\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add terraform -s user -t stdio -- docker run -i --rm hashicorp/terraform-mcp-server"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

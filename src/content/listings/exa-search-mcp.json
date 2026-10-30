@@ -1,0 +1,30 @@
+{
+ "repo": "exa-labs/exa-mcp-server",
+ "path": "",
+ "name": "Exa Search MCP",
+ "category": "search",
+ "auth": "api-key",
+ "tags": [
+  "search",
+  "web",
+  "research"
+ ],
+ "description": "Exa MCP for web search and web crawling!",
+ "stars": 5201,
+ "pushed": "2026-10-28",
+ "license": "MIT",
+ "owner": "exa-labs",
+ "homepage": "https://exa.ai/docs/reference/exa-mcp",
+ "readme": "https://github.com/exa-labs/exa-mcp-server",
+ "slug": "exa-search-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"exa\": {\n      \"type\": \"streamable-http\",\n      \"url\": \"https://mcp.exa.ai/mcp\",\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

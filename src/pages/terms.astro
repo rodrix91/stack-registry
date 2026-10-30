@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+---
+<Base title="Terms" description="Stack Registry terms of use.">
+<section style="padding-top:56px"><div class="wrap prose"><h1 style="font-size:2.4rem">Terms of use</h1><p class="dim">Last updated 2026-10-30</p>
+<p>Stack Registry is an editorial directory. Listed projects belong to their maintainers and are provided under their own licenses. Information is offered as-is; review any tool and its permissions before installing it, especially tools that can run commands or access your data.</p>
+<h2>Paid placements</h2><p>Fast-track, featured and sponsorship purchases buy review speed or labelled placement, not endorsement. We may decline or remove listings that are unsafe, misleading or abandoned; unused prepaid periods are refunded in that case.</p>
+<h2>Contact</h2><p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div></section>
+</Base>

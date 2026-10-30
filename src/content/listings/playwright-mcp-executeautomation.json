@@ -1,0 +1,35 @@
+{
+ "repo": "executeautomation/mcp-playwright",
+ "path": "",
+ "name": "Playwright MCP (ExecuteAutomation)",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "browser",
+  "testing",
+  "scraping"
+ ],
+ "description": "Playwright Model Context Protocol Server - Tool to automate Browsers and APIs in Claude Desktop, Cline, Cursor IDE and More \ud83d\udd0c",
+ "stars": 5675,
+ "pushed": "2025-12-13",
+ "license": "MIT",
+ "owner": "executeautomation",
+ "homepage": "https://executeautomation.github.io/mcp-playwright/",
+ "readme": "https://github.com/executeautomation/mcp-playwright",
+ "slug": "playwright-mcp-executeautomation",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"playwright\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@executeautomation/playwright-mcp-server\"]\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add --transport stdio playwright npx @executeautomation/playwright-mcp-server"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

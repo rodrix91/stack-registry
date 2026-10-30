@@ -1,0 +1,35 @@
+{
+ "repo": "perplexityai/modelcontextprotocol",
+ "path": "",
+ "name": "Perplexity MCP",
+ "category": "search",
+ "auth": "api-key",
+ "tags": [
+  "search",
+  "research",
+  "answers"
+ ],
+ "description": "The official MCP server implementation for the Perplexity API Platform",
+ "stars": 2599,
+ "pushed": "2026-10-21",
+ "license": "MIT",
+ "owner": "perplexityai",
+ "homepage": "https://docs.perplexity.ai/guides/mcp-server",
+ "readme": "https://github.com/perplexityai/modelcontextprotocol",
+ "slug": "perplexity-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"perplexity\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@perplexity-ai/mcp-server\"],\n      \"env\": {\n        \"PERPLEXITY_API_KEY\": \"your_key_here\"\n      }\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add --transport http perplexity https://api.perplexity.ai/mcp --header \"Authorization: Bearer YOUR_API_KEY\""
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

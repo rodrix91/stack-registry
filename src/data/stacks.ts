@@ -1,0 +1,8 @@
+export const STACKS = [
+  { slug: 'full-stack-vibe', name: 'Full-stack vibe coder', goal: 'Ship a web app with auth, a database and real docs in context.', items: ['context7', 'supabase-mcp', 'playwright-mcp', 'github-mcp-server'], why: 'Docs stop API hallucinations, Supabase handles data, Playwright lets the agent check its own UI, GitHub closes the loop.' },
+  { slug: 'debugger', name: 'Bug hunter', goal: 'Find and fix production bugs faster.', items: ['sentry-mcp', 'chrome-devtools-mcp', 'git', 'serena'], why: 'Pull the real error, reproduce it in Chrome, inspect history and navigate code semantically.' },
+  { slug: 'researcher', name: 'Research agent', goal: 'Answer questions with fresh, cited web sources.', items: ['exa-search-mcp', 'firecrawl-mcp', 'fetch', 'memory'], why: 'Search, extract clean pages, and remember what was learned between sessions.' },
+  { slug: 'game-dev', name: 'Indie game dev', goal: 'Prototype games and assets by prompting.', items: ['unity-mcp', 'blender-mcp', 'filesystem', 'github-mcp-server'], why: 'Drive the Unity editor and Blender scenes from your agent, with files and versioning handled.' },
+  { slug: 'designer-dev', name: 'Design to code', goal: 'Turn Figma designs into components.', items: ['figma-context-mcp', '21st-dev-magic', 'playwright-mcp'], why: 'Real layout data from Figma, component generation, and visual checks in a browser.' },
+  { slug: 'mcp-builder', name: 'Build your own MCP', goal: 'Create and debug your own MCP server.', items: ['fastmcp', 'mcp-inspector', 'everything-reference'], why: 'A Python framework, an official debugger, and the reference server to compare against.' },
+];

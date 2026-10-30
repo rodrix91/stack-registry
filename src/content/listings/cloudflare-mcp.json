@@ -1,0 +1,24 @@
+{
+ "repo": "cloudflare/mcp-server-cloudflare",
+ "path": "",
+ "name": "Cloudflare MCP",
+ "category": "cloud",
+ "auth": "oauth",
+ "tags": [
+  "cloudflare",
+  "workers",
+  "edge"
+ ],
+ "description": "Product specific Cloudflare MCP servers",
+ "stars": 4432,
+ "pushed": "2026-10-22",
+ "license": "Apache-2.0",
+ "owner": "cloudflare",
+ "homepage": "",
+ "readme": "https://github.com/cloudflare/mcp-server-cloudflare",
+ "slug": "cloudflare-mcp",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "mcp-server"
+}

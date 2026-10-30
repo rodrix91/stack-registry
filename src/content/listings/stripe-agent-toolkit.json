@@ -1,0 +1,24 @@
+{
+ "repo": "stripe/agent-toolkit",
+ "path": "",
+ "name": "Stripe Agent Toolkit",
+ "category": "payments",
+ "auth": "api-key",
+ "tags": [
+  "stripe",
+  "payments",
+  "billing"
+ ],
+ "description": "One-stop shop for building AI-powered products and businesses with Stripe.",
+ "stars": 2008,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "stripe",
+ "homepage": "https://docs.stripe.com/agents",
+ "readme": "https://github.com/stripe/agent-toolkit",
+ "slug": "stripe-agent-toolkit",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "mcp-server"
+}

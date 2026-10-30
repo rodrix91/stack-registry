@@ -1,0 +1,30 @@
+{
+ "repo": "neondatabase/mcp-server-neon",
+ "path": "",
+ "name": "Neon MCP",
+ "category": "database",
+ "auth": "api-key",
+ "tags": [
+  "postgres",
+  "serverless",
+  "database"
+ ],
+ "description": "MCP server for interacting with Neon Management API and databases",
+ "stars": 659,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "neondatabase",
+ "homepage": "https://mcp-server-neon-jet.vercel.app",
+ "readme": "https://github.com/neondatabase/mcp-server-neon",
+ "slug": "neon-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"Neon\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.neon.tech/mcp?category=projects&category=branches&category=endpoints&category=querying&category=schema\"\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

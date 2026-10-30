@@ -1,0 +1,35 @@
+{
+ "repo": "microsoft/playwright-mcp",
+ "path": "",
+ "name": "Playwright MCP",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "browser",
+  "automation",
+  "testing"
+ ],
+ "description": "Playwright MCP server",
+ "stars": 38860,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "microsoft",
+ "homepage": "https://www.npmjs.com/package/@playwright/mcp",
+ "readme": "https://github.com/microsoft/playwright-mcp",
+ "slug": "playwright-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"playwright\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"@playwright/mcp@latest\"\n      ]\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add playwright npx @playwright/mcp@latest"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

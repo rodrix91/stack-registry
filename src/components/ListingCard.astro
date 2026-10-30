@@ -1,0 +1,9 @@
+---
+import { CATEGORIES, AUTH, fmtStars } from '../data/taxonomy';
+const { l, label } = Astro.props;
+---
+<a class="card" href={`/servers/${l.slug}/`} data-cat={l.category} data-auth={l.auth} data-text={`${l.name} ${l.description} ${l.tags.join(' ')} ${l.category}`.toLowerCase()}>
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge">{CATEGORIES[l.category]?.name ?? l.category}</span>{label && <span class="badge acc">{label}</span>}</div>
+  <h3>{l.name}</h3><p>{l.description}</p>
+  <div class="meta"><span>★ {fmtStars(l.stars)}</span><span>{AUTH[l.auth]}</span><span>{l.owner}</span></div>
+</a>

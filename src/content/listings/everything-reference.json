@@ -1,0 +1,29 @@
+{
+ "repo": "modelcontextprotocol/servers",
+ "path": "src/everything",
+ "name": "Everything (reference)",
+ "category": "dev-tools",
+ "auth": "none",
+ "tags": [
+  "reference",
+  "testing"
+ ],
+ "description": "Model Context Protocol Servers",
+ "stars": 91695,
+ "pushed": "2026-10-29",
+ "license": "NOASSERTION",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://modelcontextprotocol.io",
+ "readme": "https://github.com/modelcontextprotocol/servers/tree/main/src/everything",
+ "slug": "everything-reference",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"everything\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-everything\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

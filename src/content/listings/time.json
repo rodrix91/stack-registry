@@ -1,0 +1,29 @@
+{
+ "repo": "modelcontextprotocol/servers",
+ "path": "src/time",
+ "name": "Time",
+ "category": "utilities",
+ "auth": "none",
+ "tags": [
+  "time",
+  "timezone"
+ ],
+ "description": "Model Context Protocol Servers",
+ "stars": 91695,
+ "pushed": "2026-10-29",
+ "license": "NOASSERTION",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://modelcontextprotocol.io",
+ "readme": "https://github.com/modelcontextprotocol/servers/tree/main/src/time",
+ "slug": "time",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"time\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-time\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

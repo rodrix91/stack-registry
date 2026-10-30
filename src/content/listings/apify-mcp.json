@@ -1,0 +1,35 @@
+{
+ "repo": "apify/actors-mcp-server",
+ "path": "",
+ "name": "Apify MCP",
+ "category": "web",
+ "auth": "api-key",
+ "tags": [
+  "scraping",
+  "actors",
+  "automation"
+ ],
+ "description": "The Apify MCP server enables your AI agents to extract data from social media, search engines, maps, e-commerce sites, or any other website using thousands of ready-made scrapers, crawlers, and automation tools available on the Apify Store.",
+ "stars": 13929,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "apify",
+ "homepage": "https://mcp.apify.com",
+ "readme": "https://github.com/apify/actors-mcp-server",
+ "slug": "apify-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"apify\": {\n      \"url\": \"https://mcp.apify.com\"\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add apify \"https://mcp.apify.com\" -t http"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

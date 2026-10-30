@@ -1,0 +1,30 @@
+{
+ "repo": "firecrawl/firecrawl-mcp-server",
+ "path": "",
+ "name": "Firecrawl MCP",
+ "category": "web",
+ "auth": "api-key",
+ "tags": [
+  "scraping",
+  "crawl",
+  "web"
+ ],
+ "description": "Official Firecrawl MCP server, the context API for AI agents: search, scrape, and interact with the web, plus parse, crawl, map, Agent and Monitor, from any MCP client.",
+ "stars": 7728,
+ "pushed": "2026-10-29",
+ "license": "MIT",
+ "owner": "firecrawl",
+ "homepage": "https://firecrawl.dev",
+ "readme": "https://github.com/firecrawl/firecrawl-mcp-server",
+ "slug": "firecrawl-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n     \"mcpServers\": {\n       \"firecrawl-mcp\": {\n         \"command\": \"npx\",\n         \"args\": [\"-y\", \"firecrawl-mcp\"],\n         \"env\": {\n           \"FIRECRAWL_API_KEY\": \"YOUR-API-KEY\"\n         }\n       }\n     }\n   }"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

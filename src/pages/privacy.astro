@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+---
+<Base title="Privacy policy" description="Stack Registry privacy policy.">
+<section style="padding-top:56px"><div class="wrap prose"><h1 style="font-size:2.4rem">Privacy policy</h1><p class="dim">Last updated 2026-10-30</p>
+<p>We collect as little as possible. No ads, no cross-site trackers, no cookies for browsing.</p>
+<h2>What we collect</h2><ul><li><strong>Newsletter:</strong> your email address, held by our email provider, used only to send the newsletter.</li><li><strong>Submissions:</strong> the details you send in the submit form, used to review your listing.</li><li><strong>Analytics:</strong> if enabled, cookieless aggregate page statistics with no personal profiles.</li><li><strong>Payments:</strong> processed by a third-party store; we never see your card details.</li></ul>
+<h2>Your rights</h2><p>Ask for access or deletion any time at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+<p>The stack finder runs entirely in your browser; your goal text is never sent to us.</p></div></section>
+</Base>

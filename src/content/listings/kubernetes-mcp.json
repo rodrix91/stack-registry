@@ -1,0 +1,30 @@
+{
+ "repo": "containers/kubernetes-mcp-server",
+ "path": "",
+ "name": "Kubernetes MCP",
+ "category": "cloud",
+ "auth": "none",
+ "tags": [
+  "kubernetes",
+  "containers",
+  "devops"
+ ],
+ "description": "Model Context Protocol (MCP) server for Kubernetes and OpenShift",
+ "stars": 2206,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "containers",
+ "homepage": "",
+ "readme": "https://github.com/containers/kubernetes-mcp-server",
+ "slug": "kubernetes-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"kubernetes\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"kubernetes-mcp-server@latest\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

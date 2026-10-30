@@ -1,0 +1,24 @@
+{
+ "repo": "CoplayDev/unity-mcp",
+ "path": "",
+ "name": "Unity MCP",
+ "category": "gamedev",
+ "auth": "none",
+ "tags": [
+  "unity",
+  "gamedev",
+  "editor"
+ ],
+ "description": "Unity MCP acts as a bridge between AI assistants and your Unity Editor. Give your LLM tools to manage assets, control scenes, edit scripts, and automate tasks within Unity.",
+ "stars": 15562,
+ "pushed": "2026-10-19",
+ "license": "MIT",
+ "owner": "CoplayDev",
+ "homepage": "https://coplaydev.github.io/unity-mcp/",
+ "readme": "https://github.com/CoplayDev/unity-mcp",
+ "slug": "unity-mcp",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,35 @@
+{
+ "repo": "ahujasid/blender-mcp",
+ "path": "",
+ "name": "Blender MCP",
+ "category": "gamedev",
+ "auth": "none",
+ "tags": [
+  "blender",
+  "3d",
+  "gamedev"
+ ],
+ "description": "Community plugin to control Blender 3D with any LLM of your choice. Not affiliated with the official Blender Foundation.",
+ "stars": 32809,
+ "pushed": "2026-10-29",
+ "license": "MIT",
+ "owner": "ahujasid",
+ "homepage": "https://www.mcp-for-blender.com/",
+ "readme": "https://github.com/ahujasid/blender-mcp",
+ "slug": "blender-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n    \"mcpServers\": {\n        \"blender\": {\n            \"command\": \"uvx\",\n            \"args\": [\"mcp-for-blender\"]\n        }\n    }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add blender uvx mcp-for-blender"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

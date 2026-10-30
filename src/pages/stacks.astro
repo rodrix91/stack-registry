@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { STACKS } from '../data/stacks';
+const all = (await getCollection('listings')).map(e => e.data);
+---
+<Base title="Starter stacks for AI coding agents" description="Opinionated MCP server combinations for common goals: full-stack apps, debugging, research, game dev and design-to-code.">
+<section style="padding-top:56px"><div class="wrap"><span class="eyebrow">Starter stacks</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">Proven combinations, not just lists.</h1><p class="muted lede">Each stack is a small set of tools that work well together for one goal. Install only what you need.</p>
+<div style="display:grid;gap:16px;margin-top:32px">{STACKS.map(s => <article class="panel" id={s.slug}><div class="split" style="align-items:start"><div><h2 style="font-size:1.5rem">{s.name}</h2><p>{s.goal}</p><p class="muted">{s.why}</p></div><ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">{s.items.map(i => { const l = all.find(x => x.slug === i); return l && <li><a class="card" style="padding:14px" href={`/servers/${l.slug}/`}><strong>{l.name}</strong><span class="dim" style="font-size:.85rem">{l.description.slice(0, 90)}</span></a></li>; })}</ul></div></article>)}</div></div></section>
+</Base>

@@ -1,0 +1,30 @@
+{
+ "repo": "browserbase/mcp-server-browserbase",
+ "path": "",
+ "name": "Browserbase MCP",
+ "category": "browser",
+ "auth": "api-key",
+ "tags": [
+  "browser",
+  "cloud",
+  "automation"
+ ],
+ "description": "Allow LLMs to control a browser with Browserbase and Stagehand",
+ "stars": 3397,
+ "pushed": "2026-07-20",
+ "license": "Apache-2.0",
+ "owner": "browserbase",
+ "homepage": "https://stagehand.dev",
+ "readme": "https://github.com/browserbase/mcp-server-browserbase",
+ "slug": "browserbase-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"browserbase\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.browserbase.com/mcp\"\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

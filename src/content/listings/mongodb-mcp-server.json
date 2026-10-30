@@ -1,0 +1,29 @@
+{
+ "repo": "mongodb-js/mongodb-mcp-server",
+ "path": "",
+ "name": "MongoDB MCP Server",
+ "category": "database",
+ "auth": "token",
+ "tags": [
+  "mongodb",
+  "database"
+ ],
+ "description": "A Model Context Protocol server to connect to MongoDB databases and MongoDB Atlas Clusters.",
+ "stars": 1153,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "mongodb-js",
+ "homepage": "",
+ "readme": "https://github.com/mongodb-js/mongodb-mcp-server",
+ "slug": "mongodb-mcp-server",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"MongoDB\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"mongodb-mcp-server@latest\", \"--readOnly\"],\n      \"env\": {\n        \"MDB_MCP_CONNECTION_STRING\": \"mongodb://localhost:27017/myDatabase\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

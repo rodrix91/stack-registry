@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import ListingCard from '../components/ListingCard.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { getCollection } from 'astro:content';
+import { SITE, SPONSOR, FEATURED_SLUGS, EDITORS_PICKS } from '../config';
+import { CATEGORIES } from '../data/taxonomy';
+const all = (await getCollection('listings')).map(e => e.data);
+const paid = FEATURED_SLUGS.length > 0;
+const featured = (paid ? FEATURED_SLUGS : EDITORS_PICKS).map(s => all.find(l => l.slug === s)).filter(Boolean);
+const counts = Object.fromEntries(Object.keys(CATEGORIES).map(c => [c, all.filter(l => l.category === c).length]));
+const fresh = [...all].sort((a, b) => b.pushed.localeCompare(a.pushed)).slice(0, 6);
+---
+<Base title={SITE.name}>
+<section class="hero"><div class="grid-bg" aria-hidden="true"></div><div class="wrap reveal" style="position:relative">
+  <span class="eyebrow">{all.length} listings · every config sourced from official docs</span>
+  <h1 style="margin-top:18px;max-width:900px">The tools your AI agent <span style="color:var(--accent)">actually</span> needs.</h1>
+  <p class="lede">A curated directory of MCP servers, agent skills and starter stacks for Cursor, Claude Code and every MCP client. Copy-ready configs, honest verification dates, zero fluff.</p>
+  <form class="search" action="/directory/" method="get" role="search"><label class="sr" for="q">Search tools</label><input id="q" name="q" placeholder="Search: postgres, browser, figma, unity…" /><button class="btn primary" type="submit">Search</button></form>
+  <div class="chips" style="margin-top:18px">{['browser','database','docs','search','gamedev','memory'].map(c => <a class="chip" href={`/category/${c}/`}>{CATEGORIES[c].name}</a>)}<a class="chip" href="/finder/">✦ Describe your goal →</a></div>
+</div></section>
+<section style="padding-top:24px"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow">{paid ? 'Featured' : "Editor's picks"}</span><h2 style="margin-top:10px">{paid ? 'Featured tools' : 'Start here'}</h2></div><a class="btn sm" href="/directory/">Browse all {all.length} →</a></div>
+  <div class="cards">{featured.map(l => <ListingCard l={l} label={paid ? 'Featured' : 'Pick'} />)}</div>
+  <div class="card" style="margin-top:16px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;border-style:dashed">
+    {SPONSOR.active ? <><div><span class="badge acc">Sponsored</span><h3 style="margin-top:8px">{SPONSOR.active.name}</h3><p>{SPONSOR.active.blurb}</p></div><a class="btn primary" href={SPONSOR.active.url} rel="sponsored noopener">Visit</a></>
+    : <><div><span class="badge">Sponsor slot · this week</span><p style="margin-top:8px">Build an agent tool? Put it in front of developers choosing their stack.</p></div><a class="btn" href="/makers/">See sponsorship →</a></>}
+  </div>
+</div></section>
+<section><div class="wrap"><ol class="steps" style="padding:0;margin:0">
+  <li class="panel"><h3>Find</h3><p class="muted">Search {all.length} tools by category, client and auth, or describe what you're building and get a stack.</p></li>
+  <li class="panel"><h3>Trust</h3><p class="muted">Every listing links to its official repo, shows live stars, license and the date we last checked its config.</p></li>
+  <li class="panel"><h3>Install</h3><p class="muted">Copy the exact snippet from the maintainer's docs into Cursor, Claude Code or Claude Desktop.</p></li>
+</ol></div></section>
+<section><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow">Categories</span><h2 style="margin-top:10px">Browse by job to be done</h2></div></div>
+  <div class="cards">{Object.entries(CATEGORIES).filter(([c]) => counts[c]).map(([c, v]) => <a class="card" href={`/category/${c}/`}><h3>{v.name}</h3><p>{v.blurb}</p><div class="meta"><span>{counts[c]} listing{counts[c] > 1 ? 's' : ''}</span></div></a>)}</div>
+</div></section>
+<section><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow">Recently active</span><h2 style="margin-top:10px">Freshly updated repos</h2></div></div>
+  <div class="cards">{fresh.map(l => <ListingCard l={l} />)}</div>
+</div></section>
+<section><div class="wrap split"><Newsletter />
+  <div class="panel" style="display:grid;gap:12px;align-content:start"><span class="eyebrow">For makers</span><h2 style="margin:0">Built an MCP server or agent skill?</h2><p class="muted" style="margin:0">Free listings are reviewed in order. Need it live this week, or want to reach builders choosing their stack? Fast-track, featured and sponsor slots start at $59.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="/submit/">Submit free</a><a class="btn" href="/makers/">See pricing</a></div></div>
+</div></section>
+</Base>

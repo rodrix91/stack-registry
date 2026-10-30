@@ -1,0 +1,35 @@
+{
+ "repo": "wonderwhy-er/DesktopCommanderMCP",
+ "path": "",
+ "name": "Desktop Commander",
+ "category": "files",
+ "auth": "none",
+ "tags": [
+  "terminal",
+  "files",
+  "local"
+ ],
+ "description": "This is MCP server for Claude that gives it terminal control, file system search and diff file editing capabilities",
+ "stars": 10170,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "wonderwhy-er",
+ "homepage": "https://desktopcommander.app/",
+ "readme": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
+ "slug": "desktop-commander",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"desktop-commander\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@wonderwhy-er/desktop-commander@latest\"\n      ]\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add --scope user desktop-commander -- npx -y @wonderwhy-er/desktop-commander@latest"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

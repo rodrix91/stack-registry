@@ -1,0 +1,12 @@
+---
+import { NEWSLETTER, SITE } from '../config';
+const action = NEWSLETTER.action || `mailto:${SITE.email}?subject=Subscribe`;
+const isMail = !NEWSLETTER.action;
+---
+<div class="panel" style="display:grid;gap:12px">
+  <span class="eyebrow">Weekly · free</span>
+  <h2 style="margin:0">One email. The agent tools worth installing this week.</h2>
+  <p class="muted" style="margin:0">New and updated MCP servers, one starter stack, and what broke. No spam, unsubscribe in one click.</p>
+  {isMail ? <a class="btn primary" style="justify-self:start" href={action}>Subscribe by email</a> :
+  <form class="search" action={action} method={NEWSLETTER.method} style="margin:0"><label class="sr" for="nl-email">Email address</label><input id="nl-email" type="email" name={NEWSLETTER.emailField} required placeholder="you@domain.com" autocomplete="email" /><button class="btn primary" type="submit">Subscribe</button></form>}
+</div>

@@ -1,0 +1,30 @@
+{
+ "repo": "GLips/Figma-Context-MCP",
+ "path": "",
+ "name": "Figma Context MCP",
+ "category": "design",
+ "auth": "api-key",
+ "tags": [
+  "figma",
+  "design",
+  "ui"
+ ],
+ "description": "MCP server to provide Figma layout information to AI coding agents like Cursor",
+ "stars": 16120,
+ "pushed": "2026-10-27",
+ "license": "MIT",
+ "owner": "GLips",
+ "homepage": "https://www.framelink.ai/",
+ "readme": "https://github.com/GLips/Figma-Context-MCP",
+ "slug": "figma-context-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"Framelink MCP for Figma\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"figma-developer-mcp\", \"--figma-api-key=YOUR-KEY\", \"--stdio\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

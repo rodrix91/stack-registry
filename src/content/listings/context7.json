@@ -1,0 +1,24 @@
+{
+ "repo": "upstash/context7",
+ "path": "",
+ "name": "Context7",
+ "category": "docs",
+ "auth": "optional-key",
+ "tags": [
+  "docs",
+  "libraries",
+  "context"
+ ],
+ "description": "Context7 Platform -- Up-to-date docs for AI agents",
+ "stars": 63960,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "upstash",
+ "homepage": "https://context7.com",
+ "readme": "https://github.com/upstash/context7",
+ "slug": "context7",
+ "configs": [],
+ "verified": "2026-10-30",
+ "verification": "Metadata checked against the official repository on 2026-10-30. No install snippet published here yet; follow the README.",
+ "kind": "mcp-server"
+}

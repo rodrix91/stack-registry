@@ -1,0 +1,30 @@
+{
+ "repo": "supabase-community/supabase-mcp",
+ "path": "",
+ "name": "Supabase MCP",
+ "category": "database",
+ "auth": "token",
+ "tags": [
+  "postgres",
+  "supabase",
+  "database"
+ ],
+ "description": "Connect Supabase to your AI assistants",
+ "stars": 2985,
+ "pushed": "2026-10-30",
+ "license": "Apache-2.0",
+ "owner": "supabase",
+ "homepage": "https://supabase.com/mcp",
+ "readme": "https://github.com/supabase-community/supabase-mcp",
+ "slug": "supabase-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"supabase\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.supabase.com/mcp\"\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

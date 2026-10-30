@@ -1,0 +1,30 @@
+{
+ "repo": "github/github-mcp-server",
+ "path": "",
+ "name": "GitHub MCP Server",
+ "category": "dev-tools",
+ "auth": "token",
+ "tags": [
+  "github",
+  "issues",
+  "pull-requests"
+ ],
+ "description": "GitHub's official MCP Server",
+ "stars": 34093,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "github",
+ "homepage": "",
+ "readme": "https://github.com/github/github-mcp-server",
+ "slug": "github-mcp-server",
+ "configs": [
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add github -e GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_PAT -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}
