@@ -1,0 +1,35 @@
+{
+ "repo": "hangwin/mcp-chrome",
+ "path": "",
+ "name": "Chrome MCP Server (extension)",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "chrome",
+  "extension",
+  "browser"
+ ],
+ "description": "Chrome extension plus native bridge that exposes your everyday Chrome browser (tabs, history, bookmarks, screenshots, semantic search) to AI assistants.",
+ "stars": 12519,
+ "pushed": "2026-01-06",
+ "license": "MIT",
+ "owner": "hangwin",
+ "homepage": "",
+ "readme": "https://github.com/hangwin/mcp-chrome",
+ "slug": "chrome-mcp-extension",
+ "configs": [
+  {
+   "client": "Install bridge",
+   "language": "bash",
+   "code": "npm install -g mcp-chrome-bridge"
+  },
+  {
+   "client": "MCP client (streamable HTTP)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"chrome-mcp-server\": {\n      \"type\": \"streamableHttp\",\n      \"url\": \"http://127.0.0.1:12306/mcp\"\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,30 @@
+{
+ "repo": "obra/superpowers",
+ "path": "",
+ "name": "Superpowers",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "skills",
+  "claude-code",
+  "workflow"
+ ],
+ "description": "Agentic skills framework and development methodology for coding agents: brainstorming, planning, TDD and subagent-driven development as installable skills.",
+ "stars": 309360,
+ "pushed": "2026-10-29",
+ "license": "MIT",
+ "owner": "obra",
+ "homepage": "",
+ "readme": "https://github.com/obra/superpowers",
+ "slug": "superpowers",
+ "configs": [
+  {
+   "client": "Claude Code (plugin)",
+   "language": "bash",
+   "code": "/plugin install superpowers@claude-plugins-official"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

@@ -1,0 +1,35 @@
+{
+ "repo": "modelcontextprotocol/typescript-sdk",
+ "path": "",
+ "name": "MCP TypeScript SDK",
+ "category": "frameworks",
+ "auth": "none",
+ "tags": [
+  "typescript",
+  "sdk",
+  "official"
+ ],
+ "description": "Official TypeScript SDK for building MCP servers and clients in Node.js, Bun and Deno.",
+ "stars": 13687,
+ "pushed": "2026-10-30",
+ "license": "NOASSERTION",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://ts.sdk.modelcontextprotocol.io/v2",
+ "readme": "https://github.com/modelcontextprotocol/typescript-sdk",
+ "slug": "mcp-typescript-sdk",
+ "configs": [
+  {
+   "client": "Install server package",
+   "language": "bash",
+   "code": "npm install @modelcontextprotocol/server\n# or\nbun add @modelcontextprotocol/server\n# or\ndeno add npm:@modelcontextprotocol/server"
+  },
+  {
+   "client": "Install client package",
+   "language": "bash",
+   "code": "npm install @modelcontextprotocol/client\n# or\nbun add @modelcontextprotocol/client\n# or\ndeno add npm:@modelcontextprotocol/client"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "framework"
+}

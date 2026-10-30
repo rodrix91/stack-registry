@@ -10,8 +10,8 @@
   "editor"
  ],
  "description": "Unity MCP acts as a bridge between AI assistants and your Unity Editor. Give your LLM tools to manage assets, control scenes, edit scripts, and automate tasks within Unity.",
- "stars": 15562,
- "pushed": "2026-10-19",
+ "stars": 15566,
+ "pushed": "2026-10-30",
  "license": "MIT",
  "owner": "CoplayDev",
  "homepage": "https://coplaydev.github.io/unity-mcp/",

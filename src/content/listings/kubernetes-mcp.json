@@ -10,7 +10,7 @@
   "devops"
  ],
  "description": "Model Context Protocol (MCP) server for Kubernetes and OpenShift",
- "stars": 2206,
+ "stars": 2207,
  "pushed": "2026-10-30",
  "license": "Apache-2.0",
  "owner": "containers",

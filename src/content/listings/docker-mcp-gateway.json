@@ -1,0 +1,35 @@
+{
+ "repo": "docker/mcp-gateway",
+ "path": "",
+ "name": "Docker MCP Gateway",
+ "category": "dev-tools",
+ "auth": "none",
+ "tags": [
+  "docker",
+  "gateway",
+  "catalog"
+ ],
+ "description": "Docker CLI plugin that runs an MCP gateway in front of containerised MCP servers from the Docker MCP Catalog, with profiles, secrets and OAuth.",
+ "stars": 1617,
+ "pushed": "2026-10-26",
+ "license": "MIT",
+ "owner": "docker",
+ "homepage": "",
+ "readme": "https://github.com/docker/mcp-gateway",
+ "slug": "docker-mcp-gateway",
+ "configs": [
+  {
+   "client": "Docker CLI",
+   "language": "bash",
+   "code": "# Run the MCP gateway (stdio, using the default profile)\ndocker mcp gateway run\n\n# Run with a specific profile\ndocker mcp gateway run --profile dev-tools\n\n# Run the MCP gateway (streaming)\ndocker mcp gateway run --port 8080 --transport streaming"
+  },
+  {
+   "client": "Connect Claude Code",
+   "language": "bash",
+   "code": "# Set custom Claude Code configuration directory\nexport CLAUDE_CONFIG_DIR=/path/to/custom/config\n\n# Connect MCP Gateway to Claude Code\ndocker mcp client connect claude-code --profile dev-tools --global\n\n# Claude Code will now use /path/to/custom/config/.claude.json"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

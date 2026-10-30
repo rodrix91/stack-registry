@@ -10,7 +10,7 @@
   "ui"
  ],
  "description": "MCP server to provide Figma layout information to AI coding agents like Cursor",
- "stars": 16120,
+ "stars": 16123,
  "pushed": "2026-10-27",
  "license": "MIT",
  "owner": "GLips",

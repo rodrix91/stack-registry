@@ -1,0 +1,30 @@
+{
+ "repo": "elastic/mcp-server-elasticsearch",
+ "path": "",
+ "name": "Elasticsearch MCP",
+ "category": "database",
+ "auth": "api-key",
+ "tags": [
+  "elasticsearch",
+  "search",
+  "database"
+ ],
+ "description": "Official Elastic MCP server to list indices, read mappings and run searches and ES|QL queries against an Elasticsearch cluster.",
+ "stars": 728,
+ "pushed": "2026-10-28",
+ "license": "Apache-2.0",
+ "owner": "elastic",
+ "homepage": "https://www.elastic.co/elasticsearch",
+ "readme": "https://github.com/elastic/mcp-server-elasticsearch",
+ "slug": "elasticsearch-mcp",
+ "configs": [
+  {
+   "client": "Claude Desktop (mcpServers JSON, Docker)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"elasticsearch-mcp-server\": {\n      \"command\": \"docker\",\n      \"args\": [\n        \"run\", \"-i\", \"--rm\",\n        \"-e\", \"ES_URL\",\n        \"-e\", \"ES_API_KEY\",\n        \"docker.elastic.co/mcp/elasticsearch\",\n        \"stdio\"\n      ],\n      \"env\": {\n        \"ES_URL\": \"<elasticsearch-cluster-url>\",\n        \"ES_API_KEY\": \"<elasticsearch-API-key>\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

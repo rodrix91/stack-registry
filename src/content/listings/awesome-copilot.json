@@ -1,0 +1,30 @@
+{
+ "repo": "github/awesome-copilot",
+ "path": "",
+ "name": "Awesome Copilot",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "copilot",
+  "agents",
+  "skills"
+ ],
+ "description": "GitHub-maintained collection of community instructions, custom agents, skills and plugins for GitHub Copilot.",
+ "stars": 40606,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "github",
+ "homepage": "https://awesome-copilot.github.com/",
+ "readme": "https://github.com/github/awesome-copilot",
+ "slug": "awesome-copilot",
+ "configs": [
+  {
+   "client": "GitHub Copilot CLI",
+   "language": "bash",
+   "code": "copilot plugin install <plugin-name>@awesome-copilot"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

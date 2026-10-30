@@ -1,0 +1,29 @@
+{
+ "repo": "mark3labs/mcp-go",
+ "path": "",
+ "name": "mcp-go",
+ "category": "frameworks",
+ "auth": "none",
+ "tags": [
+  "go",
+  "sdk"
+ ],
+ "description": "Go implementation of the Model Context Protocol for building MCP servers and clients.",
+ "stars": 9206,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "mark3labs",
+ "homepage": "http://mcp-go.dev/",
+ "readme": "https://github.com/mark3labs/mcp-go",
+ "slug": "mcp-go",
+ "configs": [
+  {
+   "client": "Install (Go module)",
+   "language": "bash",
+   "code": "go get github.com/mark3labs/mcp-go"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "framework"
+}

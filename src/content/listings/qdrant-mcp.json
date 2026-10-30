@@ -1,0 +1,35 @@
+{
+ "repo": "qdrant/mcp-server-qdrant",
+ "path": "",
+ "name": "Qdrant MCP",
+ "category": "memory",
+ "auth": "optional-key",
+ "tags": [
+  "qdrant",
+  "vector",
+  "memory"
+ ],
+ "description": "Official Qdrant MCP server that stores and retrieves memories as embeddings in a Qdrant vector collection.",
+ "stars": 1561,
+ "pushed": "2026-09-04",
+ "license": "Apache-2.0",
+ "owner": "qdrant",
+ "homepage": "https://qdrant.tech",
+ "readme": "https://github.com/qdrant/mcp-server-qdrant",
+ "slug": "qdrant-mcp",
+ "configs": [
+  {
+   "client": "Claude Desktop (server entry)",
+   "language": "json",
+   "code": "{\n  \"qdrant\": {\n    \"command\": \"uvx\",\n    \"args\": [\"mcp-server-qdrant\"],\n    \"env\": {\n      \"QDRANT_URL\": \"https://xyz-example.eu-central.aws.cloud.qdrant.io:6333\",\n      \"QDRANT_API_KEY\": \"your_api_key\",\n      \"COLLECTION_NAME\": \"your-collection-name\",\n      \"EMBEDDING_MODEL\": \"sentence-transformers/all-MiniLM-L6-v2\"\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "# Add mcp-server-qdrant configured for code search\nclaude mcp add code-search \\\n-e QDRANT_URL=\"http://localhost:6333\" \\\n-e COLLECTION_NAME=\"code-repository\" \\\n-e EMBEDDING_MODEL=\"sentence-transformers/all-MiniLM-L6-v2\" \\\n-e TOOL_STORE_DESCRIPTION=\"Store code snippets with descriptions. The 'information' parameter should contain a natural language description of what the code does, while the actual code should be included in the 'metadata' parameter as a 'code' property.\" \\\n-e TOOL_FIND_DESCRIPTION=\"Search for relevant code snippets using natural language. The 'query' parameter should describe the functionality you're looking for.\" \\\n-- uvx mcp-server-qdrant"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,30 @@
+{
+ "repo": "ClickHouse/mcp-clickhouse",
+ "path": "",
+ "name": "ClickHouse MCP",
+ "category": "database",
+ "auth": "token",
+ "tags": [
+  "clickhouse",
+  "sql",
+  "analytics"
+ ],
+ "description": "Official ClickHouse MCP server to list databases and tables and run read-only SQL queries, with optional embedded chDB.",
+ "stars": 899,
+ "pushed": "2026-10-27",
+ "license": "Apache-2.0",
+ "owner": "ClickHouse",
+ "homepage": "",
+ "readme": "https://github.com/ClickHouse/mcp-clickhouse",
+ "slug": "clickhouse-mcp",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"mcp-clickhouse\": {\n      \"command\": \"uv\",\n      \"args\": [\n        \"run\",\n        \"--with\",\n        \"mcp-clickhouse\",\n        \"--python\",\n        \"3.12\",\n        \"mcp-clickhouse\"\n      ],\n      \"env\": {\n        \"CLICKHOUSE_HOST\": \"<clickhouse-host>\",\n        \"CLICKHOUSE_PORT\": \"<clickhouse-port>\",\n        \"CLICKHOUSE_USER\": \"<clickhouse-user>\",\n        \"CLICKHOUSE_PASSWORD\": \"<clickhouse-password>\",\n        \"CLICKHOUSE_ROLE\": \"<clickhouse-role>\",\n        \"CLICKHOUSE_SECURE\": \"true\",\n        \"CLICKHOUSE_VERIFY\": \"true\",\n        \"CLICKHOUSE_CONNECT_TIMEOUT\": \"30\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

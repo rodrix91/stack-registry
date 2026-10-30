@@ -1,0 +1,35 @@
+{
+ "repo": "motherduckdb/mcp-server-motherduck",
+ "path": "",
+ "name": "MotherDuck / DuckDB MCP",
+ "category": "database",
+ "auth": "optional-key",
+ "tags": [
+  "duckdb",
+  "motherduck",
+  "sql"
+ ],
+ "description": "Local MCP server for querying DuckDB files, in-memory databases and MotherDuck cloud with SQL.",
+ "stars": 536,
+ "pushed": "2026-10-26",
+ "license": "MIT",
+ "owner": "motherduckdb",
+ "homepage": "",
+ "readme": "https://github.com/motherduckdb/mcp-server-motherduck",
+ "slug": "motherduck-duckdb-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"DuckDB (in-memory, r/w)\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-motherduck\", \"--db-path\", \":memory:\", \"--read-write\", \"--allow-switch-databases\"]\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add --scope user duckdb --transport stdio -- uvx mcp-server-motherduck --db-path :memory: --read-write --allow-switch-databases"
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

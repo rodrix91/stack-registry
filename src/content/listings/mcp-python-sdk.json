@@ -1,0 +1,30 @@
+{
+ "repo": "modelcontextprotocol/python-sdk",
+ "path": "",
+ "name": "MCP Python SDK",
+ "category": "frameworks",
+ "auth": "none",
+ "tags": [
+  "python",
+  "sdk",
+  "official"
+ ],
+ "description": "Official Python SDK for building MCP servers and clients, with the FastMCP-style decorator API and CLI tooling.",
+ "stars": 24715,
+ "pushed": "2026-10-27",
+ "license": "MIT",
+ "owner": "modelcontextprotocol",
+ "homepage": "https://py.sdk.modelcontextprotocol.io/",
+ "readme": "https://github.com/modelcontextprotocol/python-sdk",
+ "slug": "mcp-python-sdk",
+ "configs": [
+  {
+   "client": "Install (uv / pip)",
+   "language": "bash",
+   "code": "uv add \"mcp[cli]\"      # or: pip install \"mcp[cli]\""
+  }
+ ],
+ "verified": "2026-10-30",
+ "verification": "Config snippet copied verbatim from the official README on 2026-10-30. Not run by Stack Registry.",
+ "kind": "framework"
+}
