@@ -29,6 +29,8 @@ test('invalid repository paths and incomplete API metadata fail safely', () => {
   }
   for (const invalid of [
     { ...metadata, archived: 'yes' },
+    { ...metadata, archived: undefined },
+    { ...metadata, archived: null },
     { ...metadata, stargazers_count: -1 },
     { ...metadata, stargazers_count: '9' },
     { ...metadata, pushed_at: null },
@@ -38,7 +40,7 @@ test('invalid repository paths and incomplete API metadata fail safely', () => {
 });
 
 const refresh = fileURLToPath(new URL('./refresh.mjs', import.meta.url));
-const updated = { stargazers_count: 11, pushed_at: '2026-10-30T11:00:00Z', license: { spdx_id: 'MIT' }, description: 'Latest' };
+const updated = { stargazers_count: 11, pushed_at: '2026-10-30T11:00:00Z', license: { spdx_id: 'MIT' }, description: 'Latest', archived: false };
 
 function fixture(routes) {
   const cwd = mkdtempSync(join(tmpdir(), 'stack-registry-test-'));
@@ -110,5 +112,33 @@ test('invalid JSON API data prevents all writes', () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /invalid star count/);
     assert.equal(readFileSync(f.file('one'), 'utf8'), before);
+  } finally { f.cleanup(); }
+});
+
+test('missing archived metadata prevents any catalog changes, including earlier validated rows', () => {
+  const withoutArchived = { ...updated };
+  delete withoutArchived.archived;
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: withoutArchived } });
+  try {
+    const old = { ...listing, repo: 'acme/one', slug: 'one', archived: true };
+    writeFileSync(f.file('one'), JSON.stringify(old));
+    const beforeOne = readFileSync(f.file('one'), 'utf8');
+    const beforeTwo = readFileSync(f.file('two'), 'utf8');
+    const result = f.run();
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /missing a valid archived flag/);
+    assert.match(result.stderr, /No files changed/);
+    assert.equal(readFileSync(f.file('one'), 'utf8'), beforeOne);
+    assert.equal(readFileSync(f.file('two'), 'utf8'), beforeTwo);
+  } finally { f.cleanup(); }
+});
+
+test('explicit archived status is persisted when GitHub marks an upstream archived', () => {
+  const f = fixture({ 'acme/one': { data: { ...updated, archived: true } }, 'acme/two': { data: updated } });
+  try {
+    const result = f.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(readFileSync(f.file('one'), 'utf8')).archived, true);
+    assert.equal(Object.hasOwn(JSON.parse(readFileSync(f.file('two'), 'utf8')), 'archived'), false);
   } finally { f.cleanup(); }
 });
