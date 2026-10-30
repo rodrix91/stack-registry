@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+// Stack Registry live healthcheck. Node 20+, no deps. Usage: npm run healthcheck [-- --base=URL]
+import { readFileSync } from 'node:fs';
+const arg = process.argv.find(a => a.startsWith('--base='));
+const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
+const TIMEOUT = 15000;
+const fails = [], warns = [];
+const ok = (m) => console.log('  ok   ' + m);
+const fail = (m) => { fails.push(m); console.log('  FAIL ' + m); };
+const warn = (m) => { warns.push(m); console.log('  WARN ' + m); };
+
+async function get(url, method = 'GET') {
+  const t0 = Date.now();
+  try {
+    const r = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT), headers: { 'user-agent': 'StackRegistry-Healthcheck/1.0' } });
+    const body = method === 'GET' ? await r.text() : '';
+    return { status: r.status, body, ms: Date.now() - t0, type: r.headers.get('content-type') || '' };
+  } catch (e) { return { status: 0, err: e.cause?.code || e.name, body: '', ms: Date.now() - t0 }; }
+}
+const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]);
+const wellFormedXml = (x) => x.trim().startsWith('<?xml') && /<\/(urlset|sitemapindex)>\s*$/.test(x.trim());
+
+// 1. Core endpoints
+console.log(`Base: ${BASE}\n[core]`);
+for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss.xml']) {
+  const r = await get(BASE + p);
+  if (r.status !== 200) { fail(`${p} -> ${r.status || r.err}`); continue; }
+  if (p.startsWith('/llms') && !r.body.trim().startsWith('#')) fail(`${p} not markdown-like (no leading '#')`);
+  else if (p.endsWith('.json')) { try { const d = JSON.parse(r.body); ok(`${p} 200 ${r.ms}ms (count=${d.count ?? d.listings?.length ?? '?'})`); } catch { fail(`${p} invalid JSON`); } }
+  else ok(`${p} 200 ${r.ms}ms`);
+}
+
+// 2. Sitemaps
+console.log('[sitemap]');
+let pages = [];
+const idx = await get(BASE + '/sitemap-index.xml');
+if (idx.status !== 200 || !wellFormedXml(idx.body)) fail(`/sitemap-index.xml -> ${idx.status || idx.err}${idx.status === 200 ? ' (malformed)' : ''}`);
+else {
+  ok('/sitemap-index.xml 200 well-formed');
+  for (const sm of locs(idx.body)) {
+    const u = new URL(sm); const r = await get(BASE + u.pathname);
+    if (r.status !== 200 || !wellFormedXml(r.body)) { fail(`${u.pathname} -> ${r.status || r.err}${r.status === 200 ? ' (malformed)' : ''}`); continue; }
+    const l = locs(r.body); pages.push(...l.map(x => new URL(x).pathname)); ok(`${u.pathname} 200 well-formed (${l.length} urls)`);
+  }
+}
+
+// 3. Checkout links (from src/config.ts — never hard-coded guesses)
+console.log('[checkout]');
+let checkout = [];
+try {
+  const cfg = readFileSync(new URL('../src/config.ts', import.meta.url), 'utf8');
+  checkout = [...new Set(cfg.match(/https:\/\/(?:whop\.com|[\w.-]*gumroad\.com)\/[^\s'"`)]+/g) || [])];
+} catch (e) { warn('could not read src/config.ts: ' + e.message); }
+if (!checkout.length) warn('no Whop/Gumroad checkout links found in src/config.ts');
+for (const c of checkout) {
+  const r = await get(c);
+  if (r.status === 200) ok(`${c} 200`);
+  else if ([404, 410].includes(r.status) || r.err === 'ENOTFOUND') fail(`checkout ${c} -> ${r.status || r.err}`);
+  else warn(`checkout ${c} -> ${r.status || r.err} (unverified)`);
+}
+
+// 4. Internal link crawl
+console.log('[crawl]');
+const seen = new Set(), queue = ['/', ...pages], external = new Set(); let crawled = 0;
+const norm = (p) => p.split('#')[0].split('?')[0] || '/';
+while (queue.length) {
+  const p = norm(queue.shift()); if (seen.has(p)) continue; seen.add(p);
+  const r = await get(BASE + p); crawled++;
+  if (r.status !== 200) { fail(`internal ${p} -> ${r.status || r.err}`); continue; }
+  if (!r.type.includes('html')) continue;
+  for (const m of r.body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const h = m[1];
+    if (/^(mailto|tel|javascript|data):|^#/.test(h)) continue;
+    let u; try { u = new URL(h, BASE + p); } catch { continue; }
+    if (u.origin === new URL(BASE).origin) { const q = norm(u.pathname); if (!seen.has(q)) queue.push(q); }
+    else if (/^https?:$/.test(u.protocol)) external.add(u.href.split('#')[0]);
+  }
+}
+ok(`crawled ${crawled} internal URLs; ${external.size} unique external links`);
+
+// 5. External links (warn-only except 404/410/DNS)
+if (!process.argv.includes('--skip-external')) {
+  console.log('[external]');
+  const list = [...external]; let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < list.length) {
+      const u = list[i++]; let r = await get(u, 'HEAD');
+      if (r.status >= 400 || r.status === 0) r = await get(u);
+      if ([404, 410].includes(r.status) || r.err === 'ENOTFOUND') fail(`external ${u} -> ${r.status || r.err}`);
+      else if (r.status >= 400 || r.status === 0) warn(`external ${u} -> ${r.status || r.err} (unverified)`);
+    }
+  }));
+  ok(`checked ${list.length} external links`);
+}
+
+console.log(`\nResult: ${fails.length} failure(s), ${warns.length} warning(s)`);
+process.exit(fails.length ? 1 : 0);
