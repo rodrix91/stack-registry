@@ -1,6 +1,6 @@
 // Pure helpers shared by the metadata refresher and its offline tests.
 export function validateRepository(repository) {
-  if (typeof repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+  if (typeof repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) || repository.split('/').some((part) => part === '.' || part === '..')) {
     throw new Error('listing repo must be a GitHub owner/repository pair');
   }
   return repository;
