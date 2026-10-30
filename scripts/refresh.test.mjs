@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { updatedListing, validateRepository } from './refresh-core.mjs';
+
+const listing = { repo: 'acme/one', slug: 'one', stars: 1, pushed: '2026-01-01', license: 'MIT', description: 'Curated summary' };
+const metadata = { stargazers_count: 9, pushed_at: '2026-10-29T12:30:00Z', license: { spdx_id: 'Apache-2.0' }, description: 'Upstream summary', archived: false };
+
+test('validated metadata updates only expected fields', () => {
+  assert.equal(validateRepository(listing.repo), 'acme/one');
+  assert.deepEqual(updatedListing(listing, metadata), { ...listing, stars: 9, pushed: '2026-10-29', license: 'Apache-2.0' });
+  assert.equal(updatedListing({ ...listing, description: '' }, { ...metadata, license: null }).description, 'Upstream summary');
+  assert.equal(updatedListing(listing, { ...metadata, license: null }).license, 'NOASSERTION');
+});
+
+test('invalid repository paths and incomplete API metadata fail safely', () => {
+  for (const repo of ['', '../token', 'acme/one/extra', 'https://example.test/foo', 123]) {
+    assert.throws(() => validateRepository(repo), /GitHub owner\/repository/);
+  }
+  for (const invalid of [
+    { ...metadata, archived: true },
+    { ...metadata, stargazers_count: -1 },
+    { ...metadata, stargazers_count: '9' },
+    { ...metadata, pushed_at: null },
+    { ...metadata, pushed_at: 'yesterday' },
+    null,
+  ]) assert.throws(() => updatedListing(listing, invalid));
+});
+
+const refresh = fileURLToPath(new URL('./refresh.mjs', import.meta.url));
+const updated = { stargazers_count: 11, pushed_at: '2026-10-30T11:00:00Z', license: { spdx_id: 'MIT' }, description: 'Latest' };
+
+function fixture(routes) {
+  const cwd = mkdtempSync(join(tmpdir(), 'stack-registry-test-'));
+  const listingsDir = join(cwd, 'src/content/listings');
+  mkdirSync(listingsDir, { recursive: true });
+  for (const repo of ['acme/one', 'acme/two']) {
+    const name = repo.split('/')[1];
+    writeFileSync(join(listingsDir, `${name}.json`), JSON.stringify({ ...listing, repo, slug: name }));
+  }
+  const preloader = join(cwd, 'fake-api.mjs');
+  writeFileSync(preloader, `const routes = ${JSON.stringify(routes)};\n` +
+    `globalThis.fetch = async (url) => {\n` +
+    `  const prefix = 'https://api.github.com/repos/';\n` +
+    `  if (!String(url).startsWith(prefix)) throw Error('Unexpected external URL');\n` +
+    `  const response = routes[String(url).slice(prefix.length)];\n` +
+    `  if (!response) throw Error('Unmocked repository');\n` +
+    `  const status = response.status ?? 200;\n` +
+    `  return { ok: status >= 200 && status < 300, status, json: async () => response.data };\n` +
+    `};\n`);
+  const file = (name) => join(listingsDir, `${name}.json`);
+  const run = (...args) => spawnSync(process.execPath, ['--import', preloader, refresh, ...args], {
+    cwd, encoding: 'utf8', timeout: 15000, env: { ...process.env, GITHUB_TOKEN: '' },
+  });
+  return { cwd, file, run, cleanup: () => rmSync(cwd, { recursive: true, force: true }) };
+}
+
+test('dry run previews updates without writing any listing', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    const before = readFileSync(f.file('one'), 'utf8');
+    const result = f.run('--dry-run');
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Dry run: 2 of 2/);
+    assert.equal(readFileSync(f.file('one'), 'utf8'), before);
+  } finally { f.cleanup(); }
+});
+
+test('HTTP failure prevents all writes even when earlier metadata was valid', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { status: 429 } });
+  try {
+    const before = readFileSync(f.file('one'), 'utf8');
+    const result = f.run();
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stderr, /No files changed/);
+    assert.equal(readFileSync(f.file('one'), 'utf8'), before);
+  } finally { f.cleanup(); }
+});
+
+test('validated refresh writes both listing files', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    const result = f.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Updated 2 of 2/);
+    for (const name of ['one', 'two']) {
+      const data = JSON.parse(readFileSync(f.file(name), 'utf8'));
+      assert.equal(data.stars, 11);
+      assert.equal(data.pushed, '2026-10-30');
+      assert.equal(data.description, 'Curated summary');
+    }
+  } finally { f.cleanup(); }
+});
+
+test('invalid JSON API data prevents all writes', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: { stargazers_count: 'unknown' } } });
+  try {
+    const before = readFileSync(f.file('one'), 'utf8');
+    const result = f.run();
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /invalid star count/);
+    assert.equal(readFileSync(f.file('one'), 'utf8'), before);
+  } finally { f.cleanup(); }
+});
