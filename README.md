@@ -31,3 +31,11 @@ The `Static site quality` workflow uses Node.js 22 because the pinned dependency
 CI runs `node scripts/audit-summary.mjs` after `npm ci`. This performs separate, read-only `npm audit --json` queries for production dependencies and the full dependency tree, and summarizes affected package names, severity, dependency scope, and whether npm suggests a fix. Advisory findings are **informational rather than a passing security guarantee**; the step is deliberately non-blocking, while build and offline regression tests still must pass. Registry connection failures are reported as unverified rather than as zero vulnerabilities.
 
 Review the outstanding dependency audit issue before applying upgrades. Prefer targeted fixes with a reviewed lockfile and full tests; do not run `npm audit fix --force` automatically. This workflow does not perform deployment, checkout actions, live catalog refreshes, or package upgrades.
+
+## Dependency update proposals
+
+`.github/dependabot.yml` asks GitHub Dependabot to review npm and GitHub Actions dependencies weekly. Routine minor/patch npm version updates are grouped separately for production and development dependencies, with at most three open npm version-update PRs and two GitHub Actions version-update PRs. Major upgrades remain individual PRs to review for compatibility. Dependabot proposes changes; **nothing is merged or deployed automatically**.
+
+Every proposal must pass the existing `Static site quality` checks, including the offline refresh tests and generated-site checks, before a human or authorized maintainer merges it. Inspect the resulting `package-lock.json`, the advisory details, and generated outputs when assessing a dependency update.
+
+GitHub's Dependabot **security updates** depend on repository security settings and are subject to a separate platform limit; adding this file alone does not confirm that security alerts or security update PRs have been enabled. The unresolved production advisories and high-risk Astro migration remain tracked in [issue #3](https://github.com/rodrix91/stack-registry/issues/3). Routine update PRs do not resolve those issues until a verified patch has actually been merged.
