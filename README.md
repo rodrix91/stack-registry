@@ -23,3 +23,11 @@ Run `npm run refresh -- --dry-run` to preview changes to GitHub stars, last push
 The refresher uses a 10-second timeout for each GitHub API request and checks repository paths, star counts, timestamps and archived status. All fetches and validations must succeed before **any** listing is written. Files are then replaced individually using temporary files and renames. A filesystem write failure can still leave a partially completed batch, so inspect the reported error and review the diff before committing.
 
 `npm run test:refresh` runs only local synthetic API fixtures, including a dry-run and failed-request rollback check. It makes no real GitHub API calls and is enforced in `Static site quality` CI.
+
+## Dependency audit and supported CI runtime
+
+The `Static site quality` workflow uses Node.js 22 because the pinned dependency lockfile includes `undici@8.12.3`, which declares Node `>=22.19.0`. Local development should use a compatible Node.js 22 release or newer supported runtime.
+
+CI runs `node scripts/audit-summary.mjs` after `npm ci`. This performs separate, read-only `npm audit --json` queries for production dependencies and the full dependency tree, and summarizes affected package names, severity, dependency scope, and whether npm suggests a fix. Advisory findings are **informational rather than a passing security guarantee**; the step is deliberately non-blocking, while build and offline regression tests still must pass. Registry connection failures are reported as unverified rather than as zero vulnerabilities.
+
+Review the outstanding dependency audit issue before applying upgrades. Prefer targeted fixes with a reviewed lockfile and full tests; do not run `npm audit fix --force` automatically. This workflow does not perform deployment, checkout actions, live catalog refreshes, or package upgrades.
