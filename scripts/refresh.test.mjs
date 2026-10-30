@@ -105,7 +105,7 @@ test('validated refresh writes both listing files', () => {
 });
 
 test('invalid JSON API data prevents all writes', () => {
-  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: { stargazers_count: 'unknown' } } });
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: { stargazers_count: 'unknown', archived: false } } });
   try {
     const before = readFileSync(f.file('one'), 'utf8');
     const result = f.run();
