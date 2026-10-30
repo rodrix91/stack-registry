@@ -32,6 +32,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Verify audit reporter syntax
+        run: node --check scripts/audit-summary.mjs
+
       - name: Report npm advisories (non-blocking diagnostic)
         continue-on-error: true
         run: node scripts/audit-summary.mjs
