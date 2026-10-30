@@ -26,7 +26,7 @@ The refresher uses a 10-second timeout for each GitHub API request and checks re
 
 ## Dependency audit and supported CI runtime
 
-The `Static site quality` workflow uses Node.js 22 because the pinned dependency lockfile includes `undici@8.12.3`, which declares Node `>=22.19.0`. Local development should use a compatible Node.js 22 release or newer supported runtime.
+The `Static site quality` workflow uses Node.js 24. A refreshed Astro 7 dependency graph requires Node `>=22.23.4`, which is newer than the 22.23.3 runtime previously selected by the broad `node-version: '22'` setting. Node 24 avoids this patch-version mismatch. Use a compatible Node 24 release for local development and test future dependency upgrades against their declared engines.
 
 CI runs `node scripts/audit-summary.mjs` after `npm ci`. This performs separate, read-only `npm audit --json` queries for production dependencies and the full dependency tree, and summarizes affected package names, severity, dependency scope, and whether npm suggests a fix. The summary step reports all severities for production and the full dependency tree without blocking. Separately, `npm run audit:production` runs `npm audit --omit=dev --audit-level=high` as a **blocking** CI gate: if GitHub Actions detects a high or critical advisory in the production dependency tree, or cannot complete that audit, the check fails. The current two moderate production advisories are visible in the diagnostic report but do not block. This is a dependency-vulnerability threshold, not a claim that the deployed static site is free of vulnerabilities; build and offline regression tests must also pass. Registry connection failures are reported as unverified rather than as zero vulnerabilities.
 
