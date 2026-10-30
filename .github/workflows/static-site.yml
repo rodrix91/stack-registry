@@ -32,6 +32,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Test metadata refresh safety without network
+        run: npm run test:refresh
+
       - name: Generate static site
         run: npm run build
 
