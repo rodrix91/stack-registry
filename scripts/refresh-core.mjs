@@ -1,0 +1,37 @@
+// Pure helpers shared by the metadata refresher and its offline tests.
+export function validateRepository(repository) {
+  if (typeof repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+    throw new Error('listing repo must be a GitHub owner/repository pair');
+  }
+  return repository;
+}
+
+export function updatedListing(listing, metadata) {
+  if (!listing || typeof listing !== 'object' || Array.isArray(listing)) {
+    throw new Error('listing must be a JSON object');
+  }
+  validateRepository(listing.repo);
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+    throw new Error('GitHub response is not an object');
+  }
+  if (metadata.archived === true) {
+    throw new Error('upstream repository is archived; review manually');
+  }
+  if (!Number.isSafeInteger(metadata.stargazers_count) || metadata.stargazers_count < 0) {
+    throw new Error('GitHub response has an invalid star count');
+  }
+  const pushedAt = metadata.pushed_at;
+  if (typeof pushedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(pushedAt) || !Number.isFinite(Date.parse(pushedAt))) {
+    throw new Error('GitHub response has no valid pushed_at timestamp');
+  }
+  const upstreamDescription = typeof metadata.description === 'string' ? metadata.description : '';
+  const spdx = metadata.license?.spdx_id;
+  const license = typeof spdx === 'string' && spdx.trim() ? spdx : 'NOASSERTION';
+  return {
+    ...listing,
+    stars: metadata.stargazers_count,
+    pushed: pushedAt.slice(0, 10),
+    license,
+    description: listing.description || upstreamDescription,
+  };
+}
