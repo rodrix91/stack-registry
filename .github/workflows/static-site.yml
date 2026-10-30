@@ -39,6 +39,9 @@ jobs:
         continue-on-error: true
         run: node scripts/audit-summary.mjs
 
+      - name: Block high and critical production dependency advisories
+        run: npm run audit:production
+
       - name: Test metadata refresh safety without network
         run: npm run test:refresh
 
