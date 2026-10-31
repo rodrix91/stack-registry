@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Stack Registry live healthcheck. Node 20+, no deps. Usage: npm run healthcheck [-- --base=URL]
 import { readFileSync } from 'node:fs';
+import { liveCatalogProblems } from './live-catalog.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -26,7 +27,20 @@ for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss
   const r = await get(BASE + p);
   if (r.status !== 200) { fail(`${p} -> ${r.status || r.err}`); continue; }
   if (p.startsWith('/llms') && !r.body.trim().startsWith('#')) fail(`${p} not markdown-like (no leading '#')`);
-  else if (p.endsWith('.json')) { try { const d = JSON.parse(r.body); ok(`${p} 200 ${r.ms}ms (count=${d.count ?? d.listings?.length ?? '?'})`); } catch { fail(`${p} invalid JSON`); } }
+  else if (p.endsWith('.json')) {
+    try {
+      const data = JSON.parse(r.body);
+      const problems = liveCatalogProblems(data);
+      if (problems.length) {
+        // Report actionable evidence instead of a false-positive 200 status.
+        fail(`${p} invalid catalog: ${problems.slice(0, 3).join('; ')}${problems.length > 3 ? ` (+${problems.length - 3} more)` : ''}`);
+      } else {
+        ok(`${p} 200 ${r.ms}ms (count=${data.count})`);
+      }
+    } catch {
+      fail(`${p} invalid JSON`);
+    }
+  }
   else ok(`${p} 200 ${r.ms}ms`);
 }
 {
