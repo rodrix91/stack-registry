@@ -12,6 +12,8 @@ Static Astro site: curated directory of MCP servers, agent skills and starter st
 
 Run `npm ci`, `npm run test:published`, `npm run build`, then `npm run check:build` to validate catalog rules and generated static output. The last command checks the homepage, listings JSON, per-listing pages, RSS, sitemap, robots file and machine-readable index without querying external services. The published catalog is additionally checked for nonnegative integer GitHub star counts, real UTC push dates, valid GitHub owner/repository names, unique URL-safe listing slugs, canonical and unique stable registry IDs, explicit boolean archived flags, and descending star order within active/archived groups. `npm run test:published` uses only synthetic fixtures and is enforced in CI.
 
+The shared Astro layout serializes JSON-LD through `src/serialize-jsonld.mjs` instead of injecting raw `JSON.stringify` output into an HTML `<script>` element. This neutralizes HTML script terminators such as `</script>` in untrusted listing names and descriptions while preserving valid JSON-LD data. Run `npm run test:jsonld` for synthetic payload regressions; CI requires this offline check before building. This is an output-encoding defense, not proof that external metadata is trustworthy.
+
 `.github/workflows/static-site.yml` runs those checks on pull requests and pushes to `master` with read-only permissions. It does **not** deploy the site, refresh catalog data or make checkout requests.
 
 `npm run healthcheck` is a separate live-site diagnostic. It targets the configured public site and may check external links; it is **not** run in CI to avoid coupling source quality checks to unrelated network services.
