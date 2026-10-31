@@ -13,7 +13,8 @@
     "test:refresh": "node --test scripts/refresh.test.mjs scripts/refresh-write.test.mjs",
     "audit:production": "npm audit --omit=dev --audit-level=moderate",
     "test:published": "node --test scripts/published-metadata.test.mjs",
-    "test:jsonld": "node --test scripts/serialize-jsonld.test.mjs"
+    "test:jsonld": "node --test scripts/serialize-jsonld.test.mjs",
+    "test:finder": "node --test scripts/finder-match.test.mjs"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { findStack, finderWords } from '../src/finder-match.mjs';
+
+const listing = (slug, category, tags = [], description = '', stars = 10, archived = false) => ({
+  slug, category, tags, description, stars, archived, name: slug,
+});
+const entries = [
+  listing('browser-playwright', 'browser', ['test', 'browser', 'playwright'], 'Browser automation and testing', 550),
+  listing('data-postgres', 'database', ['postgres', 'sql', 'supabase'], 'PostgreSQL database for SaaS', 450),
+  listing('design-figma', 'design', ['figma', 'react', 'components'], 'Build UI components from Figma', 350),
+  listing('automation-n8n', 'automation', ['n8n', 'workflow', 'leads'], 'Automate lead forms and workflows', 250),
+  listing('observe-errors', 'observability', ['debug', 'logs', 'errors'], 'Production monitoring and error logging', 150),
+  listing('archived-figma', 'design', ['figma'], 'Design components', 9999, true),
+];
+
+test('empty, whitespace-only and invalid queries do not return recommendations', () => {
+  for (const query of ['', ' ', 'a b', '...']) {
+    assert.deepEqual(findStack(query, entries), [], JSON.stringify(query));
+  }
+  assert.deepEqual(finderWords('Automatización y revisión de código'), [
+    'automatizacion', 'revision', 'codigo',
+  ]);
+  assert.deepEqual(finderWords('diseño y programación'), ['diseno', 'programacion']);
+});
+
+test('accented and unaccented Spanish searches produce identical matches', () => {
+  const a = 'automatización de formularios y leads';
+  const b = 'automatizacion de formularios y leads';
+  assert.deepEqual(findStack(a, entries), findStack(b, entries));
+  assert.equal(findStack(a, entries)[0].slug, 'automation-n8n');
+  assert.equal(findStack('diseño con figma', entries)[0].slug, 'design-figma');
+});
+
+test('existing English examples still find the corresponding tool categories', () => {
+  assert.equal(findStack('debug production errors in my next.js app', entries)[0].slug, 'observe-errors');
+  assert.equal(findStack('make a unity game prototype', [
+    ...entries, listing('unity-engine', 'gamedev', ['unity', 'game'], 'Game prototyping', 10),
+  ])[0].slug, 'unity-engine');
+  assert.equal(findStack('turn figma designs into react', entries)[0].slug, 'design-figma');
+  assert.equal(findStack('test in the browser with playwright', entries)[0].slug, 'browser-playwright');
+});
+
+test('archived entries remain excluded even when they have more stars', () => {
+  assert.ok(!findStack('figma', entries).some((item) => item.slug === 'archived-figma'));
+  assert.deepEqual(findStack('figma', [entries[5]]), []);
+});
+
+test('one-category searches are filled up to five results instead of returning just one', () => {
+  const allDesign = Array.from({ length: 6 }, (_, i) => listing(
+    'design-' + i, 'design', ['figma'], 'Design tools', 100 - i,
+  ));
+  assert.deepEqual(findStack('figma', allDesign).map((item) => item.slug), [
+    'design-0', 'design-1', 'design-2', 'design-3', 'design-4',
+  ]);
+  assert.equal(findStack('figma', allDesign, 2).length, 2);
+});
+
+test('diverse matches are preferred before repeating a tool category', () => {
+  const diverse = [
+    listing('database-1', 'database', ['postgres'], 'Database', 500),
+    listing('database-2', 'database', ['postgres'], 'Database', 400),
+    listing('database-3', 'database', ['postgres'], 'Database', 300),
+    listing('browser-1', 'browser', ['test'], 'Browser test', 50),
+  ];
+  const selected = findStack('postgres test', diverse);
+  assert.ok(selected.slice(0, 3).some((item) => item.slug === 'browser-1'));
+  assert.equal(new Set(selected.map((item) => item.slug)).size, selected.length);
+});
+
+test('malformed catalog data and invalid limits fail closed', () => {
+  assert.throws(() => findStack('browser', {}), /not an array/);
+  for (const bad of [
+    { ...entries[0], stars: -1 },
+    { ...entries[0], stars: '500' },
+    { ...entries[0], tags: null },
+    { ...entries[0], description: undefined },
+    { ...entries[0], name: 10 },
+  ]) {
+    assert.throws(() => findStack('browser', [bad]), /invalid listing metadata/);
+  }
+  assert.throws(() => findStack('browser', entries, 0), /Invalid finder limit/);
+});
+
+test('large catalogs yield stable, bounded and locally ranked results', () => {
+  const large = Array.from({ length: 700 }, (_, i) => listing(
+    'item-' + i,
+    i % 2 ? 'design' : 'database',
+    i % 2 ? ['figma'] : ['postgres'],
+    'Example',
+    i,
+  ));
+  const first = findStack('postgres database', large);
+  assert.deepEqual(first, findStack('postgres database', large));
+  assert.ok(first.length > 0 && first.length <= 5);
+  assert.ok(first.every((item) => item.category === 'database'));
+});

@@ -54,6 +54,9 @@ jobs:
       - name: Verify HTML-safe JSON-LD serialization offline
         run: npm run test:jsonld
 
+      - name: Test browser-only stack finder without network
+        run: npm run test:finder
+
       - name: Generate static site
         run: npm run build
 
