@@ -57,6 +57,9 @@ jobs:
       - name: Test browser-only stack finder without network
         run: npm run test:finder
 
+      - name: Test directory search, filters and sorting without network
+        run: npm run test:directory
+
       - name: Generate static site
         run: npm run build
 

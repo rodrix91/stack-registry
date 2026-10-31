@@ -19,14 +19,68 @@ const all = await listings();
   <p id="empty" hidden class="muted">No match. Try the <a href="/finder/">stack finder</a> or <a href="/submit/">suggest a tool</a>.</p>
 </div></section>
 <script>
-const $=(i:string)=>document.getElementById(i) as HTMLInputElement;const list=$('list');const cards=[...list.children] as HTMLElement[];
-const p=new URLSearchParams(location.search);$('f-q').value=p.get('q')||'';$('f-cat').value=p.get('category')||'';$('f-auth').value=p.get('auth')||'';
-cards.forEach((c,i)=>c.dataset.i=String(i));
-function run(){const q=$('f-q').value.toLowerCase().trim().split(/\s+/).filter(Boolean),cat=$('f-cat').value,auth=$('f-auth').value;let n=0;
- for(const c of cards){const ok=(!cat||c.dataset.cat===cat)&&(!auth||c.dataset.auth===auth)&&q.every(w=>c.dataset.text!.includes(w));c.hidden=!ok;if(ok)n++}
- const sorted=$('f-sort').value==='name'?[...cards].sort((a,b)=>a.querySelector('.nm')!.textContent!.localeCompare(b.querySelector('.nm')!.textContent!)):[...cards].sort((a,b)=>+a.dataset.i!-+b.dataset.i!);sorted.forEach(c=>list.appendChild(c));
- $('count').textContent=n+' result'+(n===1?'':'s');$('empty').hidden=n>0;
- const u=new URLSearchParams();if($('f-q').value)u.set('q',$('f-q').value);if(cat)u.set('category',cat);if(auth)u.set('auth',auth);history.replaceState(null,'',u.toString()?'?'+u:location.pathname)}
-['f-q','f-cat','f-auth','f-sort'].forEach(i=>$(i).addEventListener('input',run));run();
+import { directoryResults } from '../directory-search.mjs';
+
+const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+const list = $('list');
+const entries = [...list.children].map((element, index) => {
+  const card = element as HTMLElement;
+  return {
+    element: card,
+    index,
+    category: card.dataset.cat ?? '',
+    auth: card.dataset.auth ?? '',
+    text: card.dataset.text ?? '',
+    name: card.querySelector('.nm')?.textContent ?? '',
+  };
+});
+
+function restoreUrlFilters() {
+  const params = new URLSearchParams(location.search);
+  $('f-q').value = params.get('q') ?? '';
+  $('f-cat').value = params.get('category') ?? '';
+  $('f-auth').value = params.get('auth') ?? '';
+  $('f-sort').value = params.get('sort') === 'name' ? 'name' : 'stars';
+}
+
+function run(syncUrl = true) {
+  const query = $('f-q').value;
+  const category = $('f-cat').value;
+  const auth = $('f-auth').value;
+  const sort = $('f-sort').value;
+  const filtered = directoryResults(entries, { query, category, auth, sort });
+  const visible = new Set(filtered.map((entry) => entry.index));
+  for (const entry of entries) entry.element.hidden = !visible.has(entry.index);
+
+  // Sort all cards, not just the visible subset, so clearing filters
+  // restores the exact requested ordering without losing any entries.
+  for (const entry of directoryResults(entries, { sort })) {
+    list.appendChild(entry.element);
+  }
+  const count = filtered.length;
+  $('count').textContent = count + ' result' + (count === 1 ? '' : 's');
+  $('empty').hidden = count > 0;
+
+  if (syncUrl) {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('q', query.trim());
+    if (category) params.set('category', category);
+    if (auth) params.set('auth', auth);
+    if (sort === 'name') params.set('sort', 'name');
+    // Keep anchors intact when a visitor filters or sorts the directory.
+    const search = params.toString();
+    history.replaceState(null, '', location.pathname + (search ? '?' + search : '') + location.hash);
+  }
+}
+
+restoreUrlFilters();
+for (const id of ['f-q', 'f-cat', 'f-auth', 'f-sort']) {
+  $(id).addEventListener('input', () => run());
+}
+window.addEventListener('popstate', () => {
+  restoreUrlFilters();
+  run(false);
+});
+run(false);
 </script>
 </Base>

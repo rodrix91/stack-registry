@@ -16,6 +16,8 @@ The shared Astro layout serializes JSON-LD through `src/serialize-jsonld.mjs` in
 
 The local [stack finder](/finder/) now checks queries before requesting the catalog, retries after temporary fetch errors, and ignores older results after a newer search. Matching remains browser-only, supports Spanish queries with or without accent marks, and fills the result list even for single-category matches. Its pure matching helper is covered by `npm run test:finder` and the read-only CI.
 
+The [directory](/directory/) search also matches accented and unaccented words, combines query/category/auth filters, and keeps its A–Z sort in a shareable `?sort=name` URL. The browser restores filters when navigating history, and the original popularity ordering remains the default. Verify the independent matching logic with `npm run test:directory`; CI runs these offline tests before publishing static artifacts.
+
 `.github/workflows/static-site.yml` runs those checks on pull requests and pushes to `master` with read-only permissions. It does **not** deploy the site, refresh catalog data or make checkout requests.
 
 `npm run healthcheck` is a separate live-site diagnostic. It targets the configured public site and may check external links; it is **not** run in CI to avoid coupling source quality checks to unrelated network services.

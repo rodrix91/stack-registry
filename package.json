@@ -14,7 +14,8 @@
     "audit:production": "npm audit --omit=dev --audit-level=moderate",
     "test:published": "node --test scripts/published-metadata.test.mjs",
     "test:jsonld": "node --test scripts/serialize-jsonld.test.mjs",
-    "test:finder": "node --test scripts/finder-match.test.mjs"
+    "test:finder": "node --test scripts/finder-match.test.mjs",
+    "test:directory": "node --test scripts/directory-search.test.mjs"
   },
   "keywords": [],
   "author": "",
