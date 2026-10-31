@@ -1,0 +1,144 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { commitListingChanges } from './refresh-write.mjs';
+
+function fixture() {
+  const directory = mkdtempSync(join(tmpdir(), 'catalog-rollback-'));
+  const first = join(directory, 'one.json');
+  const second = join(directory, 'two.json');
+  writeFileSync(first, '{"stars":1}\n');
+  writeFileSync(second, '{"stars":2}\n');
+  const changes = [
+    { filePath: first, content: '{"stars":10}\n' },
+    { filePath: second, content: '{"stars":20}\n' },
+  ];
+  const contents = () => [readFileSync(first, 'utf8'), readFileSync(second, 'utf8')];
+  const names = () => readdirSync(directory).sort();
+  return {
+    first, second, changes, contents, names,
+    cleanup: () => rmSync(directory, { recursive: true, force: true }),
+  };
+}
+
+test('a successful batch replaces both listings and removes all staging files', () => {
+  const f = fixture();
+  try {
+    assert.equal(commitListingChanges(f.changes, { suffix: 'success' }), 2);
+    assert.deepEqual(f.contents(), ['{"stars":10}\n', '{"stars":20}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('no changes means no writes', () => {
+  const f = fixture();
+  try {
+    assert.equal(commitListingChanges([]), 0);
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('failed staging of the second file leaves both originals untouched', () => {
+  const f = fixture();
+  try {
+    let staged = 0;
+    const ops = {
+      ...fs,
+      writeFileSync(path, content, options) {
+        if (++staged === 2) throw new Error('synthetic staging failure');
+        return fs.writeFileSync(path, content, options);
+      },
+    };
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'stagefail', ops }),
+      /synthetic staging failure/,
+    );
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('failed second install rolls back the first installed listing', () => {
+  const f = fixture();
+  try {
+    let installs = 0;
+    const ops = {
+      ...fs,
+      renameSync(source, target) {
+        if (String(source).includes('.tmp-') && ++installs === 2) {
+          throw new Error('synthetic second install failure');
+        }
+        return fs.renameSync(source, target);
+      },
+    };
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'installfail', ops }),
+      /synthetic second install failure/,
+    );
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('duplicate target paths are rejected and prior stages are cleaned', () => {
+  const f = fixture();
+  try {
+    assert.throws(
+      () => commitListingChanges([f.changes[0], f.changes[0]], { suffix: 'dupe' }),
+      /duplicate listing destination/,
+    );
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('failed rollback reports recovery backup instead of deleting it', () => {
+  const f = fixture();
+  try {
+    let installs = 0;
+    const ops = {
+      ...fs,
+      renameSync(source, target) {
+        if (String(source).includes('.tmp-') && ++installs === 2) {
+          throw new Error('synthetic install failure');
+        }
+        if (String(source).includes('.bak-')) {
+          throw new Error('synthetic restore failure');
+        }
+        return fs.renameSync(source, target);
+      },
+    };
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'restorefail', ops }),
+      (error) => error instanceof AggregateError
+        && /rollback\/cleanup was incomplete/.test(error.message),
+    );
+    assert.deepEqual(f.names(), ['one.json', 'one.json.bak-restorefail', 'two.json']);
+    assert.equal(readFileSync(f.first + '.bak-restorefail', 'utf8'), '{"stars":1}\n');
+  } finally { f.cleanup(); }
+});
+
+test('backup cleanup warning preserves successful writes', () => {
+  const f = fixture();
+  try {
+    const messages = [];
+    const ops = {
+      ...fs,
+      unlinkSync(path) {
+        if (String(path).includes('two.json.bak')) throw Error('synthetic backup cleanup failure');
+        return fs.unlinkSync(path);
+      },
+    };
+    assert.equal(commitListingChanges(f.changes, {
+      suffix: 'backupwarning', ops, warn: (msg) => messages.push(msg),
+    }), 2);
+    assert.deepEqual(f.contents(), ['{"stars":10}\n', '{"stars":20}\n']);
+    assert.equal(messages.length, 1);
+    assert.match(messages[0], /Could not remove catalog backup/);
+    assert.deepEqual(f.names(), ['one.json', 'two.json', 'two.json.bak-backupwarning']);
+  } finally { f.cleanup(); }
+});
