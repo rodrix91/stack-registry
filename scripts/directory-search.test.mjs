@@ -30,6 +30,49 @@ test('directory returns identical matches with and without accents', () => {
   }
 });
 
+test('natural-language punctuation does not silently hide matching directory entries', () => {
+  const corpus = [
+    { index: 0, name: 'Figma React', text: 'figma react components', category: 'design', auth: 'none' },
+    { index: 1, name: 'Figma Only', text: 'figma illustrations', category: 'design', auth: 'none' },
+    { index: 2, name: 'React Only', text: 'react hooks', category: 'design', auth: 'oauth' },
+  ];
+  const expected = directoryResults(corpus, { query: 'figma react' });
+  assert.deepEqual(expected.map((item) => item.name), ['Figma React']);
+  for (const query of [
+    'figma, react', '¿figma react?', 'FIGMA; REACT!', 'figma / react',
+    '"figma" (react)', 'figma: react.', 'figma + react',
+  ]) {
+    assert.deepEqual(directoryResults(corpus, { query }), expected, query);
+  }
+  // A punctuation-only input should not be interpreted as an empty filter.
+  for (const query of ['...', '¿!?', '+ # /']) {
+    assert.deepEqual(directoryResults(corpus, { query }), [], query);
+  }
+  assert.deepEqual(directoryResults(corpus, { query: '' }), corpus);
+});
+
+test('technical query tokens keep internal punctuation and combine with filters', () => {
+  const entries = [
+    { index: 0, name: 'Next.js C++', text: 'next.js c++ integration', category: 'dev-tools', auth: 'none' },
+    { index: 1, name: 'Next.js C#', text: 'next.js c# integration', category: 'dev-tools', auth: 'api-key' },
+    { index: 2, name: 'NextJS basics', text: 'nextjs javascript', category: 'dev-tools', auth: 'none' },
+  ];
+  assert.deepEqual(
+    directoryResults(entries, { query: '¿Next.js + C++?', category: 'dev-tools', auth: 'none' })
+      .map((entry) => entry.name),
+    ['Next.js C++'],
+  );
+  assert.deepEqual(
+    directoryResults(entries, { query: 'Next.js / C#', sort: 'name' })
+      .map((entry) => entry.name),
+    ['Next.js C#'],
+  );
+  assert.deepEqual(directoryResults(items, { query: 'diseño, figma!' })
+    .map((item) => item.name), ['Figma Toolkit']);
+  assert.deepEqual(directoryResults(items, { query: 'n8n.' })
+    .map((item) => item.name), ['Automation n8n']);
+});
+
 test('all query words are required, combining with category and authentication', () => {
   assert.deepEqual(
     directoryResults(items, { query: 'AUTOMATIZACIÓN leads', category: 'automation', auth: 'api-key' })
