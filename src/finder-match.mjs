@@ -33,7 +33,17 @@ export function findStack(goal, listings, limit = 5) {
     words.some((word) => category.startsWith(word) || synonyms.some((synonym) =>
       synonym.startsWith(word) || word.startsWith(synonym)))).map(([category]) => category));
 
-  const scored = listings.filter((listing) => !listing.archived).map((listing) => {
+  // Validate the archive flag before filtering. A string like "false" is
+  // truthy in JavaScript and would otherwise silently hide an active tool;
+  // a malformed falsey value could instead appear as a recommendation.
+  const active = listings.filter((listing) => {
+    if (!listing || typeof listing !== 'object' || Array.isArray(listing)
+      || (listing.archived !== undefined && typeof listing.archived !== 'boolean')) {
+      throw new TypeError('Finder catalog contains invalid listing metadata');
+    }
+    return listing.archived !== true;
+  });
+  const scored = active.map((listing) => {
     if (
       typeof listing.slug !== 'string'
       || typeof listing.name !== 'string'

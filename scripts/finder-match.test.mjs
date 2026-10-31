@@ -46,6 +46,42 @@ test('archived entries remain excluded even when they have more stars', () => {
   assert.deepEqual(findStack('figma', [entries[5]]), []);
 });
 
+test('archive flags must be actual booleans, not truthy or falsey substitutes', () => {
+  const active = listing('active-figma', 'design', ['figma'], 'Figma components', 20, false);
+  const archived = listing('old-figma', 'design', ['figma'], 'Figma components', 9999, true);
+  assert.deepEqual(findStack('figma', [active, archived]).map((item) => item.slug), ['active-figma']);
+  assert.deepEqual(findStack('figma', [archived]), []);
+
+  // "false" previously hid the active tool; 0/null incorrectly included it.
+  for (const archivedValue of ['false', 'true', 0, 1, null, [], {}]) {
+    const bad = { ...active, archived: archivedValue };
+    assert.throws(
+      () => findStack('figma', [bad]),
+      /Finder catalog contains invalid listing metadata/,
+      JSON.stringify(archivedValue),
+    );
+  }
+  // Keep older in-memory catalogs with an absent optional flag supported.
+  const legacy = { ...active };
+  delete legacy.archived;
+  assert.deepEqual(findStack('figma', [legacy]).map((item) => item.slug), ['active-figma']);
+});
+
+test('null, primitive and array catalog entries fail with an actionable error', () => {
+  for (const invalid of [null, undefined, 0, 'figma', [], {}]) {
+    assert.throws(
+      () => findStack('figma', [invalid]),
+      /Finder catalog contains invalid listing metadata/,
+      String(invalid),
+    );
+  }
+  // One malformed record must not be silently excluded by a valid archived record.
+  assert.throws(
+    () => findStack('figma', [listing('old', 'design', ['figma'], '', 100, true), null]),
+    /Finder catalog contains invalid listing metadata/,
+  );
+});
+
 test('one-category searches are filled up to five results instead of returning just one', () => {
   const allDesign = Array.from({ length: 6 }, (_, i) => listing(
     'design-' + i, 'design', ['figma'], 'Design tools', 100 - i,
