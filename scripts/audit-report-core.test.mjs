@@ -51,6 +51,49 @@ test('rejects malformed individual advisory entries', () => {
   }
 });
 
+test('rejects a clean summary that still contains vulnerability entries', () => {
+  const input = report();
+  input.metadata.vulnerabilities = {
+    info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0,
+  };
+  assert.throws(() => summarizeAuditReport(input), /advisory details contradict.*total/);
+});
+
+test('rejects positive vulnerability counts without the expected details', () => {
+  const input = report();
+  input.vulnerabilities = {};
+  assert.throws(() => summarizeAuditReport(input), /advisory details contradict.*total/);
+});
+
+test('rejects advisory severities absent from the reported counts', () => {
+  const cases = [
+    { severity: 'critical' },
+    { severity: 'low' },
+    { severity: 'unknown' },
+    { severity: undefined },
+    { severity: 3 },
+  ];
+  for (const replacement of cases) {
+    const input = report();
+    input.vulnerabilities.alpha = { ...input.vulnerabilities.alpha, ...replacement };
+    assert.throws(
+      () => summarizeAuditReport(input),
+      /advisory severity contradicts metadata/,
+      JSON.stringify(replacement),
+    );
+  }
+});
+
+test('accepts a complete report where severity counts match the listed advisories', () => {
+  const input = report();
+  assert.deepEqual(summarizeAuditReport(input).totals, counts);
+  input.metadata.vulnerabilities = {
+    info: 0, low: 0, moderate: 2, high: 0, critical: 0, total: 2,
+  };
+  input.vulnerabilities.zeta.severity = 'moderate';
+  assert.equal(summarizeAuditReport(input).advisories.length, 2);
+});
+
 test('accepts a genuine zero-finding shape without inventing advisories', () => {
   const result = summarizeAuditReport({
     metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 } },
