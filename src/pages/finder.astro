@@ -8,17 +8,108 @@ import Base from '../layouts/Base.astro';
 <div class="chips" style="margin-top:14px">{['debug production errors in my next.js app','scrape websites for research','make a unity game prototype','turn figma designs into react'].map(x => <button class="chip ex" type="button">{x}</button>)}</div>
 <div id="out" aria-live="polite" style="margin-top:32px"></div></div></section>
 <script>
-type L={slug:string;name:string;description:string;tags:string[];category:string;stars:number};
-const SYN:Record<string,string[]>={database:['db','postgres','sql','data','supabase','mongo'],browser:['test','ui','e2e','screenshot','click','frontend'],search:['research','web','find','news'],web:['scrape','crawl','website','extract'],docs:['documentation','library','api','framework','hallucinat','next.js','react'],gamedev:['game','unity','blender','3d','godot'],design:['figma','ui','component','react','tailwind'],observability:['error','bug','debug','log','monitor','production','crash'],memory:['remember','context','knowledge'],cloud:['deploy','aws','infra','kubernetes','server'],'dev-tools':['code','github','repo','git','pr'],automation:['workflow','n8n','automate'],productivity:['notion','jira','docs','notes'],payments:['stripe','billing','checkout','saas']};
-let data:L[]|null=null;const out=document.getElementById('out')!,inp=document.getElementById('goal') as HTMLInputElement;
-async function go(){data??=await (await fetch('/api/listings.json')).json().then(j=>j.listings);const words=inp.value.toLowerCase().split(/[^a-z0-9.]+/).filter(w=>w.length>2);if(!words.length){out.textContent='Type a goal to get suggestions.';return}
- const cats=new Set(Object.entries(SYN).filter(([c,s])=>words.some(w=>c.startsWith(w)||s.some(x=>x.startsWith(w)||w.startsWith(x)))).map(([c])=>c));
- const scored=data!.filter(l=>!l.archived).map(l=>{const hay=(l.name+' '+l.description).toLowerCase();let s=cats.has(l.category)?3:0;for(const w of words){if(l.tags.some(t=>t.startsWith(w)))s+=3;else if(hay.includes(w))s+=1}return{l,s:s+Math.log10(l.stars+1)/10}}).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s);
- const picked:L[]=[];const used=new Set<string>();for(const{l}of scored){if(picked.length>=5)break;if(used.has(l.category)&&picked.length<3)continue;used.add(l.category);picked.push(l)}
- out.innerHTML='';if(!picked.length){out.innerHTML='<p class="muted">No strong match. Try different words or <a href="/directory/">browse the directory</a>.</p>';return}
- const h=document.createElement('h2');h.textContent='Suggested stack';h.style.fontSize='1.4rem';out.append(h);const g=document.createElement('div');g.className='ledger';
- picked.forEach((l,i)=>{const a=document.createElement('a');a.className='row';a.style.gridTemplateColumns='60px 1fr';a.href='/servers/'+l.slug+'/';const n=document.createElement('span');n.className='id';n.textContent='#'+(i+1);const w=document.createElement('span');const t=document.createElement('span');t.className='nm';t.textContent=l.name;const p=document.createElement('span');p.className='ds';p.textContent=l.description;w.append(t,p);a.append(n,w);g.append(a)});out.append(g);
- const n=document.createElement('p');n.className='dim';n.style.marginTop='16px';n.textContent='Matching is keyword-based and runs locally. Always read each tool\'s README before installing.';out.append(n)}
-document.getElementById('finder')!.addEventListener('submit',e=>{e.preventDefault();go()});document.querySelectorAll<HTMLButtonElement>('.ex').forEach(b=>b.addEventListener('click',()=>{inp.value=b.textContent!;go()}));
+import { findStack, finderWords } from '../finder-match.mjs';
+
+type L = {
+  slug: string; name: string; description: string; tags: string[];
+  category: string; stars: number; archived?: boolean;
+};
+const out = document.getElementById('out')!;
+const input = document.getElementById('goal') as HTMLInputElement;
+let catalogPromise: Promise<L[]> | null = null;
+let latestRequest = 0;
+
+function loadCatalog(): Promise<L[]> {
+  catalogPromise ??= fetch('/api/listings.json')
+    .then((response) => {
+      if (!response.ok) throw new Error('Directory request failed');
+      return response.json();
+    })
+    .then((body: { listings?: L[] }) => {
+      if (!Array.isArray(body?.listings)) throw new TypeError('Invalid directory response');
+      return body.listings;
+    })
+    .catch((error) => {
+      // A transient fetch failure must not poison all future searches.
+      catalogPromise = null;
+      throw error;
+    });
+  return catalogPromise;
+}
+
+async function go() {
+  const request = ++latestRequest;
+  const goal = input.value.trim();
+  if (!finderWords(goal).length) {
+    out.textContent = 'Type a goal to get suggestions.';
+    out.removeAttribute('aria-busy');
+    return;
+  }
+  out.textContent = 'Finding matching tools…';
+  out.setAttribute('aria-busy', 'true');
+  try {
+    const listings = await loadCatalog();
+    if (request !== latestRequest) return;
+    const picked = findStack(goal, listings);
+    out.replaceChildren();
+    if (!picked.length) {
+      const noMatch = document.createElement('p');
+      noMatch.className = 'muted';
+      noMatch.append('No strong match. Try different words or ');
+      const browse = document.createElement('a');
+      browse.href = '/directory/';
+      browse.textContent = 'browse the directory';
+      noMatch.append(browse, '.');
+      out.append(noMatch);
+      return;
+    }
+    const heading = document.createElement('h2');
+    heading.textContent = 'Suggested stack';
+    heading.style.fontSize = '1.4rem';
+    out.append(heading);
+    const results = document.createElement('div');
+    results.className = 'ledger';
+    picked.forEach((listing, index) => {
+      const link = document.createElement('a');
+      link.className = 'row';
+      link.style.gridTemplateColumns = '60px 1fr';
+      link.href = '/servers/' + listing.slug + '/';
+      const id = document.createElement('span');
+      id.className = 'id';
+      id.textContent = '#' + (index + 1);
+      const details = document.createElement('span');
+      const title = document.createElement('span');
+      title.className = 'nm';
+      title.textContent = listing.name;
+      const description = document.createElement('span');
+      description.className = 'ds';
+      description.textContent = listing.description;
+      details.append(title, description);
+      link.append(id, details);
+      results.append(link);
+    });
+    out.append(results);
+    const note = document.createElement('p');
+    note.className = 'dim';
+    note.style.marginTop = '16px';
+    note.textContent = 'Matching is keyword-based and runs locally. Always read each tool’s README before installing.';
+    out.append(note);
+  } catch {
+    if (request === latestRequest) {
+      out.textContent = 'Could not load the directory. Please check your connection and try again.';
+    }
+  } finally {
+    if (request === latestRequest) out.removeAttribute('aria-busy');
+  }
+}
+
+document.getElementById('finder')!.addEventListener('submit', (event) => {
+  event.preventDefault();
+  void go();
+});
+document.querySelectorAll<HTMLButtonElement>('.ex').forEach((button) => button.addEventListener('click', () => {
+  input.value = button.textContent ?? '';
+  void go();
+}));
 </script>
 </Base>
