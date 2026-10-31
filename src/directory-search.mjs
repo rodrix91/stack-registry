@@ -20,7 +20,7 @@ export function directoryResults(
   const words = folded
     .split(/[^\p{L}\p{N}.+#_-]+/u)
     .map((word) => word.replace(/^\.+|\.+$/gu, ''))
-    .filter(Boolean);
+    .filter((word) => /[\p{L}\p{N}]/u.test(word));
   // A punctuation-only search is not a request to list every entry.
   if (folded && !words.length) return [];
   return entries
