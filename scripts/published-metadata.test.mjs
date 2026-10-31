@@ -79,3 +79,35 @@ test('active listings cannot follow archives and star ranks must descend within 
   const lowerArchived = { ...base, slug: 'archived-low', stars: 2, archived: true, rid: 'SR-003' };
   assert.match(publishedMetadataProblems([base, lowerArchived, archived]).join(' '), /not descending/);
 });
+
+test('public catalog slugs must be URL-safe and unique in the metadata validator', () => {
+  for (const slug of ['', 'Two', 'two words', 'two--words', 'two-', '-two', 'a/b', '../secret', null, 10]) {
+    const problems = publishedMetadataProblems([{ ...base, slug }]);
+    assert.ok(problems.some((problem) => problem.includes('URL-safe lowercase identifier')), String(slug));
+  }
+  const duplicate = { ...base, rid: 'SR-002', stars: 11 };
+  assert.match(publishedMetadataProblems([base, duplicate]).join(' '), /duplicate listing slug/);
+  assert.deepEqual(publishedMetadataProblems([{ ...base, slug: '21st-dev-magic' }]), []);
+});
+
+test('published archive status must be an actual boolean', () => {
+  for (const archived of [undefined, null, 0, 1, '', 'false', 'true', [], {}]) {
+    const problems = publishedMetadataProblems([{ ...base, archived }]);
+    assert.ok(problems.some((problem) => problem.includes('archived must be a boolean')), String(archived));
+  }
+  assert.deepEqual(publishedMetadataProblems([{ ...base, archived: true }]), []);
+  assert.deepEqual(publishedMetadataProblems([{ ...base, archived: false }]), []);
+});
+
+test('registry IDs use one canonical representation for each positive integer', () => {
+  for (const rid of ['SR-0001', 'SR-00001', 'SR-0010', 'SR-000999', 'SR-000', 'SR-0000']) {
+    const problems = publishedMetadataProblems([{ ...base, rid }]);
+    assert.ok(problems.some((problem) => problem.includes('invalid registry ID')), rid);
+  }
+  for (const rid of ['SR-001', 'SR-009', 'SR-010', 'SR-099', 'SR-100', 'SR-999', 'SR-1000']) {
+    assert.deepEqual(publishedMetadataProblems([{ ...base, rid }]), [], rid);
+  }
+  // Different textual IDs for the same number must not evade the identity gate.
+  const alias = { ...base, slug: 'another', rid: 'SR-0001', stars: 11 };
+  assert.match(publishedMetadataProblems([base, alias]).join(' '), /invalid registry ID/);
+});
