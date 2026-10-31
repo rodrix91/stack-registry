@@ -14,6 +14,9 @@ export function publishedMetadataProblems(entries) {
   }
 
   const problems = [];
+  // Verification is a human-facing evidence claim. A valid calendar date
+  // in the future cannot represent an already performed source review.
+  const todayUtc = new Date().toISOString().slice(0, 10);
   const ids = new Set();
   const slugs = new Set();
   let previousStars = Infinity;
@@ -64,6 +67,9 @@ export function publishedMetadataProblems(entries) {
     const starsValid = Number.isSafeInteger(entry.stars) && entry.stars >= 0;
     if (!starsValid) problems.push(prefix + ': stars must be a nonnegative safe integer');
     if (!isRealUtcDay(entry.pushed)) problems.push(prefix + ': pushed must be a real YYYY-MM-DD UTC date');
+    if (!isRealUtcDay(entry.verified) || entry.verified > todayUtc) {
+      problems.push(prefix + ': verified must be a real, non-future YYYY-MM-DD UTC date');
+    }
 
     const numericId = typeof entry.rid === 'string' ? Number(entry.rid.slice(3)) : NaN;
     if (typeof entry.rid !== 'string'

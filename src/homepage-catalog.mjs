@@ -17,7 +17,11 @@ function usableCode(entry) {
 export function homepageCatalogSummary(entries, preferredSlug = 'playwright-mcp') {
   if (!Array.isArray(entries)) throw new TypeError('Homepage catalog must be an array');
 
-  const dates = entries.map((entry) => entry?.verified).filter(validUtcDay);
+  // A malformed or future verification date is not evidence of a completed
+  // review, even if an upstream gate has not yet rejected that catalog.
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const dates = entries.map((entry) => entry?.verified)
+    .filter((date) => validUtcDay(date) && date <= todayUtc);
   const latestVerified = dates.length ? dates.reduce((latest, day) => day > latest ? day : latest) : null;
 
   const eligible = entries.filter((entry) =>

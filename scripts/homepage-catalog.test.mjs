@@ -21,10 +21,18 @@ test('source verification label comes from newest real catalog date, not a hard-
 });
 
 test('incorrect or missing verification dates are never displayed as current', () => {
-  const invalid = ['', '2026-2-5', '2026-02-30', '2026-13-01', 'not-a-date', null, 123];
+  const invalid = ['', '2026-2-5', '2026-02-30', '2026-13-01', 'not-a-date', null, 123, '2099-12-31'];
   const entries = invalid.map((date, index) => entry('item-' + index, date, [{ code: 'ok' }]));
   assert.equal(homepageCatalogSummary(entries).latestVerified, null);
   assert.equal(homepageCatalogSummary([]).latestVerified, null);
+});
+
+test('an invalid future date cannot supersede actual source verification', () => {
+  const rows = [
+    entry('reviewed', '2024-02-29', [{ code: 'reviewed snippet' }]),
+    entry('unreviewed-future', '2099-12-31', [{ code: 'not verified yet' }]),
+  ];
+  assert.equal(homepageCatalogSummary(rows).latestVerified, '2024-02-29');
 });
 
 test('preferred active sample retains its second supported snippet', () => {
