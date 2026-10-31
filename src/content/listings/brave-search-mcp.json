@@ -8,7 +8,7 @@
   "search",
   "web"
  ],
- "description": "",
+ "description": "Official Brave Search API MCP server for web, local, image, video and news search, plus LLM context and AI summarization. STDIO by default, HTTP optional.",
  "stars": 1547,
  "pushed": "2026-10-30",
  "license": "MIT",
