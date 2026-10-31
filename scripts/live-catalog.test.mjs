@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { liveCatalogProblems } from './live-catalog.mjs';
+
+const first = Object.freeze({
+  slug: 'example-server',
+  name: 'Example Server',
+  repo: 'acme/example-server',
+  stars: 20,
+  pushed: '2024-02-29',
+  verified: '2024-02-29',
+  rid: 'SR-001',
+  archived: false,
+});
+const second = Object.freeze({
+  ...first,
+  slug: 'older-server',
+  repo: 'acme/older-server',
+  name: 'Older Server',
+  rid: 'SR-002',
+  stars: 4,
+  archived: true,
+});
+const valid = () => ({ name: 'Stack Registry', count: 2, listings: [first, second] });
+
+test('realistic live catalog with correct count and metadata is healthy', () => {
+  assert.deepEqual(liveCatalogProblems(valid()), []);
+});
+
+test('non-object, empty, missing and malformed API bodies are unhealthy', () => {
+  for (const payload of [null, undefined, [], 'ok', 42, {}, { listings: [] }]) {
+    assert.ok(liveCatalogProblems(payload).length, String(payload));
+  }
+  assert.match(liveCatalogProblems({ ...valid(), name: '' }).join('; '), /registry name/);
+});
+
+test('HTTP 200 with missing, incorrect or misleading counts fails', () => {
+  const cases = [
+    { ...valid(), count: 1 },
+    { ...valid(), count: 3 },
+    { ...valid(), count: 2.5 },
+    { ...valid(), count: '2' },
+    { ...valid(), count: null },
+    { ...valid(), count: Number.MAX_SAFE_INTEGER + 1 },
+    { ...valid(), count: 0 },
+  ];
+  for (const payload of cases) {
+    assert.match(liveCatalogProblems(payload).join('; '), /count/, String(payload.count));
+  }
+  assert.match(liveCatalogProblems({ ...valid(), listings: [] }).join('; '), /nonempty array/);
+  assert.match(liveCatalogProblems({ ...valid(), listings: {} }).join('; '), /nonempty array/);
+});
+
+test('HTTP 200 with corrupted listing metadata is not reported as healthy', () => {
+  for (const [entry, diagnostic] of [
+    [{ ...first, stars: -1 }, 'nonnegative safe integer'],
+    [{ ...first, archived: 'false' }, 'archived must be a boolean'],
+    [{ ...first, verified: '2099-01-01' }, 'non-future'],
+    [{ ...first, repo: '../secret' }, 'GitHub owner/repository'],
+    [{ ...first, slug: 'a/b' }, 'URL-safe lowercase'],
+  ]) {
+    const payload = { name: 'Stack Registry', count: 1, listings: [entry] };
+    assert.match(liveCatalogProblems(payload).join('; '), new RegExp(diagnostic));
+  }
+});
+
+test('duplicates, invalid archive ordering and invalid star sorting fail live check', () => {
+  const duplicate = { ...first, rid: 'SR-002', stars: 4 };
+  assert.match(liveCatalogProblems({ ...valid(), listings: [first, duplicate] }).join('; '), /duplicate listing slug/);
+  assert.match(liveCatalogProblems({ ...valid(), listings: [second, first] }).join('; '), /active listing follows archived/);
+  const secondActive = { ...second, archived: false, stars: 40 };
+  assert.match(liveCatalogProblems({ ...valid(), listings: [first, secondActive] }).join('; '), /stars are not descending/);
+});
