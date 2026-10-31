@@ -60,6 +60,9 @@ jobs:
       - name: Test directory search, filters and sorting without network
         run: npm run test:directory
 
+      - name: Test homepage catalog provenance without network
+        run: npm run test:homepage
+
       - name: Generate static site
         run: npm run build
 

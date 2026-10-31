@@ -6,6 +6,7 @@ import Newsletter from '../components/Newsletter.astro';
 import { listings } from '../lib';
 import { SITE, SPONSOR, FEATURED_SLUGS, EDITORS_PICKS } from '../config';
 import { CATEGORIES, AUTH, fmtStars } from '../data/taxonomy';
+import { homepageCatalogSummary } from '../homepage-catalog.mjs';
 const all = await listings();
 const paid = FEATURED_SLUGS.length > 0;
 const featured = (paid ? FEATURED_SLUGS : EDITORS_PICKS).map(s => all.find(l => l.slug === s)).filter(l => l && !l.archived);
@@ -14,25 +15,25 @@ const fresh = all.filter(l => !l.archived).sort((a, b) => b.pushed.localeCompare
 const faq = [["What is an MCP server?", "An MCP (Model Context Protocol) server is a small program that exposes tools, data or prompts to an AI agent such as Cursor, Claude Code or Claude Desktop through a standard protocol, so the agent can read files, query databases or drive a browser."], ["What is Stack Registry?", "Stack Registry is a directory of MCP servers, agent skills and starter stacks. Each listing shows install configs copied verbatim from the official README, its GitHub stars, last commit and a visible verification date."], ["How do I install an MCP server in Cursor or Claude Desktop?", "Open the listing, copy the mcpServers JSON snippet into your client's MCP config file (for example .cursor/mcp.json or claude_desktop_config.json), replace placeholder paths and keys, and restart the client."], ["Are paid placements labelled?", "Yes. Featured listings and sponsors are always stamped as Featured or Sponsored; the default homepage picks are labelled as editor's picks."]];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 const listLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Stack Registry listings', numberOfItems: all.length, itemListElement: all.map((l, n) => ({ '@type': 'ListItem', position: n + 1, url: `${SITE.url}/servers/${l.slug}/`, name: l.name })) };
-const ex = all.find(l => l.slug === 'playwright-mcp')!;
+const { latestVerified, sample: ex, sampleCode } = homepageCatalogSummary(all);
 ---
 <Base title={SITE.name} jsonld={[faqLd, listLd]}>
 <section style="padding:72px 0 48px"><div class="wrap in" style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center" id="hero">
   <div>
-    <p class="label">Vol. 1 · {all.length} entries catalogued · Updated 2026-10-30</p>
+    <p class="label" data-latest-verified={latestVerified ?? 'none'}>Vol. 1 · {all.length} entries catalogued · {latestVerified ? `Latest source verification: ${latestVerified}` : 'Source verification date unavailable'}</p>
     <h1 style="margin-top:18px">Every tool your agent can plug into, <em style="font-style:normal;color:var(--cobalt);background:linear-gradient(transparent 62%,var(--sky) 62%)">on file.</em></h1>
     <p class="muted" style="font-size:1.2rem;max-width:560px">An index of MCP servers, agent skills and starter stacks for Cursor, Claude Code and any MCP client. Each entry is filed with its source, its config, and the date we checked it.</p>
     <form class="bigsearch" action="/directory/" method="get" role="search" style="margin-top:26px"><label class="sr" for="q">Search the registry</label><input id="q" name="q" placeholder="postgres, browser, figma, unity…" /><button class="btn primary" type="submit">Look up</button></form>
     <p style="margin-top:16px"><a href="/finder/">Or describe what you're building →</a></p>
   </div>
-  <a href={`/servers/${ex.slug}/`} style="text-decoration:none;color:var(--ink);display:block;transform:rotate(1.6deg)" aria-label={`Sample entry: ${ex.name}`}>
+  {ex && <a href={`/servers/${ex.slug}/`} style="text-decoration:none;color:var(--ink);display:block;transform:rotate(1.6deg)" aria-label={`Sample entry: ${ex.name}`}>
     <span class="tab">Sample entry</span>
     <div class="sheet ruled" style="padding:24px;border-top-left-radius:0;box-shadow:10px 10px 0 var(--ink)">
-      <div style="display:flex;justify-content:space-between"><span class="id">{ex.rid}</span><span class="stamp">Config checked</span></div>
+      <div style="display:flex;justify-content:space-between"><span class="id">{ex.rid}</span><span class="stamp">Source-documented config</span></div>
       <h2 style="font-size:2rem;margin:14px 0 4px">{ex.name}</h2><p class="dim mono" style="font-size:.8rem">{ex.repo}</p>
       <dl class="spec" style="grid-template-columns:110px 1fr;font-size:.92rem;margin:14px 0"><dt>Stars</dt><dd>★ {fmtStars(ex.stars)}</dd><dt>License</dt><dd>{ex.license}</dd><dt>Auth</dt><dd>{AUTH[ex.auth]}</dd></dl>
-      <pre class="mono" style="margin:0;background:var(--ink);color:#e6e8ff;padding:12px;border-radius:3px;font-size:12.5px;overflow:auto">{ex.configs[1]?.code}</pre>
-    </div></a>
+      <pre class="mono" style="margin:0;background:var(--ink);color:#e6e8ff;padding:12px;border-radius:3px;font-size:12.5px;overflow:auto">{sampleCode}</pre>
+    </div></a>}
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
   <div class="head"><div><span class="label">§1 {paid ? 'Featured' : "Editor's picks"}</span><h2>{paid ? 'Featured entries' : 'Start with these six'}</h2></div><a class="btn sm" href="/directory/">All {all.length} entries →</a></div>
