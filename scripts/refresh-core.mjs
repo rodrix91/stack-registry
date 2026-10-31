@@ -26,7 +26,13 @@ export function updatedListing(listing, metadata) {
     throw new Error('GitHub response has an invalid star count');
   }
   const pushedAt = metadata.pushed_at;
-  if (typeof pushedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(pushedAt) || !Number.isFinite(Date.parse(pushedAt))) {
+  // GitHub's pushed_at is a UTC ISO timestamp. Date.parse alone normalizes
+  // impossible dates (for example 30 February) instead of rejecting them.
+  // Require GitHub's UTC shape, a valid instant and an unchanged calendar day.
+  const utcTimestamp = typeof pushedAt === 'string'
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(pushedAt);
+  const parsed = utcTimestamp ? Date.parse(pushedAt) : NaN;
+  if (!Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== pushedAt.slice(0, 10)) {
     throw new Error('GitHub response has no valid pushed_at timestamp');
   }
   const upstreamDescription = typeof metadata.description === 'string' ? metadata.description : '';

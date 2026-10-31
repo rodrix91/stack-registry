@@ -23,6 +23,36 @@ test('validated metadata updates only expected fields', () => {
   assert.equal(updatedListing(listing, { ...metadata, license: null }).license, 'NOASSERTION');
 });
 
+test('GitHub pushed_at must be a real UTC calendar timestamp', () => {
+  const valid = [
+    '2024-02-29T23:59:59Z',
+    '2026-10-29T12:30:00Z',
+    '2026-10-29T12:30:00.123Z',
+  ];
+  for (const pushed_at of valid) {
+    assert.equal(updatedListing(listing, { ...metadata, pushed_at }).pushed, pushed_at.slice(0, 10));
+  }
+
+  const invalid = [
+    '2026-02-29T12:30:00Z', // non-leap February
+    '2026-02-30T12:30:00Z', // Date.parse rolls this into March
+    '2026-04-31T12:30:00Z', // April has only 30 days
+    '2024-02-30T12:30:00Z',
+    '2026-10-29T24:00:00Z', // rolls into next day
+    '2026-10-29T12:30:00',  // implicit local timezone
+    '2026-10-29T12:30:00+02:00',
+    '2026-10-29',
+    '2026-13-01T12:30:00Z',
+  ];
+  for (const pushed_at of invalid) {
+    assert.throws(
+      () => updatedListing(listing, { ...metadata, pushed_at }),
+      /valid pushed_at timestamp/,
+      pushed_at,
+    );
+  }
+});
+
 test('invalid repository paths and incomplete API metadata fail safely', () => {
   for (const repo of ['', '../token', 'acme/one/extra', 'https://example.test/foo', 123]) {
     assert.throws(() => validateRepository(repo), /GitHub owner\/repository/);
@@ -112,6 +142,23 @@ test('invalid JSON API data prevents all writes', () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /invalid star count/);
     assert.equal(readFileSync(f.file('one'), 'utf8'), before);
+  } finally { f.cleanup(); }
+});
+
+test('impossible pushed_at date fails closed without writing earlier rows', () => {
+  const f = fixture({
+    'acme/one': { data: updated },
+    'acme/two': { data: { ...updated, pushed_at: '2026-02-30T12:30:00Z' } },
+  });
+  try {
+    const beforeOne = readFileSync(f.file('one'), 'utf8');
+    const beforeTwo = readFileSync(f.file('two'), 'utf8');
+    const result = f.run();
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /valid pushed_at timestamp/);
+    assert.match(result.stderr, /No files changed/);
+    assert.equal(readFileSync(f.file('one'), 'utf8'), beforeOne);
+    assert.equal(readFileSync(f.file('two'), 'utf8'), beforeTwo);
   } finally { f.cleanup(); }
 });
 
