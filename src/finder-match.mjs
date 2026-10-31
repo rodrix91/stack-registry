@@ -1,0 +1,79 @@
+// Pure, offline-testable matching logic for the browser-only stack finder.
+const SYNONYMS = {
+  database: ['db', 'postgres', 'sql', 'data', 'supabase', 'mongo', 'datos', 'basedatos'],
+  browser: ['test', 'ui', 'e2e', 'screenshot', 'click', 'frontend', 'navegador', 'pruebas'],
+  search: ['research', 'web', 'find', 'news', 'buscar', 'investigar', 'busqueda'],
+  web: ['scrape', 'crawl', 'website', 'extract', 'extraer', 'sitios'],
+  docs: ['documentation', 'library', 'api', 'framework', 'hallucinat', 'next.js', 'react', 'documentacion'],
+  gamedev: ['game', 'unity', 'blender', '3d', 'godot', 'juego', 'videojuego'],
+  design: ['figma', 'ui', 'component', 'react', 'tailwind', 'diseno', 'componentes'],
+  observability: ['error', 'bug', 'debug', 'log', 'monitor', 'production', 'crash', 'errores', 'depurar'],
+  memory: ['remember', 'context', 'knowledge', 'memoria', 'contexto'],
+  cloud: ['deploy', 'aws', 'infra', 'kubernetes', 'server', 'nube', 'despliegue'],
+  'dev-tools': ['code', 'github', 'repo', 'git', 'pr', 'codigo', 'repositorio'],
+  automation: ['workflow', 'n8n', 'automate', 'automatizar', 'automatizacion', 'formularios'],
+  productivity: ['notion', 'jira', 'docs', 'notes', 'productividad', 'notas'],
+  payments: ['stripe', 'billing', 'checkout', 'saas', 'pagos', 'cobros'],
+};
+
+const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+export function finderWords(goal) {
+  if (typeof goal !== 'string') return [];
+  return normalize(goal).split(/[^a-z0-9.]+/).filter((word) => word.length > 2);
+}
+
+export function findStack(goal, listings, limit = 5) {
+  const words = finderWords(goal);
+  if (!words.length) return [];
+  if (!Array.isArray(listings)) throw new TypeError('Finder catalog is not an array');
+  if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid finder limit');
+
+  const categories = new Set(Object.entries(SYNONYMS).filter(([category, synonyms]) =>
+    words.some((word) => category.startsWith(word) || synonyms.some((synonym) =>
+      synonym.startsWith(word) || word.startsWith(synonym)))).map(([category]) => category));
+
+  const scored = listings.filter((listing) => !listing.archived).map((listing) => {
+    if (
+      typeof listing.slug !== 'string'
+      || typeof listing.name !== 'string'
+      || typeof listing.description !== 'string'
+      || typeof listing.category !== 'string'
+      || !Array.isArray(listing.tags)
+      || !listing.tags.every((tag) => typeof tag === 'string')
+      || !Number.isSafeInteger(listing.stars)
+      || listing.stars < 0
+    ) {
+      throw new TypeError('Finder catalog contains invalid listing metadata');
+    }
+    const haystack = normalize(listing.name + ' ' + listing.description);
+    const tags = listing.tags.map(normalize);
+    let score = categories.has(listing.category) ? 3 : 0;
+    for (const word of words) {
+      if (tags.some((tag) => tag.startsWith(word))) score += 3;
+      else if (haystack.includes(word)) score += 1;
+    }
+    return { listing, score: score + Math.log10(listing.stars + 1) / 10 };
+  }).filter((item) => item.score >= 1).sort((a, b) => b.score - a.score);
+
+  // Prefer category diversity among the first three; then fill remaining
+  // slots so single-category matches are not artificially hidden.
+  const selected = [];
+  const selectedSlugs = new Set();
+  const categoriesUsed = new Set();
+  for (const { listing } of scored) {
+    if (selected.length >= limit) break;
+    if (selected.length < 3 && categoriesUsed.has(listing.category)) continue;
+    selected.push(listing);
+    selectedSlugs.add(listing.slug);
+    categoriesUsed.add(listing.category);
+  }
+  for (const { listing } of scored) {
+    if (selected.length >= limit) break;
+    if (!selectedSlugs.has(listing.slug)) {
+      selected.push(listing);
+      selectedSlugs.add(listing.slug);
+    }
+  }
+  return selected;
+}
