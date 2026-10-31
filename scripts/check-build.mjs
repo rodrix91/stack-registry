@@ -2,6 +2,7 @@
 // Validate generated artifacts without calling a live website or external APIs.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { publishedMetadataProblems } from './published-metadata.mjs';
 
 const root = 'dist';
 const failures = [];
@@ -36,6 +37,13 @@ if (existsSync(output('api/listings.json'))) {
     check(Array.isArray(entries) && entries.length > 0, 'listings API has entries');
     if (Array.isArray(entries)) {
       check(data.count === entries.length, 'listings API count matches array length');
+      const metadataProblems = publishedMetadataProblems(entries);
+      check(
+        metadataProblems.length === 0,
+        metadataProblems.length
+          ? 'listing metadata problems (' + metadataProblems.length + '): ' + metadataProblems.slice(0, 5).join('; ')
+          : 'listing dates, star counts, repository IDs and ranking are valid',
+      );
       const slugs = entries.map((entry) => entry.slug);
       check(slugs.every((slug) => typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)), 'listing slugs are URL-safe');
       check(new Set(slugs).size === slugs.length, 'listing slugs are unique');
