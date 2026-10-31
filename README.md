@@ -10,7 +10,7 @@ Static Astro site: curated directory of MCP servers, agent skills and starter st
 
 ## Build verification
 
-Run `npm ci`, `npm run test:published`, `npm run build`, then `npm run check:build` to validate catalog rules and generated static output. The last command checks the homepage, listings JSON, per-listing pages, RSS, sitemap, robots file and machine-readable index without querying external services. The published catalog is additionally checked for nonnegative integer GitHub star counts, real UTC push dates, valid GitHub owner/repository names, unique stable registry IDs and descending star order within active/archived groups. `npm run test:published` uses only synthetic fixtures and is enforced in CI.
+Run `npm ci`, `npm run test:published`, `npm run build`, then `npm run check:build` to validate catalog rules and generated static output. The last command checks the homepage, listings JSON, per-listing pages, RSS, sitemap, robots file and machine-readable index without querying external services. The published catalog is additionally checked for nonnegative integer GitHub star counts, real UTC push dates, valid GitHub owner/repository names, unique URL-safe listing slugs, canonical and unique stable registry IDs, explicit boolean archived flags, and descending star order within active/archived groups. `npm run test:published` uses only synthetic fixtures and is enforced in CI.
 
 `.github/workflows/static-site.yml` runs those checks on pull requests and pushes to `master` with read-only permissions. It does **not** deploy the site, refresh catalog data or make checkout requests.
 
