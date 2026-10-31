@@ -13,7 +13,16 @@ export function directoryResults(
   if (!Array.isArray(entries)) throw new TypeError('Directory entries must be an array');
   if (sort !== 'stars' && sort !== 'name') throw new RangeError('Invalid directory sort');
 
-  const words = normalizeDirectoryText(query).trim().split(/\s+/u).filter(Boolean);
+  // Natural-language queries often include commas, slashes or punctuation.
+  // Split on punctuation without discarding meaningful technical marks:
+  // "next.js", "C++", "C#", and hyphenated tool names remain searchable.
+  const folded = normalizeDirectoryText(query).trim();
+  const words = folded
+    .split(/[^\p{L}\p{N}.+#_-]+/u)
+    .map((word) => word.replace(/^\.+|\.+$/gu, ''))
+    .filter((word) => /[\p{L}\p{N}]/u.test(word));
+  // A punctuation-only search is not a request to list every entry.
+  if (folded && !words.length) return [];
   return entries
     .filter((entry) => (
       (!category || entry.category === category)
