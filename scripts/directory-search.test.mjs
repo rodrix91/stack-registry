@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { directoryResults, normalizeDirectoryText } from '../src/directory-search.mjs';
+
+const items = [
+  { index: 0, name: 'Ética AI', text: 'ética inteligencia artificial ia', category: 'reasoning', auth: 'none' },
+  { index: 1, name: 'Automation n8n', text: 'automatización formularios leads n8n', category: 'automation', auth: 'api-key' },
+  { index: 2, name: 'Figma Toolkit', text: 'diseño ui componentes figma', category: 'design', auth: 'none' },
+  { index: 3, name: 'Postgres Data', text: 'postgres datos sql database', category: 'database', auth: 'oauth' },
+  { index: 4, name: 'Automation Manual', text: 'automatizacion workflows tareas', category: 'automation', auth: 'none' },
+];
+
+test('normalization removes Spanish diacritics but preserves searchable words', () => {
+  assert.equal(normalizeDirectoryText('ÉTICA y AUTOMATIZACIÓN'), 'etica y automatizacion');
+  assert.equal(normalizeDirectoryText('Diseño'), 'diseno');
+  assert.equal(normalizeDirectoryText(null), '');
+  assert.equal(normalizeDirectoryText(42), '');
+});
+
+test('directory returns identical matches with and without accents', () => {
+  for (const [accented, plain, expected] of [
+    ['ética', 'etica', ['Ética AI']],
+    ['automatización', 'automatizacion', ['Automation n8n', 'Automation Manual']],
+    ['diseño', 'diseno', ['Figma Toolkit']],
+  ]) {
+    const left = directoryResults(items, { query: accented });
+    const right = directoryResults(items, { query: plain });
+    assert.deepEqual(left, right, accented);
+    assert.deepEqual(left.map((entry) => entry.name), expected, accented);
+  }
+});
+
+test('all query words are required, combining with category and authentication', () => {
+  assert.deepEqual(
+    directoryResults(items, { query: 'AUTOMATIZACIÓN leads', category: 'automation', auth: 'api-key' })
+      .map((entry) => entry.name),
+    ['Automation n8n'],
+  );
+  assert.deepEqual(directoryResults(items, { query: 'automatiZacion', auth: 'oauth' }), []);
+  assert.deepEqual(directoryResults(items, { category: 'automation', auth: 'none' })
+    .map((entry) => entry.name), ['Automation Manual']);
+  assert.deepEqual(directoryResults(items, { query: 'no-such-product' }), []);
+});
+
+test('default order follows original featured/archived and star order', () => {
+  const original = directoryResults(items);
+  assert.deepEqual(original.map((entry) => entry.index), [0, 1, 2, 3, 4]);
+  assert.deepEqual(directoryResults(items, { query: '   ' }), original);
+  assert.deepEqual(directoryResults(items, { sort: 'stars' }), original);
+});
+
+test('A-Z sorting is deterministic and stable even for equal names', () => {
+  const sorted = directoryResults(items, { sort: 'name' });
+  assert.deepEqual(sorted.map((entry) => entry.name),
+    ['Automation Manual', 'Automation n8n', 'Ética AI', 'Figma Toolkit', 'Postgres Data']);
+  const duplicates = [
+    { ...items[0], name: 'Same', index: 3 },
+    { ...items[1], name: 'Same', index: 1 },
+    { ...items[2], name: 'Same', index: 2 },
+  ];
+  assert.deepEqual(directoryResults(duplicates, { sort: 'name' }).map((entry) => entry.index), [1, 2, 3]);
+});
+
+test('invalid inputs fail without silently changing the order', () => {
+  assert.throws(() => directoryResults({}), /must be an array/);
+  assert.throws(() => directoryResults(items, { sort: 'random' }), /Invalid directory sort/);
+  assert.deepEqual(items.map((item) => item.index), [0, 1, 2, 3, 4]);
+});
+
+test('large search remains stable across repeated queries', () => {
+  const large = Array.from({ length: 700 }, (_, index) => ({
+    index,
+    name: 'Item ' + index,
+    text: index % 2 ? 'automatización n8n' : 'postgres base de datos',
+    category: index % 2 ? 'automation' : 'database',
+    auth: index % 2 ? 'api-key' : 'none',
+  }));
+  const a = directoryResults(large, { query: 'automatizacion', category: 'automation' });
+  const b = directoryResults(large, { query: 'AUTOMATIZACIÓN', category: 'automation' });
+  assert.deepEqual(a, b);
+  assert.equal(a.length, 350);
+  assert.ok(a.every((item) => item.index % 2 === 1));
+});
