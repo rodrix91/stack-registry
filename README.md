@@ -14,6 +14,8 @@ Run `npm ci`, `npm run test:published`, `npm run build`, then `npm run check:bui
 
 The shared Astro layout serializes JSON-LD through `src/serialize-jsonld.mjs` instead of injecting raw `JSON.stringify` output into an HTML `<script>` element. This neutralizes HTML script terminators such as `</script>` in untrusted listing names and descriptions while preserving valid JSON-LD data. Run `npm run test:jsonld` for synthetic payload regressions; CI requires this offline check before building. This is an output-encoding defense, not proof that external metadata is trustworthy.
 
+The local [stack finder](/finder/) now checks queries before requesting the catalog, retries after temporary fetch errors, and ignores older results after a newer search. Matching remains browser-only, supports Spanish queries with or without accent marks, and fills the result list even for single-category matches. Its pure matching helper is covered by `npm run test:finder` and the read-only CI.
+
 `.github/workflows/static-site.yml` runs those checks on pull requests and pushes to `master` with read-only permissions. It does **not** deploy the site, refresh catalog data or make checkout requests.
 
 `npm run healthcheck` is a separate live-site diagnostic. It targets the configured public site and may check external links; it is **not** run in CI to avoid coupling source quality checks to unrelated network services.
