@@ -51,6 +51,9 @@ jobs:
       - name: Test public catalog metadata rules without network
         run: npm run test:published
 
+      - name: Verify HTML-safe JSON-LD serialization offline
+        run: npm run test:jsonld
+
       - name: Generate static site
         run: npm run build
 
