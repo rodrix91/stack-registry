@@ -15,6 +15,7 @@ export function publishedMetadataProblems(entries) {
 
   const problems = [];
   const ids = new Set();
+  const slugs = new Set();
   let previousStars = Infinity;
   let previousArchived = false;
 
@@ -27,6 +28,18 @@ export function publishedMetadataProblems(entries) {
 
     const slug = typeof entry.slug === 'string' ? entry.slug : '(missing slug)';
     const prefix = label + ' (' + slug + ')';
+    // The slug is part of both the public API and the per-listing URL. Reject
+    // invalid or duplicate identities here, not only in the build wrapper.
+    if (typeof entry.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug)) {
+      problems.push(prefix + ': slug must be a URL-safe lowercase identifier');
+    } else if (slugs.has(entry.slug)) {
+      problems.push(prefix + ': duplicate listing slug ' + entry.slug);
+    } else {
+      slugs.add(entry.slug);
+    }
+    if (typeof entry.archived !== 'boolean') {
+      problems.push(prefix + ': archived must be a boolean');
+    }
     if (typeof entry.name !== 'string' || !entry.name.trim()) {
       problems.push(prefix + ': missing display name');
     }
@@ -40,10 +53,12 @@ export function publishedMetadataProblems(entries) {
     if (!starsValid) problems.push(prefix + ': stars must be a nonnegative safe integer');
     if (!isRealUtcDay(entry.pushed)) problems.push(prefix + ': pushed must be a real YYYY-MM-DD UTC date');
 
+    const numericId = typeof entry.rid === 'string' ? Number(entry.rid.slice(3)) : NaN;
     if (typeof entry.rid !== 'string'
       || !/^SR-\d{3,}$/.test(entry.rid)
-      || Number(entry.rid.slice(3)) < 1
-      || !Number.isSafeInteger(Number(entry.rid.slice(3)))) {
+      || !Number.isSafeInteger(numericId)
+      || numericId < 1
+      || entry.rid !== 'SR-' + String(numericId).padStart(3, '0')) {
       problems.push(prefix + ': invalid registry ID');
     } else if (ids.has(entry.rid)) {
       problems.push(prefix + ': duplicate registry ID ' + entry.rid);
