@@ -1,8 +1,9 @@
 // Refresh listing metadata from GitHub. No writes occur if a request/validation fails.
 // Usage: npm run refresh [-- --dry-run] (optional GITHUB_TOKEN for rate limits).
-import { readdirSync, readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { updatedListing, validateRepository } from './refresh-core.mjs';
+import { commitListingChanges } from './refresh-write.mjs';
 
 const args = process.argv.slice(2);
 if (args.some((arg) => arg !== '--dry-run')) {
@@ -43,19 +44,11 @@ if (failures.length) {
   console.log(`Dry run: ${changes.length} of ${files.length} listing(s) would change. No files written.`);
   for (const change of changes) console.log(`  ${change.filePath}`);
 } else {
-  let written = 0;
-  for (const { filePath, content } of changes) {
-    const temporary = `${filePath}.tmp-${process.pid}`;
-    try {
-      writeFileSync(temporary, content, { flag: 'wx' });
-      renameSync(temporary, filePath);
-      written++;
-    } catch (error) {
-      try { unlinkSync(temporary); } catch { /* file may have been renamed */ }
-      console.error(`Could not write ${filePath}: ${error.message}`);
-      process.exitCode = 1;
-      break;
-    }
+  try {
+    const written = commitListingChanges(changes);
+    console.log(`Updated ${written} of ${files.length} listings.`);
+  } catch (error) {
+    console.error(`Could not commit listing updates: ${error.message}`);
+    process.exitCode = 1;
   }
-  console.log(`Updated ${written} of ${files.length} listings.`);
 }
