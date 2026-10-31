@@ -1,0 +1,8 @@
+---
+import { NEWSLETTER } from '../config';
+const { variant = 'button' } = Astro.props;
+const url = NEWSLETTER.subscribeUrl;
+---
+{url && (variant === 'text'
+  ? <a class="subcta" href={url} rel="noopener">Subscribe to the weekly newsletter →</a>
+  : <a class="btn primary subcta" href={url} rel="noopener">Subscribe to the weekly newsletter</a>)}

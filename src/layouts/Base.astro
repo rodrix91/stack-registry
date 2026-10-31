@@ -12,6 +12,7 @@ const ogImage = new URL(image, SITE.url).href;
 const tr = t(lang); const path = Astro.url.pathname;
 const nav = [['/directory/', tr('nav.directory')], ['/stacks/', tr('nav.stacks')], ['/finder/', tr('nav.finder')], ['/newsletter/', tr('nav.newsletter')], ['/makers/', tr('nav.makers')]];
 const ld = [{ '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/favicon.svg`, description: SITE.description }, { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/directory/?q={query}`, 'query-input': 'required name=query' } }, ...(jsonld ? [jsonld].flat() : [])];
+import SubscribeLink from '../components/SubscribeLink.astro';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -43,7 +44,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Organization', name: S
 <div class="page">
 <main id="main"><slot /></main>
 <footer class="site"><div class="wrap"><div class="cols">
-  <div><Wordmark /><p style="margin-top:14px;max-width:340px">{SITE.tagline} Independent and reader-first: paid placements are always stamped.</p></div>
+  <div><Wordmark /><p style="margin-top:14px;max-width:340px">{SITE.tagline} Independent and reader-first: paid placements are always stamped.</p><p style="margin-top:12px"><SubscribeLink variant="text" /></p></div>
   <div><h2>Explore</h2><ul><li><a href="/directory/">Directory</a></li><li><a href="/stacks/">Starter stacks</a></li><li><a href="/finder/">Stack finder</a></li><li><a href="/newsletter/">Newsletter</a></li></ul></div>
   <div><h2>Makers</h2><ul><li><a href="/makers/">Pricing</a></li><li><a href="/submit/">Submit a tool</a></li><li><a href="/api/listings.json">JSON API</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
   <div><h2>Registry</h2><ul><li><a href="/about/">About &amp; method</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/rss.xml">RSS</a></li></ul></div>

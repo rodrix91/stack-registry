@@ -33,6 +33,10 @@ for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss
   const GSV = '<meta name="google-site-verification" content="JAC6HnFJKS9AK7ligZgx1ZbeZGZWmVEsYp6LdNs8ibg"';
   const h = await get(BASE + '/');
   if (h.body.includes(GSV)) ok('home has google-site-verification meta'); else fail('home missing google-site-verification meta');
+  const SUB = 'https://stackregistry.beehiiv.com/subscribe';
+  if (h.body.includes(`href="${SUB}"`)) ok('home has newsletter subscribe link'); else fail('home missing newsletter subscribe link');
+  const sr = await get(SUB);
+  if (sr.status === 200) ok(`${SUB} 200`); else if ([404, 410].includes(sr.status) || sr.err === 'ENOTFOUND') fail(`${SUB} -> ${sr.status || sr.err}`); else warn(`${SUB} -> ${sr.status || sr.err} (unverified)`);
 }
 
 // 2. Sitemaps

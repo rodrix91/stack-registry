@@ -1,11 +1,12 @@
 ---
 import { NEWSLETTER, SITE } from '../config';
+import SubscribeLink from './SubscribeLink.astro';
 const action = NEWSLETTER.action; const isMail = !action && !!SITE.email; const mail = `mailto:${SITE.email}?subject=Subscribe`;
 ---
 <div class="sheet" style="padding:32px;display:grid;gap:12px;box-shadow:8px 8px 0 var(--cobalt)">
   <span class="label">The Weekly Index · free</span>
   <h2 style="margin:0">One email. The agent tools worth installing this week.</h2>
   <p class="muted" style="margin:0">New and updated MCP servers, one starter stack, and what broke. Unsubscribe in one click.</p>
-  {!action ? (isMail ? <a class="btn primary" style="justify-self:start" href={mail}>Subscribe by email</a> : <p style="margin:0"><strong>Sign-ups open soon.</strong> <span class="muted">Issue #1 is being prepared; we are not collecting emails yet. Follow the <a href="/rss.xml">RSS feed</a> to get new listings today.</span></p>) :
+  {NEWSLETTER.subscribeUrl ? <div style="justify-self:start"><SubscribeLink /></div> : !action ? (isMail ? <a class="btn primary" style="justify-self:start" href={mail}>Subscribe by email</a> : <p style="margin:0"><strong>Sign-ups open soon.</strong> <span class="muted">Issue #1 is being prepared; we are not collecting emails yet. Follow the <a href="/rss.xml">RSS feed</a> to get new listings today.</span></p>) :
   <form class="bigsearch" action={action} method={NEWSLETTER.method}><label class="sr" for="nl-email">Email address</label><input id="nl-email" type="email" name={NEWSLETTER.emailField} required placeholder="you@domain.com" autocomplete="email" /><button class="btn primary" type="submit">Subscribe</button></form>}
 </div>

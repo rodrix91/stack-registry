@@ -95,6 +95,7 @@ form.stack{display:grid;gap:16px;max-width:640px}
 .prose{max-width:700px}.prose h2{font-size:1.5rem;margin-top:1.8em}
 footer.site{border-top:2px solid var(--ink);padding:40px 0 56px;margin-top:40px;font-size:.92rem;color:var(--ink2)}
 footer.site .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+a.subcta:not(.btn){color:var(--cobalt);font-weight:700;text-decoration:underline;text-underline-offset:3px}a.subcta:not(.btn):hover{color:var(--ink)}
 footer.site h2{font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--ink3)}
 @media (max-width:760px){footer.site .cols{grid-template-columns:1fr 1fr}}
 .in{animation:in .5s cubic-bezier(.2,.7,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
