@@ -8,6 +8,7 @@ const base = Object.freeze({
   repo: 'acme/server',
   stars: 12,
   pushed: '2024-02-29',
+  verified: '2024-02-29',
   rid: 'SR-001',
   archived: false,
 });
@@ -50,6 +51,14 @@ test('real dates accept leap days and reject impossible UTC calendar days', () =
     const issues = publishedMetadataProblems([{ ...base, pushed }]);
     assert.ok(issues.some((issue) => issue.includes('real YYYY-MM-DD')), String(pushed));
   }
+});
+
+test('unverified, impossible or future source checks cannot be published as verified', () => {
+  for (const verified of [undefined, null, '', 'invalid', '2026-02-30', '2026-13-01', '2026-1-3', '2099-12-31']) {
+    const problems = publishedMetadataProblems([{ ...base, verified }]);
+    assert.ok(problems.some((issue) => issue.includes('verified must be a real, non-future')), String(verified));
+  }
+  assert.deepEqual(publishedMetadataProblems([{ ...base, verified: '2024-02-29' }]), []);
 });
 
 test('untrusted repository names and missing names fail the published metadata gate', () => {
