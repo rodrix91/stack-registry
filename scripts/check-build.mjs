@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { publishedMetadataProblems } from './published-metadata.mjs';
+import { homepageCatalogSummary } from '../src/homepage-catalog.mjs';
 
 const root = 'dist';
 const failures = [];
@@ -44,6 +45,23 @@ if (existsSync(output('api/listings.json'))) {
           ? 'listing metadata problems (' + metadataProblems.length + '): ' + metadataProblems.slice(0, 5).join('; ')
           : 'listing dates, star counts, repository IDs and ranking are valid',
       );
+      // Cross-check the generated homepage against the exact published API.
+      // A stale hard-coded date or a missing sample must fail the build.
+      if (existsSync(output('index.html'))) {
+        const home = readFileSync(output('index.html'), 'utf8');
+        const summary = homepageCatalogSummary(entries);
+        check(
+          home.includes('data-latest-verified="' + (summary.latestVerified ?? 'none') + '"'),
+          'homepage source-verification date matches published catalog',
+        );
+        if (summary.sample) {
+          check(
+            home.includes('href="/servers/' + summary.sample.slug + '/"'),
+            'homepage sample points to a real active listing with a usable config',
+          );
+          check(home.includes('Source-documented config'), 'homepage describes the sample honestly');
+        }
+      }
       const slugs = entries.map((entry) => entry.slug);
       check(slugs.every((slug) => typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)), 'listing slugs are URL-safe');
       check(new Set(slugs).size === slugs.length, 'listing slugs are unique');
