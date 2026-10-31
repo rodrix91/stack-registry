@@ -111,3 +111,13 @@ test('registry IDs use one canonical representation for each positive integer', 
   const alias = { ...base, slug: 'another', rid: 'SR-0001', stars: 11 };
   assert.match(publishedMetadataProblems([base, alias]).join(' '), /invalid registry ID/);
 });
+
+test('outbound homepage and readme links must use https', () => {
+  assert.deepEqual(publishedMetadataProblems([{ ...base, homepage: 'https://example.dev/', readme: 'https://github.com/acme/server#readme' }]), []);
+  assert.deepEqual(publishedMetadataProblems([{ ...base, homepage: null }]), []);
+  for (const homepage of ['http://example.dev/', 'javascript:alert(1)', 'example.dev', 42]) {
+    const problems = publishedMetadataProblems([{ ...base, homepage }]);
+    assert.ok(problems.some((issue) => issue.includes('homepage must be an https URL')), String(homepage));
+  }
+  assert.ok(publishedMetadataProblems([{ ...base, readme: 'http://github.com/acme/server' }]).some((issue) => issue.includes('readme must be an https URL')));
+});

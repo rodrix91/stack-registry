@@ -49,6 +49,18 @@ export function publishedMetadataProblems(entries) {
       problems.push(prefix + ': invalid GitHub owner/repository');
     }
 
+    // Outbound homepage/readme links must be absolute https URLs: plain http
+    // links (often copied from a GitHub "homepage" field) can 500 or downgrade.
+    for (const field of ['homepage', 'readme']) {
+      const value = entry[field];
+      if (value === undefined || value === null || value === '') continue;
+      let ok = false;
+      try {
+        ok = typeof value === 'string' && new URL(value).protocol === 'https:';
+      } catch {}
+      if (!ok) problems.push(prefix + ': ' + field + ' must be an https URL');
+    }
+
     const starsValid = Number.isSafeInteger(entry.stars) && entry.stars >= 0;
     if (!starsValid) problems.push(prefix + ': stars must be a nonnegative safe integer');
     if (!isRealUtcDay(entry.pushed)) problems.push(prefix + ': pushed must be a real YYYY-MM-DD UTC date');
