@@ -62,6 +62,82 @@ test('failed staging of the second file leaves both originals untouched', () => 
   } finally { f.cleanup(); }
 });
 
+test('partially written second temporary file is removed without changing listings', () => {
+  const f = fixture();
+  try {
+    let writes = 0;
+    const ops = {
+      ...fs,
+      writeFileSync(fd, content) {
+        if (++writes === 2) {
+          fs.writeFileSync(fd, 'partial temporary bytes');
+          throw new Error('synthetic partial stage write');
+        }
+        fs.writeFileSync(fd, content);
+      },
+    };
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'partialstage', ops }),
+      /synthetic partial stage write/,
+    );
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('partial backup copy failure removes only owned backup and staging files', () => {
+  const f = fixture();
+  try {
+    let copies = 0;
+    const ops = {
+      ...fs,
+      copyFileSync(source, target) {
+        if (++copies === 2) {
+          fs.writeFileSync(target, 'partial backup bytes');
+          throw new Error('synthetic partial backup copy');
+        }
+        fs.copyFileSync(source, target);
+      },
+    };
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'partialbackup', ops }),
+      /synthetic partial backup copy/,
+    );
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('an existing temporary path is never deleted on exclusive-create collision', () => {
+  const f = fixture();
+  try {
+    const foreign = f.first + '.tmp-existingtemp';
+    fs.writeFileSync(foreign, 'external sentinel');
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'existingtemp' }),
+      (error) => error.code === 'EEXIST',
+    );
+    assert.equal(readFileSync(foreign, 'utf8'), 'external sentinel');
+    assert.deepEqual(f.names(), ['one.json', 'one.json.tmp-existingtemp', 'two.json']);
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+  } finally { f.cleanup(); }
+});
+
+test('an existing backup path is preserved while newly staged files are removed', () => {
+  const f = fixture();
+  try {
+    const foreign = f.first + '.bak-existingbackup';
+    fs.writeFileSync(foreign, 'external backup sentinel');
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'existingbackup' }),
+      (error) => error.code === 'EEXIST',
+    );
+    assert.equal(readFileSync(foreign, 'utf8'), 'external backup sentinel');
+    assert.deepEqual(f.names(), ['one.json', 'one.json.bak-existingbackup', 'two.json']);
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+  } finally { f.cleanup(); }
+});
+
 test('failed second install rolls back the first installed listing', () => {
   const f = fixture();
   try {

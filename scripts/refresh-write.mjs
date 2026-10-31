@@ -2,10 +2,10 @@
 // Every replacement is staged and backed up before the first original is changed.
 // A process crash or an unrecoverable filesystem error still needs manual repair.
 import {
-  constants, copyFileSync, renameSync, unlinkSync, writeFileSync,
+  closeSync, copyFileSync, openSync, renameSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 
-const defaultOps = { copyFileSync, renameSync, unlinkSync, writeFileSync };
+const defaultOps = { closeSync, copyFileSync, openSync, renameSync, unlinkSync, writeFileSync };
 
 function removeIfPresent(ops, path) {
   try {
@@ -37,10 +37,22 @@ export function commitListingChanges(
         installed: false,
       };
       entries.push(entry);
-      ops.writeFileSync(entry.temporary, content, { flag: 'wx' });
+      // Exclusive open establishes ownership before writing any bytes. A
+      // partially failed write still belongs to this batch and may be cleaned.
+      const temporaryFd = ops.openSync(entry.temporary, 'wx');
       entry.staged = true;
-      ops.copyFileSync(filePath, entry.backup, constants.COPYFILE_EXCL);
+      try {
+        ops.writeFileSync(temporaryFd, content);
+      } finally {
+        ops.closeSync(temporaryFd);
+      }
+
+      // Reserve the backup exclusively too. Never remove somebody else's
+      // pre-existing .bak file on EEXIST, but clean our own incomplete copy.
+      const backupFd = ops.openSync(entry.backup, 'wx');
       entry.backed = true;
+      ops.closeSync(backupFd);
+      ops.copyFileSync(filePath, entry.backup);
     }
 
     for (const entry of entries) {
