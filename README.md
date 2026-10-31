@@ -22,7 +22,7 @@ The [directory](/directory/) search also matches accented and unaccented words, 
 
 `.github/workflows/static-site.yml` runs those checks on pull requests and pushes to `master` with read-only permissions. It does **not** deploy the site, refresh catalog data or make checkout requests.
 
-`npm run healthcheck` is a separate live-site diagnostic. It targets the configured public site and may check external links; it is **not** run in CI to avoid coupling source quality checks to unrelated network services.
+`npm run healthcheck` is a separate live-site diagnostic. It targets the configured public site and may check external links; it is **not** run in CI to avoid coupling source quality checks to unrelated network services. The live catalog probe now rejects a parseable HTTP 200 JSON response if the registry name is missing, its stated count mismatches actual listings, the catalog is empty, or listing metadata violates the same published integrity rules (including archived flags, unique IDs and dates) used by `check:build`. Run `npm run test:healthcheck` for **offline synthetic fixtures**; CI enforces those tests without making any network requests.
 
 ## Safe catalog metadata refresh
 
