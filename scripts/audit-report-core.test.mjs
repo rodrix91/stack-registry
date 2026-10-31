@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { summarizeAuditReport } from './audit-report-core.mjs';
+
+const counts = { info: 0, low: 0, moderate: 1, high: 1, critical: 0, total: 2 };
+const report = () => ({
+  metadata: { vulnerabilities: { ...counts } },
+  vulnerabilities: {
+    zeta: { severity: 'high', isDirect: false, fixAvailable: false },
+    alpha: { severity: 'moderate', isDirect: true, fixAvailable: true },
+  },
+});
+
+test('reports verified counts and sorted advisory names', () => {
+  const result = summarizeAuditReport(report());
+  assert.deepEqual(result.totals, counts);
+  assert.deepEqual(result.advisories.map(([name]) => name), ['alpha', 'zeta']);
+});
+
+test('accepts npm audit reports omitting zero info severity', () => {
+  const input = report();
+  delete input.metadata.vulnerabilities.info;
+  assert.equal(summarizeAuditReport(input).totals.info, 0);
+});
+
+test('rejects missing, fractional, negative, and contradictory severity totals', () => {
+  const cases = [
+    undefined, null, [], {},
+    { ...report(), metadata: undefined },
+    { ...report(), vulnerabilities: [] },
+    { ...report(), vulnerabilities: null },
+    { ...report(), metadata: { vulnerabilities: [] } },
+    { ...report(), metadata: { vulnerabilities: { ...counts, total: 1 } } },
+    { ...report(), metadata: { vulnerabilities: { ...counts, moderate: -1 } } },
+    { ...report(), metadata: { vulnerabilities: { ...counts, high: 1.5 } } },
+    { ...report(), metadata: { vulnerabilities: { ...counts, low: '0' } } },
+    { ...report(), metadata: { vulnerabilities: { ...counts, critical: undefined } } },
+    { ...report(), metadata: { vulnerabilities: { ...counts, total: Number.MAX_SAFE_INTEGER + 1 } } },
+    { ...report(), metadata: { vulnerabilities: { ...counts, info: null } } },
+  ];
+  for (const input of cases) {
+    assert.throws(() => summarizeAuditReport(input), Error, JSON.stringify(input));
+  }
+});
+
+test('rejects malformed individual advisory entries', () => {
+  for (const advisory of [null, [], 'not-an-advisory', 1]) {
+    const input = report();
+    input.vulnerabilities.alpha = advisory;
+    assert.throws(() => summarizeAuditReport(input), /malformed advisory details/);
+  }
+});
+
+test('accepts a genuine zero-finding shape without inventing advisories', () => {
+  const result = summarizeAuditReport({
+    metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 } },
+    vulnerabilities: {},
+  });
+  assert.equal(result.totals.total, 0);
+  assert.deepEqual(result.advisories, []);
+});

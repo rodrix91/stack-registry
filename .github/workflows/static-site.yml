@@ -38,6 +38,9 @@ jobs:
       - name: Verify audit reporter syntax
         run: node --check scripts/audit-summary.mjs
 
+      - name: Test audit report integrity without network
+        run: node --test scripts/audit-report-core.test.mjs
+
       - name: Report npm advisories (non-blocking diagnostic)
         continue-on-error: true
         run: node scripts/audit-summary.mjs
