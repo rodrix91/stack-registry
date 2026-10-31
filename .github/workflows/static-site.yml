@@ -48,6 +48,9 @@ jobs:
       - name: Test metadata refresh safety without network
         run: npm run test:refresh
 
+      - name: Test public catalog metadata rules without network
+        run: npm run test:published
+
       - name: Generate static site
         run: npm run build
 

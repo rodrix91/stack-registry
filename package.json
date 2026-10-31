@@ -11,7 +11,8 @@
     "healthcheck": "node scripts/healthcheck.mjs",
     "check:build": "node scripts/check-build.mjs",
     "test:refresh": "node --test scripts/refresh.test.mjs",
-    "audit:production": "npm audit --omit=dev --audit-level=moderate"
+    "audit:production": "npm audit --omit=dev --audit-level=moderate",
+    "test:published": "node --test scripts/published-metadata.test.mjs"
   },
   "keywords": [],
   "author": "",
