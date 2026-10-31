@@ -1,0 +1,94 @@
+// Best-effort batch rollback for an already validated set of catalog changes.
+// Every replacement is staged and backed up before the first original is changed.
+// A process crash or an unrecoverable filesystem error still needs manual repair.
+import {
+  constants, copyFileSync, renameSync, unlinkSync, writeFileSync,
+} from 'node:fs';
+
+const defaultOps = { copyFileSync, renameSync, unlinkSync, writeFileSync };
+
+function removeIfPresent(ops, path) {
+  try {
+    ops.unlinkSync(path);
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+}
+
+export function commitListingChanges(
+  changes,
+  { ops = defaultOps, suffix = process.pid + '-' + Date.now(), warn = console.warn } = {},
+) {
+  if (!changes.length) return 0;
+  const entries = [];
+  const seen = new Set();
+
+  try {
+    // Stage ALL replacements and capture ALL originals before touching them.
+    for (const { filePath, content } of changes) {
+      if (seen.has(filePath)) throw new Error('duplicate listing destination: ' + filePath);
+      seen.add(filePath);
+      const entry = {
+        filePath,
+        temporary: filePath + '.tmp-' + suffix,
+        backup: filePath + '.bak-' + suffix,
+        staged: false,
+        backed: false,
+        installed: false,
+      };
+      entries.push(entry);
+      ops.writeFileSync(entry.temporary, content, { flag: 'wx' });
+      entry.staged = true;
+      ops.copyFileSync(filePath, entry.backup, constants.COPYFILE_EXCL);
+      entry.backed = true;
+    }
+
+    for (const entry of entries) {
+      ops.renameSync(entry.temporary, entry.filePath);
+      entry.staged = false;
+      entry.installed = true;
+    }
+  } catch (error) {
+    const rollbackErrors = [];
+    // Restore every file already replaced, in reverse order.
+    for (const entry of [...entries].reverse()) {
+      if (!entry.installed) continue;
+      try {
+        ops.renameSync(entry.backup, entry.filePath);
+        entry.backed = false;
+        entry.installed = false;
+      } catch (restoreError) {
+        rollbackErrors.push(new Error(
+          'restore ' + entry.filePath + ' from ' + entry.backup + ': ' + restoreError.message,
+          { cause: restoreError },
+        ));
+      }
+    }
+    // Preserve the backup when a restore failed, so manual recovery is possible.
+    for (const entry of entries) {
+      if (entry.staged) {
+        try { removeIfPresent(ops, entry.temporary); }
+        catch (cleanupError) { rollbackErrors.push(cleanupError); }
+      }
+      if (entry.backed && !entry.installed) {
+        try { removeIfPresent(ops, entry.backup); }
+        catch (cleanupError) { rollbackErrors.push(cleanupError); }
+      }
+    }
+    if (rollbackErrors.length) {
+      throw new AggregateError(
+        [error, ...rollbackErrors],
+        'Catalog write failed and rollback/cleanup was incomplete. Inspect .bak-* files before retrying.',
+      );
+    }
+    throw error;
+  }
+
+  // Successful commit: backups are no longer needed. A failed backup cleanup
+  // is reported but does not undo a complete batch or delete user files.
+  for (const entry of entries) {
+    try { removeIfPresent(ops, entry.backup); }
+    catch (error) { warn('Could not remove catalog backup ' + entry.backup + ': ' + error.message); }
+  }
+  return entries.length;
+}
