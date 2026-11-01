@@ -24,6 +24,8 @@ The [directory](/directory/) search also matches accented and unaccented words, 
 
 `npm run healthcheck` is a separate live-site diagnostic. It targets the configured public site and may check external links; it is **not** run in CI to avoid coupling source quality checks to unrelated network services. The live catalog probe now rejects a parseable HTTP 200 JSON response if the registry name is missing, its stated count mismatches actual listings, the catalog is empty, or listing metadata violates the same published integrity rules (including archived flags, unique IDs and dates) used by `check:build`. Run `npm run test:healthcheck` for **offline synthetic fixtures**; CI enforces those tests without making any network requests.
 
+The live sitemap probe validates that both the sitemap index and its page sitemaps have at least one `<loc>` entry, that each location is an absolute URL on the configured site, and that canonical URLs do not contain credentials, queries or fragments. It reports malformed or duplicated locations as failures rather than crashing or silently substituting an off-site hostname. These checks are tested offline through `npm run test:healthcheck` and are not part of live CI requests.
+
 ## Safe catalog metadata refresh
 
 Run `npm run refresh -- --dry-run` to preview changes to GitHub stars, last push date and license without touching listing files. Run `npm run refresh` to apply the validated changes. Set `GITHUB_TOKEN` only when additional GitHub API rate limit is needed; never commit it.

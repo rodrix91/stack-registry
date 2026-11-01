@@ -1,0 +1,53 @@
+// Inspect sitemap location entries without network access.
+// Return diagnostics instead of throwing on malformed or foreign-origin URLs.
+export function inspectSitemapLocations(xml, baseUrl, rootTag) {
+  if (rootTag !== 'sitemapindex' && rootTag !== 'urlset') {
+    throw new TypeError('rootTag must be sitemapindex or urlset');
+  }
+  const problems = [];
+  const paths = [];
+  if (typeof xml !== 'string') return { paths, problems: ['sitemap is not XML text'] };
+  const root = new RegExp('<' + rootTag + '(?=[\\s>])');
+  const closing = new RegExp('</' + rootTag + '>\\s*$');
+  if (!/^\s*<\?xml\b/.test(xml) || !root.test(xml) || !closing.test(xml)) {
+    problems.push('sitemap lacks an XML declaration or the expected ' + rootTag + ' root');
+  }
+
+  const rawOpenings = [...xml.matchAll(/<loc(?=[\s>])[^>]*>/g)].length;
+  const entries = [...xml.matchAll(/<loc(?=[\s>])[^>]*>\s*([^<]*?)\s*<\/loc>/g)];
+  if (!entries.length) problems.push('sitemap has no <loc> entries');
+  if (rawOpenings !== entries.length) problems.push('sitemap has an incomplete <loc> element');
+
+  const origin = new URL(baseUrl).origin;
+  const seen = new Set();
+  for (const [index, match] of entries.entries()) {
+    const raw = match[1].trim();
+    let url;
+    try {
+      // Require absolute URLs: a relative path must not pass as a canonical loc.
+      url = new URL(raw);
+    } catch {
+      problems.push('location ' + (index + 1) + ' is not an absolute URL');
+      continue;
+    }
+    if (url.origin !== origin) {
+      problems.push('location ' + (index + 1) + ' points outside the configured site');
+      continue;
+    }
+    if (url.username || url.password || url.search || url.hash) {
+      problems.push('location ' + (index + 1) + ' has credentials, a query or a fragment');
+      continue;
+    }
+    if (rootTag === 'sitemapindex' && !url.pathname.endsWith('.xml')) {
+      problems.push('location ' + (index + 1) + ' does not point to an XML sitemap');
+      continue;
+    }
+    if (seen.has(url.pathname)) {
+      problems.push('duplicate sitemap location ' + url.pathname);
+      continue;
+    }
+    seen.add(url.pathname);
+    paths.push(url.pathname);
+  }
+  return { paths, problems };
+}

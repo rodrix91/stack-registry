@@ -2,6 +2,7 @@
 // Stack Registry live healthcheck. Node 20+, no deps. Usage: npm run healthcheck [-- --base=URL]
 import { readFileSync } from 'node:fs';
 import { liveCatalogProblems } from './live-catalog.mjs';
+import { inspectSitemapLocations } from './sitemap-locations.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -18,9 +19,6 @@ async function get(url, method = 'GET') {
     return { status: r.status, body, ms: Date.now() - t0, type: r.headers.get('content-type') || '' };
   } catch (e) { return { status: 0, err: e.cause?.code || e.name, body: '', ms: Date.now() - t0 }; }
 }
-const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]);
-const wellFormedXml = (x) => x.trim().startsWith('<?xml') && /<\/(urlset|sitemapindex)>\s*$/.test(x.trim());
-
 // 1. Core endpoints
 console.log(`Base: ${BASE}\n[core]`);
 for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss.xml']) {
@@ -57,13 +55,28 @@ for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss
 console.log('[sitemap]');
 let pages = [];
 const idx = await get(BASE + '/sitemap-index.xml');
-if (idx.status !== 200 || !wellFormedXml(idx.body)) fail(`/sitemap-index.xml -> ${idx.status || idx.err}${idx.status === 200 ? ' (malformed)' : ''}`);
-else {
-  ok('/sitemap-index.xml 200 well-formed');
-  for (const sm of locs(idx.body)) {
-    const u = new URL(sm); const r = await get(BASE + u.pathname);
-    if (r.status !== 200 || !wellFormedXml(r.body)) { fail(`${u.pathname} -> ${r.status || r.err}${r.status === 200 ? ' (malformed)' : ''}`); continue; }
-    const l = locs(r.body); pages.push(...l.map(x => new URL(x).pathname)); ok(`${u.pathname} 200 well-formed (${l.length} urls)`);
+if (idx.status !== 200) {
+  fail('/sitemap-index.xml -> ' + (idx.status || idx.err));
+} else {
+  const index = inspectSitemapLocations(idx.body, BASE, 'sitemapindex');
+  if (index.problems.length) {
+    fail('/sitemap-index.xml invalid: ' + index.problems.join('; '));
+  } else {
+    ok('/sitemap-index.xml 200 (' + index.paths.length + ' sitemap files)');
+    for (const path of index.paths) {
+      const r = await get(BASE + path);
+      if (r.status !== 200) {
+        fail(path + ' -> ' + (r.status || r.err));
+        continue;
+      }
+      const pageSitemap = inspectSitemapLocations(r.body, BASE, 'urlset');
+      if (pageSitemap.problems.length) {
+        fail(path + ' invalid: ' + pageSitemap.problems.join('; '));
+        continue;
+      }
+      pages.push(...pageSitemap.paths);
+      ok(path + ' 200 (' + pageSitemap.paths.length + ' urls)');
+    }
   }
 }
 
