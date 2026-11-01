@@ -84,6 +84,25 @@ test('rejects advisory severities absent from the reported counts', () => {
   }
 });
 
+test('rejects truncated and inflated nonempty advisory lists', () => {
+  const missing = report();
+  delete missing.vulnerabilities.alpha;
+  assert.throws(() => summarizeAuditReport(missing), /advisory count does not match/);
+
+  const extra = report();
+  extra.vulnerabilities.beta = { severity: 'moderate', fixAvailable: false };
+  assert.throws(() => summarizeAuditReport(extra), /advisory count does not match/);
+});
+
+test('rejects shifted severity details even when their count and total still match', () => {
+  const input = report();
+  input.vulnerabilities.alpha.severity = 'high';
+  // Previous validation accepted two high-severity details despite metadata
+  // claiming one moderate and one high affected package.
+  assert.equal(Object.keys(input.vulnerabilities).length, input.metadata.vulnerabilities.total);
+  assert.throws(() => summarizeAuditReport(input), /advisory severity counts do not match metadata/);
+});
+
 test('accepts a complete report where severity counts match the listed advisories', () => {
   const input = report();
   assert.deepEqual(summarizeAuditReport(input).totals, counts);
