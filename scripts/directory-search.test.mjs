@@ -51,6 +51,38 @@ test('natural-language punctuation does not silently hide matching directory ent
   assert.deepEqual(directoryResults(corpus, { query: '' }), corpus);
 });
 
+test('joined plus signs separate terms without losing technical suffixes', () => {
+  const corpus = [
+    { index: 0, name: 'Figma React', text: 'figma react', category: 'design', auth: 'none' },
+    { index: 1, name: 'Figma Only', text: 'figma', category: 'design', auth: 'none' },
+    { index: 2, name: 'React Only', text: 'react', category: 'dev-tools', auth: 'none' },
+    { index: 3, name: 'Next.js C#', text: 'next.js c# integration', category: 'dev-tools', auth: 'none' },
+    { index: 4, name: 'Next.js C++', text: 'next.js c++ integration', category: 'dev-tools', auth: 'none' },
+    { index: 5, name: 'MCP server', text: 'mcp-server', category: 'dev-tools', auth: 'none' },
+  ];
+  const figma = directoryResults(corpus, { query: 'figma react' });
+  for (const query of ['figma+react', 'figma + react', 'figma/react', 'figma,react']) {
+    assert.deepEqual(directoryResults(corpus, { query }), figma, query);
+  }
+  assert.deepEqual(figma.map((entry) => entry.name), ['Figma React']);
+  assert.deepEqual(
+    directoryResults(corpus, { query: 'Next.js+C#' }).map((entry) => entry.name),
+    ['Next.js C#'],
+  );
+  assert.deepEqual(
+    directoryResults(corpus, { query: 'Next.js+C++' }).map((entry) => entry.name),
+    ['Next.js C++'],
+  );
+  assert.deepEqual(
+    directoryResults(corpus, { query: 'C+++Next.js' }).map((entry) => entry.name),
+    ['Next.js C++'],
+  );
+  assert.deepEqual(
+    directoryResults(corpus, { query: 'mcp-server' }).map((entry) => entry.name),
+    ['MCP server'],
+  );
+});
+
 test('technical query tokens keep internal punctuation and combine with filters', () => {
   const entries = [
     { index: 0, name: 'Next.js C++', text: 'next.js c++ integration', category: 'dev-tools', auth: 'none' },
