@@ -24,6 +24,35 @@ test('empty, whitespace-only and invalid queries do not return recommendations',
   assert.deepEqual(finderWords('diseño y programación'), ['diseno', 'programacion']);
 });
 
+test('technical-language queries retain C++, C#, F# and dotted names', () => {
+  assert.deepEqual(finderWords('C++, C#, F# and Next.js!'), [
+    'c++', 'c#', 'f#', 'and', 'next.js',
+  ]);
+  assert.deepEqual(finderWords('!!! +++ ###'), []);
+  const tools = [
+    listing('cpp-sdk', 'dev-tools', ['c++'], 'Native development', 90),
+    listing('csharp-sdk', 'dev-tools', ['c#'], 'Managed development', 80),
+    listing('fsharp-sdk', 'dev-tools', ['f#'], 'Functional development', 70),
+    listing('java-sdk', 'dev-tools', ['java'], 'Java development', 60),
+  ];
+  assert.deepEqual(findStack('C++', tools).map((item) => item.slug), ['cpp-sdk']);
+  assert.deepEqual(findStack('C#', tools).map((item) => item.slug), ['csharp-sdk']);
+  assert.deepEqual(findStack('F#', tools).map((item) => item.slug), ['fsharp-sdk']);
+  assert.equal(findStack('programación en C++', tools)[0].slug, 'cpp-sdk');
+});
+
+test('duplicate slugs cannot consume multiple recommendation slots across categories', () => {
+  const duplicated = [
+    listing('same-tool', 'design', ['react'], 'React components', 300),
+    listing('same-tool', 'database', ['react'], 'React database adapter', 200),
+    listing('unique-browser', 'browser', ['react'], 'React browser utilities', 100),
+    listing('unique-tools', 'dev-tools', ['react'], 'React developer utilities', 50),
+  ];
+  const selected = findStack('react', duplicated, 4).map((item) => item.slug);
+  assert.deepEqual(selected, ['same-tool', 'unique-browser', 'unique-tools']);
+  assert.equal(new Set(selected).size, selected.length);
+});
+
 test('accented and unaccented Spanish searches produce identical matches', () => {
   const a = 'automatización de formularios y leads';
   const b = 'automatizacion de formularios y leads';
