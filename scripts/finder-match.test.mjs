@@ -41,6 +41,33 @@ test('technical-language queries retain C++, C#, F# and dotted names', () => {
   assert.equal(findStack('programación en C++', tools)[0].slug, 'cpp-sdk');
 });
 
+test('short technology terms remain searchable without admitting filler words', () => {
+  assert.deepEqual(finderWords('AI, IA, UI, DB, PR, 3D!'), [
+    'ai', 'ia', 'ui', 'db', 'pr', '3d',
+  ]);
+  assert.deepEqual(finderWords('a y de en in on'), []);
+  const tools = [
+    listing('interface-kit', 'design', ['ui'], 'User interface components', 90),
+    listing('database-kit', 'database', ['db'], 'SQL storage', 80),
+    listing('pull-request-kit', 'dev-tools', ['pr'], 'GitHub workflows', 70),
+    listing('three-dimensional-kit', 'gamedev', ['3d'], 'Game art', 60),
+    listing('bilingual-ai-kit', 'automation', ['ai', 'ia'], 'Agentes inteligentes', 50),
+  ];
+  for (const [query, expectedSlug] of [
+    ['UI', 'interface-kit'],
+    ['DB', 'database-kit'],
+    ['PR', 'pull-request-kit'],
+    ['3D', 'three-dimensional-kit'],
+    ['AI', 'bilingual-ai-kit'],
+    ['IA', 'bilingual-ai-kit'],
+  ]) {
+    assert.equal(findStack(query, tools)[0]?.slug, expectedSlug, query);
+  }
+  assert.deepEqual(findStack('de en in on', tools), []);
+  assert.deepEqual(findStack('C++', [listing('c-plus-plus', 'dev-tools', ['c++'])])
+    .map((item) => item.slug), ['c-plus-plus']);
+});
+
 test('duplicate slugs cannot consume multiple recommendation slots across categories', () => {
   const duplicated = [
     listing('same-tool', 'design', ['react'], 'React components', 300),
