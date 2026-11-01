@@ -20,7 +20,10 @@ const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}
 
 export function finderWords(goal) {
   if (typeof goal !== 'string') return [];
-  return normalize(goal).split(/[^a-z0-9.]+/).filter((word) => word.length > 2);
+  // Keep technical names such as C++, C#, F# and Next.js intact. Other
+  // punctuation remains a separator, as in ordinary natural-language goals.
+  const tokens = normalize(goal).match(/[a-z0-9]+(?:\.[a-z0-9]+)*(?:\+\+|#)?/g) || [];
+  return tokens.filter((word) => word.length > 2 || /^[a-z]#$/.test(word));
 }
 
 export function findStack(goal, listings, limit = 5) {
@@ -73,6 +76,9 @@ export function findStack(goal, listings, limit = 5) {
   const categoriesUsed = new Set();
   for (const { listing } of scored) {
     if (selected.length >= limit) break;
+    // A duplicated slug can appear under different categories. De-duplicate
+    // here too, not only in the second pass that fills remaining slots.
+    if (selectedSlugs.has(listing.slug)) continue;
     if (selected.length < 3 && categoriesUsed.has(listing.category)) continue;
     selected.push(listing);
     selectedSlugs.add(listing.slug);
