@@ -18,12 +18,18 @@ const SYNONYMS = {
 
 const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
+// Recognized two-character technical terms. Keep ordinary short function
+// words excluded so phrases such as "in a" do not become false searches.
+const SHORT_SEARCH_TERMS = new Set(['ai', 'ia', 'ui', 'db', 'pr', '3d']);
+
 export function finderWords(goal) {
   if (typeof goal !== 'string') return [];
   // Keep technical names such as C++, C#, F# and Next.js intact. Other
   // punctuation remains a separator, as in ordinary natural-language goals.
   const tokens = normalize(goal).match(/[a-z0-9]+(?:\.[a-z0-9]+)*(?:\+\+|#)?/g) || [];
-  return tokens.filter((word) => word.length > 2 || /^[a-z]#$/.test(word));
+  return tokens.filter((word) => (
+    word.length > 2 || SHORT_SEARCH_TERMS.has(word) || /^[a-z]#$/.test(word)
+  ));
 }
 
 export function findStack(goal, listings, limit = 5) {
