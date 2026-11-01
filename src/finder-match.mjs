@@ -43,7 +43,11 @@ export function findStack(goal, listings, limit = 5) {
       // Short technical abbreviations must not prefix-match unrelated
       // categories: "PR" is for pull requests, not "productivity".
       (category === word || (word.length > 2 && category.startsWith(word)))
-      || synonyms.some((synonym) => synonym.startsWith(word) || word.startsWith(synonym))
+      || synonyms.some((synonym) => (
+        word.length > 2
+          ? synonym.startsWith(word) || word.startsWith(synonym)
+          : synonym === word
+      ))
     ))).map(([category]) => category));
 
   // Validate the archive flag before filtering. A string like "false" is
