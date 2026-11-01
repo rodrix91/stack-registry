@@ -39,8 +39,16 @@ export function findStack(goal, listings, limit = 5) {
   if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid finder limit');
 
   const categories = new Set(Object.entries(SYNONYMS).filter(([category, synonyms]) =>
-    words.some((word) => category.startsWith(word) || synonyms.some((synonym) =>
-      synonym.startsWith(word) || word.startsWith(synonym)))).map(([category]) => category));
+    words.some((word) => (
+      // Short technical abbreviations must not prefix-match unrelated
+      // categories: "PR" is for pull requests, not "productivity".
+      (category === word || (word.length > 2 && category.startsWith(word)))
+      || synonyms.some((synonym) => (
+        word.length > 2
+          ? synonym.startsWith(word) || word.startsWith(synonym)
+          : synonym === word
+      ))
+    ))).map(([category]) => category));
 
   // Validate the archive flag before filtering. A string like "false" is
   // truthy in JavaScript and would otherwise silently hide an active tool;
@@ -67,13 +75,15 @@ export function findStack(goal, listings, limit = 5) {
     }
     const haystack = normalize(listing.name + ' ' + listing.description);
     const tags = listing.tags.map(normalize);
-    let score = categories.has(listing.category) ? 3 : 0;
+    let relevance = categories.has(listing.category) ? 3 : 0;
     for (const word of words) {
-      if (tags.some((tag) => tag.startsWith(word))) score += 3;
-      else if (haystack.includes(word)) score += 1;
+      if (tags.some((tag) => tag.startsWith(word))) relevance += 3;
+      else if (haystack.includes(word)) relevance += 1;
     }
-    return { listing, score: score + Math.log10(listing.stars + 1) / 10 };
-  }).filter((item) => item.score >= 1).sort((a, b) => b.score - a.score);
+    // Stars only break ranking ties after a semantic match. A very large
+    // popularity count must never turn an unrelated listing into a result.
+    return { listing, relevance, score: relevance + Math.log10(listing.stars + 1) / 10 };
+  }).filter((item) => item.relevance > 0).sort((a, b) => b.score - a.score);
 
   // Prefer category diversity among the first three; then fill remaining
   // slots so single-category matches are not artificially hidden.

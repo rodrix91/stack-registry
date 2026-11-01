@@ -41,6 +41,24 @@ test('technical-language queries retain C++, C#, F# and dotted names', () => {
   assert.equal(findStack('programación en C++', tools)[0].slug, 'cpp-sdk');
 });
 
+test('PR abbreviation does not recommend unrelated productivity listings', () => {
+  const catalog = [
+    listing('pull-request-helper', 'dev-tools', ['pr', 'github'], 'Code review', 50),
+    listing('personal-notes', 'productivity', ['notion', 'notes'], 'Personal knowledge base', 1000),
+  ];
+  assert.deepEqual(findStack('PR', catalog).map((item) => item.slug), ['pull-request-helper']);
+  assert.deepEqual(findStack('PR', [catalog[1]]), []);
+});
+
+test('unrelated popularity is never sufficient for a finder recommendation', () => {
+  const catalog = [
+    listing('unrelated-megastar', 'productivity', ['notion'], 'Personal note taking', 100000000000000),
+    listing('postgres-for-teams', 'database', ['postgres'], 'PostgreSQL tools', 10),
+  ];
+  assert.deepEqual(findStack('postgres', catalog).map((item) => item.slug), ['postgres-for-teams']);
+  assert.deepEqual(findStack('postgres', [catalog[0]]), []);
+});
+
 test('short technology terms remain searchable without admitting filler words', () => {
   assert.deepEqual(finderWords('AI, IA, UI, DB, PR, 3D!'), [
     'ai', 'ia', 'ui', 'db', 'pr', '3d',
