@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { inspectSitemapLocations } from './sitemap-locations.mjs';
+
+const base = 'https://stack.example/';
+const index = (locs) => '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+  locs.map((loc) => '<sitemap><loc>' + loc + '</loc></sitemap>').join('') + '</sitemapindex>';
+const urls = (locs) => '<?xml version="1.0"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+  locs.map((loc) => '<url><loc>' + loc + '</loc></url>').join('') + '</urlset>';
+
+test('reads local sitemap index and page locations, including percent encoded paths', () => {
+  assert.deepEqual(inspectSitemapLocations(index(['https://stack.example/sitemap-0.xml']), base, 'sitemapindex'),
+    { paths: ['/sitemap-0.xml'], problems: [] });
+  assert.deepEqual(inspectSitemapLocations(urls(['https://stack.example/', 'https://stack.example/servers/example%20one/']), base, 'urlset'),
+    { paths: ['/', '/servers/example%20one/'], problems: [] });
+});
+
+test('rejects empty sitemap indexes and page files instead of reporting healthy XML', () => {
+  assert.match(inspectSitemapLocations(index([]), base, 'sitemapindex').problems.join(' '), /no <loc>/);
+  assert.match(inspectSitemapLocations(urls([]), base, 'urlset').problems.join(' '), /no <loc>/);
+});
+
+test('reports malformed absolute URLs without throwing', () => {
+  for (const value of ['/sitemap-0.xml', 'not a URL', 'https://']) {
+    const result = inspectSitemapLocations(index([value]), base, 'sitemapindex');
+    assert.match(result.problems.join(' '), /not an absolute URL/, value);
+    assert.deepEqual(result.paths, []);
+  }
+});
+
+test('never substitutes the configured host for external sitemap locations', () => {
+  for (const value of ['https://other.example/sitemap-0.xml', 'http://stack.example/sitemap-0.xml']) {
+    const result = inspectSitemapLocations(index([value]), base, 'sitemapindex');
+    assert.match(result.problems.join(' '), /outside the configured site/, value);
+    assert.deepEqual(result.paths, []);
+  }
+});
+
+test('rejects duplicate paths, including duplicates on the sitemap index', () => {
+  const loc = 'https://stack.example/sitemap-0.xml';
+  assert.match(inspectSitemapLocations(index([loc, loc]), base, 'sitemapindex').problems.join(' '), /duplicate sitemap location/);
+  const page = 'https://stack.example/directory/';
+  assert.match(inspectSitemapLocations(urls([page, page]), base, 'urlset').problems.join(' '), /duplicate sitemap location/);
+});
+
+test('rejects noncanonical locations containing query, fragment or credentials', () => {
+  for (const loc of [
+    'https://stack.example/sitemap-0.xml?draft=1',
+    'https://stack.example/sitemap-0.xml#old',
+    'https://someone:secret@stack.example/sitemap-0.xml',
+  ]) {
+    assert.match(inspectSitemapLocations(index([loc]), base, 'sitemapindex').problems.join(' '), /credentials, a query or a fragment/, loc);
+  }
+});
+
+test('distinguishes a sitemap index from an ordinary urlset', () => {
+  const file = urls(['https://stack.example/directory/']);
+  assert.match(inspectSitemapLocations(file, base, 'sitemapindex').problems.join(' '), /expected sitemapindex root/);
+  assert.match(inspectSitemapLocations(index(['https://stack.example/directory/']), base, 'sitemapindex').problems.join(' '), /XML sitemap/);
+});
+
+test('rejects missing loc closing tags and malformed XML root', () => {
+  const broken = '<?xml version="1.0"?><urlset><url><loc>https://stack.example/</url></urlset>';
+  assert.match(inspectSitemapLocations(broken, base, 'urlset').problems.join(' '), /incomplete <loc>/);
+  assert.match(inspectSitemapLocations('<urlset></urlset>', base, 'urlset').problems.join(' '), /XML declaration/);
+});
