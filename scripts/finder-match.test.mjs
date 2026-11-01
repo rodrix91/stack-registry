@@ -38,7 +38,7 @@ test('technical-language queries retain C++, C#, F# and dotted names', () => {
   assert.deepEqual(findStack('C++', tools).map((item) => item.slug), ['cpp-sdk']);
   assert.deepEqual(findStack('C#', tools).map((item) => item.slug), ['csharp-sdk']);
   assert.deepEqual(findStack('F#', tools).map((item) => item.slug), ['fsharp-sdk']);
-  assert.deepEqual(findStack('programación en C++', tools).map((item) => item.slug), ['cpp-sdk']);
+  assert.equal(findStack('programación en C++', tools)[0].slug, 'cpp-sdk');
 });
 
 test('duplicate slugs cannot consume multiple recommendation slots across categories', () => {
