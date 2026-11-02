@@ -153,8 +153,8 @@ test('public links require explicit HTTPS authority and no hidden control whites
       'https:example.dev',
       'https:/example.dev',
       'https:///example.dev',
-      'https://example.dev\\n',
-      'https://example.dev\\t/',
+      'https://example.dev\n',
+      'https://example.dev\t/',
       ' https://example.dev/',
     ]) {
       const problems = publishedMetadataProblems([{ ...base, [field]: value }]);
