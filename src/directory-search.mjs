@@ -11,6 +11,12 @@ export function directoryResults(
   { query = '', category = '', auth = '', sort = 'stars' } = {},
 ) {
   if (!Array.isArray(entries)) throw new TypeError('Directory entries must be an array');
+  // Callers outside the browser can supply malformed filter values. A null
+  // or numeric query previously folded to an empty string and returned every
+  // listing, hiding the invalid filter instead of rejecting it.
+  for (const [name, value] of Object.entries({ query, category, auth })) {
+    if (typeof value !== 'string') throw new TypeError(`Directory ${name} must be a string`);
+  }
   if (sort !== 'stars' && sort !== 'name') throw new RangeError('Invalid directory sort');
 
   // Treat single plus signs, hyphens and underscores as word
