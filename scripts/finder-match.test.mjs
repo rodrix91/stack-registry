@@ -72,6 +72,36 @@ test('short finder terms require complete tags or descriptive words', () => {
     ['productivity-portal']);
 });
 
+test('short technical goals reject category-only matches without exact token evidence', () => {
+  const cases = [
+    ['PR', 'dev-tools', 'github', 'GitHub repository utilities', 'pr'],
+    ['UI', 'design', 'figma', 'Design components and layouts', 'ui'],
+    ['UI', 'browser', 'playwright', 'Browser testing utilities', 'ui'],
+    ['DB', 'database', 'postgres', 'Database connector and storage', 'db'],
+    ['3D', 'gamedev', 'unity', 'Game engine and shaders', '3d'],
+  ];
+  for (const [query, category, unrelatedTag, unrelatedText, exactTag] of cases) {
+    const popular = listing(
+      'popular-' + category, category, [unrelatedTag], unrelatedText, 9000000,
+    );
+    // A broad category suggestion must not invent a PR/UI/DB/3D match.
+    assert.deepEqual(findStack(query, [popular]), [], query + ' in ' + category);
+    const exact = listing('exact-' + exactTag, category, [exactTag], 'Focused workflow', 1);
+    assert.deepEqual(
+      findStack(query, [popular, exact]).map((item) => item.slug),
+      [exact.slug],
+      query + ' should beat unrelated popularity',
+    );
+  }
+  // Longer natural-language goals retain the established category expansion.
+  assert.deepEqual(
+    findStack('browser testing', [
+      listing('general-browser', 'browser', ['automation'], 'Screen interactions', 10),
+    ]).map((item) => item.slug),
+    ['general-browser'],
+  );
+});
+
 test('unrelated popularity is never sufficient for a finder recommendation', () => {
   const catalog = [
     listing('unrelated-megastar', 'productivity', ['notion'], 'Personal note taking', 100000000000000),
