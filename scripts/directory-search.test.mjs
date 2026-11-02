@@ -83,6 +83,23 @@ test('joined plus signs separate terms without losing technical suffixes', () =>
   );
 });
 
+test('short technical directory searches do not match unrelated substrings', () => {
+  const corpus = [
+    { index: 0, name: 'Productivity', text: 'productivity paid Google builder', category: 'other', auth: 'none' },
+    { index: 1, name: 'PR Toolkit', text: 'PR tooling for GitHub', category: 'dev-tools', auth: 'none' },
+    { index: 2, name: 'AI Assistant', text: 'AI-powered research', category: 'ai', auth: 'api-key' },
+    { index: 3, name: 'Go Server', text: 'Go server with database', category: 'cloud', auth: 'none' },
+    { index: 4, name: 'C Sharp', text: 'C# integration with C++', category: 'dev-tools', auth: 'none' },
+  ];
+  assert.deepEqual(directoryResults(corpus, { query: 'PR' }).map((x) => x.name), ['PR Toolkit']);
+  assert.deepEqual(directoryResults(corpus, { query: 'AI' }).map((x) => x.name), ['AI Assistant']);
+  assert.deepEqual(directoryResults(corpus, { query: 'Go' }).map((x) => x.name), ['Go Server']);
+  assert.deepEqual(directoryResults(corpus, { query: 'C#' }).map((x) => x.name), ['C Sharp']);
+  assert.deepEqual(directoryResults(corpus, { query: 'PR', category: 'other' }), []);
+  assert.deepEqual(directoryResults(corpus, { query: 'product' }).map((x) => x.name),
+    ['Productivity']);
+});
+
 test('technical query tokens keep internal punctuation and combine with filters', () => {
   const entries = [
     { index: 0, name: 'Next.js C++', text: 'next.js c++ integration', category: 'dev-tools', auth: 'none' },
