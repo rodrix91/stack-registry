@@ -35,6 +35,11 @@ export function updatedListing(listing, metadata) {
   if (!Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== pushedAt.slice(0, 10)) {
     throw new Error('GitHub response has no valid pushed_at timestamp');
   }
+  // Upstream activity cannot have occurred on a future UTC calendar day.
+  // Never stamp the public catalog with a misleading future push date.
+  if (pushedAt.slice(0, 10) > new Date().toISOString().slice(0, 10)) {
+    throw new Error('GitHub response has a future pushed_at date');
+  }
   const upstreamDescription = typeof metadata.description === 'string' ? metadata.description : '';
   const spdx = metadata.license?.spdx_id;
   const license = typeof spdx === 'string' && spdx.trim() ? spdx : 'NOASSERTION';

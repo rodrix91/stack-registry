@@ -53,6 +53,15 @@ test('GitHub pushed_at must be a real UTC calendar timestamp', () => {
   }
 });
 
+test('upstream future push dates are not accepted as current activity', () => {
+  const future = '2999-01-01T00:00:00Z';
+  assert.throws(
+    () => updatedListing(listing, { ...metadata, pushed_at: future }),
+    /future pushed_at date/,
+  );
+  assert.equal(updatedListing(listing, metadata).pushed, '2026-10-29');
+});
+
 test('invalid repository paths and incomplete API metadata fail safely', () => {
   for (const repo of ['', '../token', 'acme/one/extra', 'https://example.test/foo', 123]) {
     assert.throws(() => validateRepository(repo), /GitHub owner\/repository/);

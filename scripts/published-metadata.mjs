@@ -66,7 +66,9 @@ export function publishedMetadataProblems(entries) {
 
     const starsValid = Number.isSafeInteger(entry.stars) && entry.stars >= 0;
     if (!starsValid) problems.push(prefix + ': stars must be a nonnegative safe integer');
-    if (!isRealUtcDay(entry.pushed)) problems.push(prefix + ': pushed must be a real YYYY-MM-DD UTC date');
+    if (!isRealUtcDay(entry.pushed) || entry.pushed > todayUtc) {
+      problems.push(prefix + ': pushed must be a real YYYY-MM-DD UTC date and not in the future');
+    }
     if (!isRealUtcDay(entry.verified) || entry.verified > todayUtc) {
       problems.push(prefix + ': verified must be a real, non-future YYYY-MM-DD UTC date');
     }

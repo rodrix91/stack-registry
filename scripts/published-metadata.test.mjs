@@ -53,6 +53,13 @@ test('real dates accept leap days and reject impossible UTC calendar days', () =
   }
 });
 
+test('published push dates cannot claim impossible future upstream activity', () => {
+  const issues = publishedMetadataProblems([{ ...base, pushed: '2999-01-01' }]);
+  assert.ok(issues.some((issue) => issue.includes('pushed must be a real YYYY-MM-DD UTC date')));
+  assert.ok(issues.some((issue) => issue.includes('not in the future')));
+  assert.deepEqual(publishedMetadataProblems([{ ...base, pushed: '2024-02-29' }]), []);
+});
+
 test('unverified, impossible or future source checks cannot be published as verified', () => {
   for (const verified of [undefined, null, '', 'invalid', '2026-02-30', '2026-13-01', '2026-1-3', '2099-12-31']) {
     const problems = publishedMetadataProblems([{ ...base, verified }]);
