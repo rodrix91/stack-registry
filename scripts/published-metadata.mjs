@@ -62,7 +62,17 @@ export function publishedMetadataProblems(entries) {
       try {
         if (typeof value === 'string') {
           const link = new URL(value);
-          ok = link.protocol === 'https:' && !link.username && !link.password;
+          // WHATWG URL parsing repairs "https:example.org" and strips
+          // embedded tabs/newlines. Reject malformed source links instead of
+          // publishing a normalized destination the author did not provide.
+          // Require a real, nonempty authority immediately after '//'.
+          // A third slash or backslash would otherwise be repaired by URL().
+          const authority = /^https:\/\/([^/?#\\]+)/i.exec(value)?.[1];
+          ok = Boolean(authority)
+            && !authority.includes('@')
+            && !/[\x00-\x20\x7f\\]/.test(value)
+            && link.protocol === 'https:'
+            && !link.username && !link.password;
         }
       } catch {}
       if (!ok) problems.push(prefix + ': ' + field + ' must be an https URL without credentials');

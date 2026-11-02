@@ -147,6 +147,24 @@ test('public outbound URLs must not contain credentials or disguised hosts', () 
   }
 });
 
+test('public links require explicit HTTPS authority and no hidden control whitespace', () => {
+  for (const field of ['homepage', 'readme']) {
+    for (const value of [
+      'https:example.dev',
+      'https:/example.dev',
+      'https:///example.dev',
+      'https://example.dev\n',
+      'https://example.dev\t/',
+      ' https://example.dev/',
+    ]) {
+      const problems = publishedMetadataProblems([{ ...base, [field]: value }]);
+      assert.ok(problems.some((issue) => issue.includes(field + ' must be an https URL')), field + ': ' + JSON.stringify(value));
+    }
+  }
+  // Proper absolute HTTPS links and escaped spaces in paths remain valid.
+  assert.deepEqual(publishedMetadataProblems([{ ...base, homepage: 'https://example.dev/a%20b', readme: 'HTTPS://github.com/acme/server#readme' }]), []);
+});
+
 test('outbound homepage and readme links must use https', () => {
   assert.deepEqual(publishedMetadataProblems([{ ...base, homepage: 'https://example.dev/', readme: 'https://github.com/acme/server#readme' }]), []);
   assert.deepEqual(publishedMetadataProblems([{ ...base, homepage: null }]), []);
