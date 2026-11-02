@@ -26,10 +26,14 @@ export function directoryResults(
   return entries
     .filter((entry) => {
       const text = normalizeDirectoryText(entry.text);
-      // Treat hyphens and underscores as word boundaries for short terms,
-      // but preserve C++, C# and dotted technical names as complete tokens.
+      // Short terms must match complete tokens. Also expose the components of
+      // dotted names (Next.js, CLAUDE.md) so "js" and "md" are findable,
+      // without splitting punctuation-significant C++ and C# tokens.
       const tokens = needsShortMatch
-        ? new Set(text.match(/[\p{L}\p{N}.]+(?:\+\+|#)?/gu) ?? [])
+        ? new Set((text.match(/[\p{L}\p{N}.]+(?:\+\+|#)?/gu) ?? [])
+          .flatMap((token) => token.includes('.')
+            ? [token, ...token.split('.').filter(Boolean)]
+            : [token]))
         : null;
       return (!category || entry.category === category)
         && (!auth || entry.auth === auth)
