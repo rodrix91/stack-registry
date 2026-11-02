@@ -75,9 +75,17 @@ export function findStack(goal, listings, limit = 5) {
     }
     const haystack = normalize(listing.name + ' ' + listing.description);
     const tags = listing.tags.map(normalize);
+    // Short technical terms must match complete tokens, not fragments:
+    // PR in "productivity", AI in "paid", UI in "build", etc.
+    const needsShortMatch = words.some((word) => word.length <= 2);
+    const shortHaystack = needsShortMatch ? new Set(finderWords(haystack)) : null;
+    const shortTags = needsShortMatch ? new Set(tags.flatMap(finderWords)) : null;
     let relevance = categories.has(listing.category) ? 3 : 0;
     for (const word of words) {
-      if (tags.some((tag) => tag.startsWith(word))) relevance += 3;
+      if (word.length <= 2) {
+        if (shortTags.has(word)) relevance += 3;
+        else if (shortHaystack.has(word)) relevance += 1;
+      } else if (tags.some((tag) => tag.startsWith(word))) relevance += 3;
       else if (haystack.includes(word)) relevance += 1;
     }
     // Stars only break ranking ties after a semantic match. A very large
