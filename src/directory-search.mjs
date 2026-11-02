@@ -29,7 +29,7 @@ export function directoryResults(
       // Treat hyphens and underscores as word boundaries for short terms,
       // but preserve C++, C# and dotted technical names as complete tokens.
       const tokens = needsShortMatch
-        ? new Set(text.match(/[\\p{L}\\p{N}.]+(?:\\+\\+|#)?/gu) ?? [])
+        ? new Set(text.match(/[\p{L}\p{N}.]+(?:\+\+|#)?/gu) ?? [])
         : null;
       return (!category || entry.category === category)
         && (!auth || entry.auth === auth)
