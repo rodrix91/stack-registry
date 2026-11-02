@@ -48,6 +48,15 @@ test('natural-language punctuation does not silently hide matching directory ent
   for (const query of ['...', '¿!?', '+ # /']) {
     assert.deepEqual(directoryResults(corpus, { query }), [], query);
   }
+  // Combining accents alone disappear under NFD folding. They must not
+  // turn an attempted search into an unfiltered directory view.
+  for (const query of ['\u0301', ' \u0303\u0301 ']) {
+    assert.deepEqual(directoryResults(corpus, { query }), [], JSON.stringify(query));
+    assert.deepEqual(directoryResults(corpus, { query, category: 'design' }), []);
+  }
+  // A meaningful word with combining accents is still searchable.
+  assert.deepEqual(directoryResults(items, { query: 'e\u0301tica' })
+    .map((entry) => entry.name), ['Ética AI']);
   assert.deepEqual(directoryResults(corpus, { query: '' }), corpus);
 });
 

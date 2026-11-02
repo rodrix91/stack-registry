@@ -20,8 +20,9 @@ export function directoryResults(
   const words = (folded.match(/[\p{L}\p{N}.]+(?:\+\+|#)?/gu) ?? [])
     .map((word) => word.replace(/^\.+|\.+$/gu, ''))
     .filter((word) => /[\p{L}\p{N}]/u.test(word));
-  // A punctuation-only search is not a request to list every entry.
-  if (folded && !words.length) return [];
+  // A nonblank query must not turn into an unfiltered directory. Some
+  // Unicode marks disappear during accent folding, leaving folded empty.
+  if (typeof query === 'string' && query.trim() && !words.length) return [];
   const needsShortMatch = words.some((word) => word.length <= 2);
   return entries
     .filter((entry) => {
