@@ -83,6 +83,27 @@ test('joined plus signs separate terms without losing technical suffixes', () =>
   );
 });
 
+test('hyphen and underscore queries also match spaced technical names', () => {
+  const corpus = [
+    { index: 0, name: 'PR Review', text: 'PR review for GitHub', category: 'dev-tools', auth: 'none' },
+    { index: 1, name: 'Code Review', text: 'code review templates', category: 'dev-tools', auth: 'none' },
+    { index: 2, name: 'MCP Server', text: 'mcp-server', category: 'dev-tools', auth: 'none' },
+    { index: 3, name: 'Productivity', text: 'productivity reviewer', category: 'productivity', auth: 'none' },
+    { index: 4, name: 'MCP Basics', text: 'mcp basics', category: 'dev-tools', auth: 'none' },
+  ];
+  for (const query of ['PR-review', 'PR_review', 'PR review']) {
+    assert.deepEqual(directoryResults(corpus, { query }).map((x) => x.name), ['PR Review'], query);
+  }
+  for (const query of ['code-review', 'code_review', 'code review']) {
+    assert.deepEqual(directoryResults(corpus, { query }).map((x) => x.name), ['Code Review'], query);
+  }
+  for (const query of ['mcp-server', 'mcp_server', 'mcp server']) {
+    assert.deepEqual(directoryResults(corpus, { query }).map((x) => x.name), ['MCP Server'], query);
+  }
+  assert.deepEqual(directoryResults(corpus, { query: 'pr-review', category: 'productivity' }), []);
+  assert.deepEqual(directoryResults(corpus, { query: 'mcp-nonexistent' }), []);
+});
+
 test('short technical directory searches do not match unrelated substrings', () => {
   const corpus = [
     { index: 0, name: 'Productivity', text: 'productivity paid Google builder', category: 'other', auth: 'none' },

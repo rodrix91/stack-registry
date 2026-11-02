@@ -13,11 +13,11 @@ export function directoryResults(
   if (!Array.isArray(entries)) throw new TypeError('Directory entries must be an array');
   if (sort !== 'stars' && sort !== 'name') throw new RangeError('Invalid directory sort');
 
-  // Treat a single plus as a separator even without surrounding spaces,
-  // while retaining significant suffixes in C++ and C#. Keep dotted and
-  // hyphenated product names searchable without breaking existing queries.
+  // Treat single plus signs, hyphens and underscores as word
+  // separators, so "code-review" and "code_review" can find "code review".
+  // Retain significant suffixes in C++ and C# and dotted names like Next.js.
   const folded = normalizeDirectoryText(query).trim();
-  const words = (folded.match(/[\p{L}\p{N}._-]+(?:\+\+|#)?/gu) ?? [])
+  const words = (folded.match(/[\p{L}\p{N}.]+(?:\+\+|#)?/gu) ?? [])
     .map((word) => word.replace(/^\.+|\.+$/gu, ''))
     .filter((word) => /[\p{L}\p{N}]/u.test(word));
   // A punctuation-only search is not a request to list every entry.
