@@ -194,3 +194,27 @@ test('large search remains stable across repeated queries', () => {
   assert.equal(a.length, 350);
   assert.ok(a.every((item) => item.index % 2 === 1));
 });
+
+test('dotted file and framework names expose short complete segments', () => {
+  const corpus = [
+    { index: 0, name: 'Next.js', text: 'next.js framework', category: 'dev-tools', auth: 'none' },
+    { index: 1, name: 'CLAUDE.md', text: 'claude.md instructions', category: 'ai', auth: 'none' },
+    { index: 2, name: 'C++', text: 'c++ compiler', category: 'dev-tools', auth: 'none' },
+    { index: 3, name: 'C#', text: 'c# compiler', category: 'dev-tools', auth: 'none' },
+    { index: 4, name: 'Google', text: 'google productivity', category: 'other', auth: 'none' },
+  ];
+  const names = (query) => directoryResults(corpus, { query }).map((entry) => entry.name);
+
+  assert.deepEqual(names('JS'), ['Next.js']);
+  assert.deepEqual(names('next js'), ['Next.js']);
+  assert.deepEqual(names('MD'), ['CLAUDE.md']);
+  assert.deepEqual(names('.md'), ['CLAUDE.md']);
+  assert.deepEqual(names('C++'), ['C++']);
+  assert.deepEqual(names('C#'), ['C#']);
+  assert.deepEqual(names('C'), []);
+  assert.deepEqual(names('Go'), []);
+  assert.deepEqual(
+    directoryResults(corpus, { query: 'JS', category: 'ai' }),
+    [],
+  );
+});
