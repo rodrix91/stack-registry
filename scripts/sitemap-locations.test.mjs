@@ -28,6 +28,28 @@ test('reports malformed absolute URLs without throwing', () => {
   }
 });
 
+test('rejects noncanonical URLs instead of trusting URL parser repairs', () => {
+  const normalizedByParser = [
+    'https:stack.example/sitemap-0.xml',        // missing authority slashes
+    'https:///stack.example/sitemap-0.xml',     // extra slash
+    String.raw`https:\stack.example\sitemap-0.xml`, // backslash as separator
+    'https://stack.example:443/sitemap-0.xml',  // redundant default port
+    'https://stack.example/a/../sitemap-0.xml', // collapsed dot segment
+    'https://stack.example/%2e%2e/sitemap-0.xml',
+    'https://stack.example/site\nmap-0.xml',  // stripped control character
+  ];
+  for (const value of normalizedByParser) {
+    const result = inspectSitemapLocations(index([value]), base, 'sitemapindex');
+    assert.match(result.problems.join(' '), /not a canonical absolute URL/, JSON.stringify(value));
+    assert.deepEqual(result.paths, [], JSON.stringify(value));
+  }
+  // Canonical paths, including encoded spaces, still pass in page sitemaps.
+  assert.deepEqual(inspectSitemapLocations(
+    urls(['https://stack.example/', 'https://stack.example/guide%20one/']),
+    base, 'urlset',
+  ), { paths: ['/', '/guide%20one/'], problems: [] });
+});
+
 test('never substitutes the configured host for external sitemap locations', () => {
   for (const value of ['https://other.example/sitemap-0.xml', 'http://stack.example/sitemap-0.xml']) {
     const result = inspectSitemapLocations(index([value]), base, 'sitemapindex');
