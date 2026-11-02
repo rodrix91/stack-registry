@@ -244,6 +244,15 @@ test('malformed catalog data and invalid limits fail closed', () => {
   assert.throws(() => findStack('browser', entries, 0), /Invalid finder limit/);
 });
 
+test('blank and punctuation-only searches still validate catalog and result limit', () => {
+  for (const query of ['', '  ', '!?', 'de en in on', null]) {
+    assert.throws(() => findStack(query, null), /Finder catalog is not an array/);
+    assert.throws(() => findStack(query, entries, 0), /Invalid finder limit/);
+    assert.throws(() => findStack(query, entries, Number.NaN), /Invalid finder limit/);
+    assert.deepEqual(findStack(query, entries, 3), []);
+  }
+});
+
 test('large catalogs yield stable, bounded and locally ranked results', () => {
   const large = Array.from({ length: 700 }, (_, i) => listing(
     'item-' + i,
