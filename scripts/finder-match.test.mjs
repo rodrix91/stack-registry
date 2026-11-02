@@ -50,6 +50,28 @@ test('PR abbreviation does not recommend unrelated productivity listings', () =>
   assert.deepEqual(findStack('PR', [catalog[1]]), []);
 });
 
+test('short finder terms require complete tags or descriptive words', () => {
+  const unrelated = [
+    listing('productivity-portal', 'productivity', ['productivity'], 'Paid Google tools', 1000),
+    listing('build-portal', 'cloud', ['builder'], 'Build deployments with guides', 900),
+  ];
+  for (const term of ['PR', 'AI', 'UI', 'DB']) {
+    assert.deepEqual(findStack(term, unrelated), [], term);
+  }
+  const relevant = [
+    listing('pr-review', 'dev-tools', ['pr-tools'], 'GitHub PR review', 20),
+    listing('ai-helper', 'automation', ['ai-enabled'], 'AI assistant for workflow', 15),
+    listing('ui-kit', 'design', ['ui-kit'], 'Design UI components', 10),
+    listing('db-adapter', 'database', ['db-tools'], 'DB connectors', 8),
+  ];
+  for (const [term, slug] of [['PR', 'pr-review'], ['AI', 'ai-helper'],
+    ['UI', 'ui-kit'], ['DB', 'db-adapter']]) {
+    assert.ok(findStack(term, relevant).some((item) => item.slug === slug), term);
+  }
+  assert.deepEqual(findStack('product', unrelated).map((item) => item.slug),
+    ['productivity-portal']);
+});
+
 test('unrelated popularity is never sufficient for a finder recommendation', () => {
   const catalog = [
     listing('unrelated-megastar', 'productivity', ['notion'], 'Personal note taking', 100000000000000),
