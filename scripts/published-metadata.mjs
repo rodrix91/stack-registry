@@ -52,16 +52,20 @@ export function publishedMetadataProblems(entries) {
       problems.push(prefix + ': invalid GitHub owner/repository');
     }
 
-    // Outbound homepage/readme links must be absolute https URLs: plain http
-    // links (often copied from a GitHub "homepage" field) can 500 or downgrade.
+    // Outbound homepage/readme links must use HTTPS and must not contain
+    // embedded userinfo. A URL with a username or password would disclose
+    // credentials through the public catalog or mislead users about its host.
     for (const field of ['homepage', 'readme']) {
       const value = entry[field];
       if (value === undefined || value === null || value === '') continue;
       let ok = false;
       try {
-        ok = typeof value === 'string' && new URL(value).protocol === 'https:';
+        if (typeof value === 'string') {
+          const link = new URL(value);
+          ok = link.protocol === 'https:' && !link.username && !link.password;
+        }
       } catch {}
-      if (!ok) problems.push(prefix + ': ' + field + ' must be an https URL');
+      if (!ok) problems.push(prefix + ': ' + field + ' must be an https URL without credentials');
     }
 
     const starsValid = Number.isSafeInteger(entry.stars) && entry.stars >= 0;
