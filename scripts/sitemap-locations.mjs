@@ -34,6 +34,13 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
       problems.push('location ' + (index + 1) + ' points outside the configured site');
       continue;
     }
+    // WHATWG URL parsing silently repairs missing slashes, backslashes,
+    // dot-segments and embedded whitespace. A sitemap must publish the URL
+    // it actually intends, not an accidentally normalized destination.
+    if (url.href !== raw) {
+      problems.push('location ' + (index + 1) + ' is not a canonical absolute URL');
+      continue;
+    }
     if (url.username || url.password || url.search || url.hash) {
       problems.push('location ' + (index + 1) + ' has credentials, a query or a fragment');
       continue;
