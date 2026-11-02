@@ -189,6 +189,22 @@ test('invalid inputs fail without silently changing the order', () => {
   assert.deepEqual(items.map((item) => item.index), [0, 1, 2, 3, 4]);
 });
 
+test('malformed directory filters do not silently return the full catalog', () => {
+  const invalid = [null, false, 0, 123, [], {}, ['automation']];
+  for (const key of ['query', 'category', 'auth']) {
+    for (const value of invalid) {
+      assert.throws(
+        () => directoryResults(items, { [key]: value }),
+        new RegExp(`Directory ${key} must be a string`),
+        `${key}=${String(value)}`,
+      );
+    }
+  }
+  // Explicit empty strings and omitted filters retain the existing behavior.
+  assert.deepEqual(directoryResults(items, { query: '', category: '', auth: '' }), items);
+  assert.deepEqual(directoryResults(items, {}), items);
+});
+
 test('large search remains stable across repeated queries', () => {
   const large = Array.from({ length: 700 }, (_, index) => ({
     index,
