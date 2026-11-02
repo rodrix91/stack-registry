@@ -22,12 +22,21 @@ export function directoryResults(
     .filter((word) => /[\p{L}\p{N}]/u.test(word));
   // A punctuation-only search is not a request to list every entry.
   if (folded && !words.length) return [];
+  const needsShortMatch = words.some((word) => word.length <= 2);
   return entries
-    .filter((entry) => (
-      (!category || entry.category === category)
-      && (!auth || entry.auth === auth)
-      && words.every((word) => normalizeDirectoryText(entry.text).includes(word))
-    ))
+    .filter((entry) => {
+      const text = normalizeDirectoryText(entry.text);
+      // Treat hyphens and underscores as word boundaries for short terms,
+      // but preserve C++, C# and dotted technical names as complete tokens.
+      const tokens = needsShortMatch
+        ? new Set(text.match(/[\\p{L}\\p{N}.]+(?:\\+\\+|#)?/gu) ?? [])
+        : null;
+      return (!category || entry.category === category)
+        && (!auth || entry.auth === auth)
+        && words.every((word) => (word.length <= 2
+          ? tokens.has(word)
+          : text.includes(word)));
+    })
     .sort((a, b) => sort === 'name'
       ? a.name.localeCompare(b.name) || a.index - b.index
       : a.index - b.index);
