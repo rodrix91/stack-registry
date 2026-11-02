@@ -7,9 +7,14 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   const problems = [];
   const paths = [];
   if (typeof xml !== 'string') return { paths, problems: ['sitemap is not XML text'] };
-  const root = new RegExp('<' + rootTag + '(?=[\\s>])');
+  // Require the actual first XML element to be the sitemap root. Looking for
+  // the tag anywhere would accept a nested root or a tag inside a comment.
+  // Comments and whitespace between the declaration and root are legal XML.
+  const root = new RegExp(
+    '^\\s*<\\?xml\\b[^?]*\\?>(?:\\s|<!--[\\s\\S]*?-->)*<' + rootTag + '(?=[\\s>])',
+  );
   const closing = new RegExp('</' + rootTag + '>\\s*$');
-  if (!/^\s*<\?xml\b/.test(xml) || !root.test(xml) || !closing.test(xml)) {
+  if (!root.test(xml) || !closing.test(xml)) {
     problems.push('sitemap lacks an XML declaration or the expected ' + rootTag + ' root');
   }
 

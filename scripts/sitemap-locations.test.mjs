@@ -15,6 +15,38 @@ test('reads local sitemap index and page locations, including percent encoded pa
     { paths: ['/', '/servers/example%20one/'], problems: [] });
 });
 
+test('the sitemap root must be the actual document root, not a nested tag', () => {
+  for (const [kind, valid] of [
+    ['urlset', urls(['https://stack.example/'])],
+    ['sitemapindex', index(['https://stack.example/sitemap-0.xml'])],
+  ]) {
+    // The old tag search found the expected root anywhere, even under a
+    // wrapper that makes the XML document malformed or changes its root.
+    const wrapped = valid.replace('<' + kind + ' ', '<wrapper><' + kind + ' ');
+    const result = inspectSitemapLocations(wrapped, base, kind);
+    assert.match(result.problems.join(' '), /expected .* root/, kind);
+    const withValidComment = valid.replace(
+      '<?xml version="1.0"?>',
+      '<?xml version="1.0"?>\n<!-- published sitemap -->',
+    ).replace(
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<?xml version="1.0" encoding="UTF-8"?>\n<!-- published sitemap -->',
+    );
+    assert.deepEqual(
+      inspectSitemapLocations(withValidComment, base, kind).problems,
+      [],
+      kind + ' still permits an XML comment after its declaration',
+    );
+  }
+});
+
+test('a root name appearing inside a comment does not make another root valid', () => {
+  const disguised = '<?xml version="1.0"?><wrapper><!-- <urlset> -->'
+    + '<urlset><url><loc>https://stack.example/</loc></url></urlset>';
+  const report = inspectSitemapLocations(disguised, base, 'urlset');
+  assert.match(report.problems.join(' '), /expected urlset root/);
+});
+
 test('rejects empty sitemap indexes and page files instead of reporting healthy XML', () => {
   assert.match(inspectSitemapLocations(index([]), base, 'sitemapindex').problems.join(' '), /no <loc>/);
   assert.match(inspectSitemapLocations(urls([]), base, 'urlset').problems.join(' '), /no <loc>/);
