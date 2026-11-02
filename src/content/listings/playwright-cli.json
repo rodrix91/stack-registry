@@ -1,0 +1,36 @@
+{
+ "repo": "microsoft/playwright-cli",
+ "path": "",
+ "name": "Playwright CLI",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "browser",
+  "playwright",
+  "cli",
+  "skills"
+ ],
+ "description": "Official Playwright CLI with skills for coding agents: record and generate Playwright code, inspect selectors and take screenshots. More token-efficient than Playwright MCP because it does not force page data into the model.",
+ "stars": 14870,
+ "pushed": "2026-11-01",
+ "license": "Apache-2.0",
+ "owner": "microsoft",
+ "homepage": "https://playwright.dev",
+ "readme": "https://github.com/microsoft/playwright-cli",
+ "slug": "playwright-cli",
+ "configs": [
+  {
+   "client": "Install the CLI",
+   "language": "bash",
+   "code": "npm install -g @playwright/cli@latest\nplaywright-cli --help"
+  },
+  {
+   "client": "Install skills (Claude Code, GitHub Copilot and others)",
+   "language": "bash",
+   "code": "playwright-cli install --skills"
+  }
+ ],
+ "verified": "2026-11-02",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-02. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

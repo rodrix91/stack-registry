@@ -1,0 +1,35 @@
+{
+ "repo": "supabase/agent-skills",
+ "path": "",
+ "name": "Supabase Agent Skills",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "skills",
+  "supabase",
+  "postgres"
+ ],
+ "description": "Agent Skills for developers using AI agents with Supabase, in the Agent Skills format. Compatible with 18+ agents including Claude Code, GitHub Copilot, Cursor and Cline.",
+ "stars": 2982,
+ "pushed": "2026-10-02",
+ "license": "MIT",
+ "owner": "supabase",
+ "homepage": "https://supabase.com/docs/guides/getting-started/ai-skills",
+ "readme": "https://github.com/supabase/agent-skills",
+ "slug": "supabase-agent-skills",
+ "configs": [
+  {
+   "client": "Any agent (npx skills)",
+   "language": "bash",
+   "code": "npx skills add supabase/agent-skills"
+  },
+  {
+   "client": "Claude Code (plugin)",
+   "language": "bash",
+   "code": "claude plugin marketplace add supabase/agent-skills\nclaude plugin install supabase@supabase-agent-skills"
+  }
+ ],
+ "verified": "2026-11-02",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-02. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

@@ -1,0 +1,30 @@
+{
+ "repo": "vercel-labs/agent-skills",
+ "path": "",
+ "name": "Vercel Agent Skills",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "skills",
+  "vercel",
+  "react"
+ ],
+ "description": "Vercel's official collection of agent skills, installable with the skills CLI and used automatically by the agent when a relevant task comes up.",
+ "stars": 33389,
+ "pushed": "2026-10-28",
+ "license": "MIT",
+ "owner": "vercel-labs",
+ "homepage": "https://skills.sh/vercel-labs/agent-skills",
+ "readme": "https://github.com/vercel-labs/agent-skills",
+ "slug": "vercel-agent-skills",
+ "configs": [
+  {
+   "client": "Any agent (npx skills)",
+   "language": "bash",
+   "code": "npx skills add vercel-labs/agent-skills"
+  }
+ ],
+ "verified": "2026-11-02",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-02. Not run by Stack Registry. License (MIT) taken from the README; GitHub API reports none.",
+ "kind": "skill-pack"
+}

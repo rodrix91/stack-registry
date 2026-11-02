@@ -1,0 +1,35 @@
+{
+ "repo": "vercel-labs/skills",
+ "path": "",
+ "name": "Skills CLI (npx skills)",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "skills",
+  "cli",
+  "installer"
+ ],
+ "description": "The CLI for the open agent skills ecosystem: find, add, use, check, update and remove skills across Claude Code, Codex, Cursor, OpenCode and 75 more agents. Discover skills at skills.sh.",
+ "stars": 37724,
+ "pushed": "2026-10-30",
+ "license": "MIT",
+ "owner": "vercel-labs",
+ "homepage": "https://skills.sh",
+ "readme": "https://github.com/vercel-labs/skills",
+ "slug": "skills-cli",
+ "configs": [
+  {
+   "client": "Any agent (install a skill pack)",
+   "language": "bash",
+   "code": "npx skills add vercel-labs/agent-skills"
+  },
+  {
+   "client": "Use one skill without installing",
+   "language": "bash",
+   "code": "npx skills use vercel-labs/agent-skills@web-design-guidelines --agent claude-code"
+  }
+ ],
+ "verified": "2026-11-02",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-02. Not run by Stack Registry.",
+ "kind": "framework"
+}

@@ -1,0 +1,40 @@
+{
+ "repo": "mattpocock/skills",
+ "path": "",
+ "name": "Matt Pocock's Skills",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "skills",
+  "claude-code",
+  "engineering"
+ ],
+ "description": "Small, composable agent skills for real engineering work, straight from Matt Pocock's .agents directory. Works with any model; installs as a Claude Code or Copilot plugin, Gemini skills, or via npx skills.",
+ "stars": 309655,
+ "pushed": "2026-11-01",
+ "license": "MIT",
+ "owner": "mattpocock",
+ "homepage": "https://aihero.dev/skills",
+ "readme": "https://github.com/mattpocock/skills",
+ "slug": "mattpocock-skills",
+ "configs": [
+  {
+   "client": "Claude Code (plugin)",
+   "language": "bash",
+   "code": "claude plugin install mattpocock-skills@claude-plugins-official"
+  },
+  {
+   "client": "GitHub Copilot CLI (plugin)",
+   "language": "bash",
+   "code": "copilot plugin install mattpocock-skills@mattpocock"
+  },
+  {
+   "client": "Cursor, OpenCode, Windsurf and others (npx skills)",
+   "language": "bash",
+   "code": "npx skills@latest add mattpocock/skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi; omit -a to choose"
+  }
+ ],
+ "verified": "2026-11-02",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-02. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}
