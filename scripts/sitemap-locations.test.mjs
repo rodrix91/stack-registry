@@ -36,7 +36,7 @@ test('rejects noncanonical URLs instead of trusting URL parser repairs', () => {
     'https://stack.example:443/sitemap-0.xml',  // redundant default port
     'https://stack.example/a/../sitemap-0.xml', // collapsed dot segment
     'https://stack.example/%2e%2e/sitemap-0.xml',
-    'https://stack.example/site\\nmap-0.xml',  // stripped control character
+    'https://stack.example/site\nmap-0.xml',  // stripped control character
   ];
   for (const value of normalizedByParser) {
     const result = inspectSitemapLocations(index([value]), base, 'sitemapindex');
