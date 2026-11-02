@@ -62,7 +62,13 @@ export function publishedMetadataProblems(entries) {
       try {
         if (typeof value === 'string') {
           const link = new URL(value);
-          ok = link.protocol === 'https:' && !link.username && !link.password;
+          // WHATWG URL parsing repairs "https:example.org" and strips
+          // embedded tabs/newlines. Reject malformed source links instead of
+          // publishing a normalized destination the author did not provide.
+          ok = /^https:\/\//i.test(value)
+            && !/[\x00-\x20\x7f]/.test(value)
+            && link.protocol === 'https:'
+            && !link.username && !link.password;
         }
       } catch {}
       if (!ok) problems.push(prefix + ': ' + field + ' must be an https URL without credentials');
