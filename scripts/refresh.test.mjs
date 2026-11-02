@@ -53,13 +53,35 @@ test('GitHub pushed_at must be a real UTC calendar timestamp', () => {
   }
 });
 
-test('upstream future push dates are not accepted as current activity', () => {
+test('upstream future timestamps are not accepted as current activity', () => {
   const future = '2999-01-01T00:00:00Z';
   assert.throws(
     () => updatedListing(listing, { ...metadata, pushed_at: future }),
-    /future pushed_at date/,
+    /future pushed_at timestamp/,
   );
   assert.equal(updatedListing(listing, metadata).pushed, '2026-10-29');
+});
+
+test('same-day future pushes are rejected, while the current instant is valid', (t) => {
+  // Control the clock so the UTC day stays the same on every test runner,
+  // including tests executed near local midnight in any time zone.
+  t.mock.method(Date, 'now', () => Date.parse('2026-10-29T12:30:00Z'));
+  for (const pushed_at of [
+    '2026-10-29T12:30:01Z',
+    '2026-10-29T12:30:00.001Z',
+    '2026-10-29T23:59:59Z',
+  ]) {
+    assert.throws(
+      () => updatedListing(listing, { ...metadata, pushed_at }),
+      /future pushed_at timestamp/,
+      pushed_at,
+    );
+  }
+  assert.equal(updatedListing(listing, metadata).pushed, '2026-10-29');
+  assert.equal(
+    updatedListing(listing, { ...metadata, pushed_at: '2026-10-29T12:29:59Z' }).pushed,
+    '2026-10-29',
+  );
 });
 
 test('invalid repository paths and incomplete API metadata fail safely', () => {
