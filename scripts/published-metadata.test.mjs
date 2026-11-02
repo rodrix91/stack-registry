@@ -128,6 +128,25 @@ test('registry IDs use one canonical representation for each positive integer', 
   assert.match(publishedMetadataProblems([base, alias]).join(' '), /invalid registry ID/);
 });
 
+test('public outbound URLs must not contain credentials or disguised hosts', () => {
+  const valid = { ...base, homepage: 'https://example.dev/docs?lang=en', readme: 'https://github.com/acme/server#readme' };
+  assert.deepEqual(publishedMetadataProblems([valid]), []);
+  for (const field of ['homepage', 'readme']) {
+    for (const url of [
+      'https://user:password@example.dev/',
+      'https://user@example.dev/',
+      'https://:password@example.dev/',
+      'https://github.com:token@attacker.example/README',
+    ]) {
+      const problems = publishedMetadataProblems([{ ...base, [field]: url }]);
+      assert.ok(
+        problems.some((issue) => issue.includes(field + ' must be an https URL without credentials')),
+        field + ': ' + url,
+      );
+    }
+  }
+});
+
 test('outbound homepage and readme links must use https', () => {
   assert.deepEqual(publishedMetadataProblems([{ ...base, homepage: 'https://example.dev/', readme: 'https://github.com/acme/server#readme' }]), []);
   assert.deepEqual(publishedMetadataProblems([{ ...base, homepage: null }]), []);
