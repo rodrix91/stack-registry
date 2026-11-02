@@ -33,13 +33,16 @@ export function finderWords(goal) {
 }
 
 export function findStack(goal, listings, limit = 5) {
+  // Validate configuration even when a query has no searchable tokens.
+  // Otherwise a blank or punctuation-only query silently hides a malformed
+  // catalog or invalid limit, making bad caller input appear successful.
+  if (!Array.isArray(listings)) throw new TypeError('Finder catalog is not an array');
+  if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid finder limit');
   const words = finderWords(goal);
   if (!words.length) return [];
   // A search made only of short technical abbreviations must find a literal
   // complete token, not just a broad category related to that abbreviation.
   const shortOnly = words.every((word) => word.length <= 2);
-  if (!Array.isArray(listings)) throw new TypeError('Finder catalog is not an array');
-  if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid finder limit');
 
   const categories = new Set(Object.entries(SYNONYMS).filter(([category, synonyms]) =>
     words.some((word) => (
