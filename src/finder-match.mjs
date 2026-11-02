@@ -35,6 +35,9 @@ export function finderWords(goal) {
 export function findStack(goal, listings, limit = 5) {
   const words = finderWords(goal);
   if (!words.length) return [];
+  // A search made only of short technical abbreviations must find a literal
+  // complete token, not just a broad category related to that abbreviation.
+  const shortOnly = words.every((word) => word.length <= 2);
   if (!Array.isArray(listings)) throw new TypeError('Finder catalog is not an array');
   if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid finder limit');
 
@@ -80,7 +83,13 @@ export function findStack(goal, listings, limit = 5) {
     const needsShortMatch = words.some((word) => word.length <= 2);
     const shortHaystack = needsShortMatch ? new Set(finderWords(haystack)) : null;
     const shortTags = needsShortMatch ? new Set(tags.flatMap(finderWords)) : null;
-    let relevance = categories.has(listing.category) ? 3 : 0;
+    // A category is only supporting evidence for abbreviation-only searches:
+    // "PR" must not recommend every dev-tool, "UI" every browser/design kit,
+    // or "DB" every database listing that never mentions the requested token.
+    const directShortMatch = !shortOnly || words.some(
+      (word) => shortTags.has(word) || shortHaystack.has(word)
+    );
+    let relevance = directShortMatch && categories.has(listing.category) ? 3 : 0;
     for (const word of words) {
       if (word.length <= 2) {
         if (shortTags.has(word)) relevance += 3;
