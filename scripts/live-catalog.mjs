@@ -28,6 +28,25 @@ export function liveCatalogProblems(payload) {
   if (Array.isArray(payload.listings) && payload.count !== payload.listings.length) {
     problems.push('live catalog count does not match listings length');
   }
+  // A snapshot cannot contain an observation that occurred after its
+  // declared UTC generation day. The per-listing validator checks these dates
+  // against the present; compare them with the snapshot's own date as well.
+  if (Number.isFinite(timestamp)
+      && new Date(timestamp).toISOString().slice(0, 10) === generated
+      && Array.isArray(payload.listings)) {
+    for (const [index, entry] of payload.listings.entries()) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      for (const field of ['pushed', 'verified']) {
+        const value = entry[field];
+        if (typeof value === 'string'
+            && /^\d{4}-\d{2}-\d{2}$/.test(value)
+            && value > generated) {
+          problems.push('listing ' + (index + 1) + ': ' + field
+            + ' date is later than catalog generation');
+        }
+      }
+    }
+  }
   // This includes nonempty arrays, archive flags, slugs, unique IDs, HTTPS
   // links, real verification dates and the active/archive ranking contract.
   return [...problems, ...publishedMetadataProblems(payload.listings)];
