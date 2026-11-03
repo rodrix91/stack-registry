@@ -18,8 +18,18 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
     problems.push('sitemap lacks an XML declaration or the expected ' + rootTag + ' root');
   }
 
-  const rawOpenings = [...xml.matchAll(/<loc(?=[\s>])[^>]*>/g)].length;
-  const entries = [...xml.matchAll(/<loc(?=[\s>])[^>]*>\s*([^<]*?)\s*<\/loc>/g)];
+  // XML comments and CDATA are not element nodes. Never let text such as
+  // <!-- <loc>https://site.example/fake/</loc> --> fabricate a sitemap URL
+  // or inflate a valid sitemap's location count.
+  const effectiveXml = xml
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+  if (effectiveXml.includes('<!--') || effectiveXml.includes('-->')
+      || effectiveXml.includes('<![CDATA[') || effectiveXml.includes(']]>')) {
+    problems.push('sitemap has malformed XML comment or CDATA markup');
+  }
+  const rawOpenings = [...effectiveXml.matchAll(/<loc(?=[\s>])[^>]*>/g)].length;
+  const entries = [...effectiveXml.matchAll(/<loc(?=[\s>])[^>]*>\s*([^<]*?)\s*<\/loc>/g)];
   if (!entries.length) problems.push('sitemap has no <loc> entries');
   if (rawOpenings !== entries.length) problems.push('sitemap has an incomplete <loc> element');
 
