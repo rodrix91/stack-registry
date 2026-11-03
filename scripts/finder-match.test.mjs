@@ -63,8 +63,11 @@ test('mixed goals require every short technical abbreviation as a complete token
   assert.deepEqual(
     findStack('PR workflow', catalog).map((item) => item.slug), ['pr-workflows'],
   );
+  // The finder still makes broad recommendations for longer goal words,
+  // but every result must actually include the explicit UI abbreviation.
   assert.deepEqual(
-    findStack('UI react', catalog).map((item) => item.slug), ['ui-design'],
+    findStack('UI react', catalog).map((item) => item.slug),
+    ['ui-design', 'ui-only', 'ai-ui'],
   );
   assert.deepEqual(
     findStack('AI UI', catalog).map((item) => item.slug), ['ai-ui'],
