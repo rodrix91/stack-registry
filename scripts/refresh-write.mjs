@@ -63,7 +63,10 @@ export function commitListingChanges(
 
       // Reserve the backup exclusively too. Never remove somebody else's
       // pre-existing .bak file on EEXIST, but clean our own incomplete copy.
-      const backupFd = ops.openSync(entry.backup, 'wx');
+      // Copy begins before copyFileSync can apply the source's final mode.
+      // Reserve backup inode as owner-only to avoid exposing private bytes
+      // temporarily under the process's normal (often 0644) umask.
+      const backupFd = ops.openSync(entry.backup, 'wx', 0o600);
       entry.backed = true;
       ops.closeSync(backupFd);
       ops.copyFileSync(filePath, entry.backup);
