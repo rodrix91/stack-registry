@@ -13,7 +13,9 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   const root = new RegExp(
     '^\\s*<\\?xml\\b[^?]*\\?>(?:\\s|<!--[\\s\\S]*?-->)*<' + rootTag + '(?=[\\s>])',
   );
-  const closing = new RegExp('</' + rootTag + '>\\s*$');
+  // XML permits comments after the document element. Preserve that legal
+  // suffix without accepting arbitrary sibling elements or trailing text.
+  const closing = new RegExp('</' + rootTag + '>(?:\\s|<!--[\\s\\S]*?-->)*$');
   if (!root.test(xml) || !closing.test(xml)) {
     problems.push('sitemap lacks an XML declaration or the expected ' + rootTag + ' root');
   }
