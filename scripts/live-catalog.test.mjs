@@ -21,7 +21,7 @@ const second = Object.freeze({
   stars: 4,
   archived: true,
 });
-const valid = () => ({ name: 'Stack Registry', count: 2, listings: [first, second] });
+const valid = () => ({ name: 'Stack Registry', generated: '2024-02-29', count: 2, listings: [first, second] });
 
 test('realistic live catalog with correct count and metadata is healthy', () => {
   assert.deepEqual(liveCatalogProblems(valid()), []);
@@ -32,6 +32,24 @@ test('non-object, empty, missing and malformed API bodies are unhealthy', () => 
     assert.ok(liveCatalogProblems(payload).length, String(payload));
   }
   assert.match(liveCatalogProblems({ ...valid(), name: '' }).join('; '), /registry name/);
+});
+
+test('generated date is a real, non-future UTC calendar day', () => {
+  for (const generated of ['2024-02-29', '2026-10-29']) {
+    assert.deepEqual(liveCatalogProblems({ ...valid(), generated }), [], generated);
+  }
+  for (const generated of [
+    undefined, null, '', 20261029, '2026-02-29', '2026-02-30',
+    '2026-04-31', '2026-11-03T00:00:00Z', '2999-01-01',
+    ' 2026-10-29', '2026-10-29 ', '2026-13-01',
+  ]) {
+    const report = liveCatalogProblems({ ...valid(), generated });
+    assert.match(
+      report.join('; '),
+      /generated must be a real, non-future YYYY-MM-DD UTC date/,
+      String(generated),
+    );
+  }
 });
 
 test('HTTP 200 with missing, incorrect or misleading counts fails', () => {
