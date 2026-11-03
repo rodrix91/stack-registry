@@ -135,6 +135,35 @@ test('rejects orphan or duplicate loc entries outside the expected XML entry str
   });
 });
 
+test('rejects self-closing and unclosed child entries next to valid sitemap locations', () => {
+  for (const [kind, child, valid, expectedPath] of [
+    ['urlset', 'url', urls(['https://stack.example/']), '/'],
+    ['sitemapindex', 'sitemap', index(['https://stack.example/sitemap-0.xml']), '/sitemap-0.xml'],
+  ]) {
+    for (const invalidChild of [
+      '<' + child + '/>',
+      '<' + child + ' />',
+      '<' + child + ' example="missing-loc"/>',
+      '<' + child + '>',
+    ]) {
+      const malformed = valid.replace('</' + kind + '>', invalidChild + '</' + kind + '>');
+      const report = inspectSitemapLocations(malformed, base, kind);
+      assert.match(
+        report.problems.join(' '),
+        /locations must belong to exactly one/,
+        kind + ' ' + invalidChild,
+      );
+    }
+    // Markup in comments is not a real child entry.
+    const commented = valid.replace(
+      '</' + kind + '>', '<!-- <' + child + '/> -->' + '</' + kind + '>',
+    );
+    assert.deepEqual(inspectSitemapLocations(commented, base, kind), {
+      paths: [expectedPath], problems: [],
+    });
+  }
+});
+
 test('rejects empty sitemap indexes and page files instead of reporting healthy XML', () => {
   assert.match(inspectSitemapLocations(index([]), base, 'sitemapindex').problems.join(' '), /no <loc>/);
   assert.match(inspectSitemapLocations(urls([]), base, 'urlset').problems.join(' '), /no <loc>/);
