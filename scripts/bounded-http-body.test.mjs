@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { boundedResponseText, MAX_HTTP_BODY_BYTES } from './bounded-http-body.mjs';
+
+const chunks = (...parts) => new Response(new ReadableStream({
+  start(controller) {
+    for (const part of parts) controller.enqueue(Uint8Array.from(part));
+    controller.close();
+  },
+}));
+
+test('bounded HTTP reader preserves UTF-8 split across chunks at the byte limit', async () => {
+  const response = chunks([0x41, 0xc3], [0xa9, 0x42]);
+  assert.equal(await boundedResponseText(response, 4), 'AéB');
+  assert.equal(MAX_HTTP_BODY_BYTES, 2 * 1024 * 1024);
+});
+
+test('bounded HTTP reader rejects oversized bodies and cancels the stream', async () => {
+  let cancelled = false;
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(Uint8Array.of(65, 66));
+      controller.enqueue(Uint8Array.of(67, 68, 69));
+    },
+    cancel() { cancelled = true; },
+  }));
+  await assert.rejects(
+    boundedResponseText(response, 4),
+    (error) => error instanceof RangeError && error.code === 'BODY_TOO_LARGE',
+  );
+  assert.equal(cancelled, true, 'oversized response should not keep downloading');
+});
+
+test('bounded HTTP reader checks received bytes, not untrusted length headers', async () => {
+  const response = chunks([65, 66, 67], [68, 69]);
+  response.headers.set('content-length', '1');
+  await assert.rejects(
+    boundedResponseText(response, 4),
+    (error) => error.code === 'BODY_TOO_LARGE',
+  );
+});
+
+test('bounded HTTP reader handles empty bodies and rejects invalid limits', async () => {
+  assert.equal(await boundedResponseText(new Response(null)), '');
+  for (const limit of [0, -1, Infinity, NaN, 2.5, '4']) {
+    await assert.rejects(
+      boundedResponseText(new Response('abc'), limit),
+      /positive safe integer/,
+      String(limit),
+    );
+  }
+});
