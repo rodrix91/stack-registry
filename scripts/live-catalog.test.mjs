@@ -52,6 +52,34 @@ test('generated date is a real, non-future UTC calendar day', () => {
   }
 });
 
+test('live snapshots cannot contain push or verification dates from after generation', () => {
+  const generated = '2024-02-29';
+  // A legitimate same-day or earlier observation is still valid.
+  assert.deepEqual(liveCatalogProblems({ ...valid(), generated }), []);
+  assert.deepEqual(liveCatalogProblems({
+    ...valid(), generated: '2026-10-29',
+  }), []);
+
+  for (const field of ['pushed', 'verified']) {
+    for (const index of [0, 1]) {
+      const listings = [first, second];
+      listings[index] = { ...listings[index], [field]: '2024-03-01' };
+      const problems = liveCatalogProblems({
+        ...valid(), generated, listings,
+      });
+      assert.match(
+        problems.join('; '),
+        new RegExp('listing ' + (index + 1) + ': ' + field
+          + ' date is later than catalog generation'),
+        field + ' listing ' + (index + 1),
+      );
+      // The date is valid as of now. This regression is about a
+      // contradiction within the snapshot, not future-date validation.
+      assert.ok(!problems.some((problem) => problem.includes('non-future')));
+    }
+  }
+});
+
 test('HTTP 200 with missing, incorrect or misleading counts fails', () => {
   const cases = [
     { ...valid(), count: 1 },
