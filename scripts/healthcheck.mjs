@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
+import { boundedResponseText } from './bounded-http-body.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -15,9 +16,9 @@ async function get(url, method = 'GET') {
   const t0 = Date.now();
   try {
     const r = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT), headers: { 'user-agent': 'StackRegistry-Healthcheck/1.0' } });
-    const body = method === 'GET' ? await r.text() : '';
+    const body = method === 'GET' ? await boundedResponseText(r) : '';
     return { status: r.status, body, ms: Date.now() - t0, type: r.headers.get('content-type') || '' };
-  } catch (e) { return { status: 0, err: e.cause?.code || e.name, body: '', ms: Date.now() - t0 }; }
+  } catch (e) { return { status: 0, err: e.cause?.code || e.code || e.name, body: '', ms: Date.now() - t0 }; }
 }
 // 1. Core endpoints
 console.log(`Base: ${BASE}\n[core]`);
