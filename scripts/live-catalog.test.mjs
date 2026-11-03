@@ -1,5 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { liveCatalogProblems } from './live-catalog.mjs';
 
 const first = Object.freeze({
@@ -25,6 +30,45 @@ const valid = () => ({ name: 'Stack Registry', generated: '2024-02-29', count: 2
 
 test('realistic live catalog with correct count and metadata is healthy', () => {
   assert.deepEqual(liveCatalogProblems(valid()), []);
+});
+
+test('offline build check applies live catalog envelope rules before publishing', () => {
+  const workspace = mkdtempSync(join(tmpdir(), 'stack-registry-catalog-build-'));
+  const path = join(workspace, 'dist', 'api', 'listings.json');
+  const checker = fileURLToPath(new URL('./check-build.mjs', import.meta.url));
+  mkdirSync(join(workspace, 'dist', 'api'), { recursive: true });
+  try {
+    for (const [label, payload, accepted] of [
+      ['legitimate API', valid(), true],
+      ['valid license note', { ...valid(), license_note: 'Projects retain their own licenses.' }, true],
+      ['missing generation date', { ...valid(), generated: undefined }, false],
+      ['impossible generation date', { ...valid(), generated: '2026-02-30' }, false],
+      ['unexpected root debug key', { ...valid(), private_debug: 'not-for-publication' }, false],
+      ['later verification', { ...valid(), listings: [
+        { ...first, verified: '2024-03-01' }, second,
+      ] }, false],
+      ['JSON null root', null, false],
+    ]) {
+      writeFileSync(path, JSON.stringify(payload), 'utf8');
+      const result = spawnSync(process.execPath, [checker], {
+        cwd: workspace, encoding: 'utf8',
+      });
+      // This minimal fixture omits other required site artifacts; inspect
+      // the catalog-specific PASS/FAIL signal rather than the overall status.
+      assert.equal(result.status, 1, label + ': ' + result.stderr);
+      assert.match(
+        result.stdout,
+        accepted
+          ? /PASS listings API envelope and chronology valid/
+          : /FAIL listings API envelope and chronology invalid/,
+        label,
+      );
+      assert.ok(!result.stdout.includes('not-for-publication'), label);
+      assert.ok(!result.stdout.includes('listings API is parseable JSON'), label);
+    }
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
 });
 
 test('non-object, empty, missing and malformed API bodies are unhealthy', () => {

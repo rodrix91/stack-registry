@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { publishedMetadataProblems } from './published-metadata.mjs';
+import { liveCatalogProblems } from './live-catalog.mjs';
 import { homepageCatalogSummary } from '../src/homepage-catalog.mjs';
 
 const root = 'dist';
@@ -34,7 +35,18 @@ if (existsSync(output('index.html'))) {
 if (existsSync(output('api/listings.json'))) {
   try {
     const data = JSON.parse(readFileSync(output('api/listings.json'), 'utf8'));
-    const entries = data.listings;
+    // Apply the same integrity rules to generated artifacts that the live
+    // healthcheck applies after deployment. CI must reject malformed roots,
+    // unexpected fields and impossible provenance before they are published.
+    const envelopeProblems = liveCatalogProblems(data);
+    check(
+      envelopeProblems.length === 0,
+      envelopeProblems.length
+        ? 'listings API envelope and chronology invalid (' + envelopeProblems.length + ' problems)'
+        : 'listings API envelope and chronology valid',
+    );
+    const entries = data && typeof data === 'object' && !Array.isArray(data)
+      ? data.listings : undefined;
     check(Array.isArray(entries) && entries.length > 0, 'listings API has entries');
     if (Array.isArray(entries)) {
       check(data.count === entries.length, 'listings API count matches array length');
