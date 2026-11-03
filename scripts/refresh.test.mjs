@@ -137,7 +137,7 @@ test('empty listing directory fails closed in refresh and dry-run modes', () => 
       const result = f.run(...args);
       assert.equal(result.status, 1, result.stdout + result.stderr);
       assert.match(result.stderr, /No files changed/);
-      assert.match(result.stderr, /listing catalog contains no \\.json files/);
+      assert.match(result.stderr, /listing catalog contains no \.json files/);
       assert.doesNotMatch(result.stdout, /Updated 0 of 0|Dry run: 0 of 0/);
       assert.equal(readdirSync(join(f.cwd, 'src/content/listings')).length, 0);
     } finally { f.cleanup(); }
