@@ -164,6 +164,30 @@ test('rejects self-closing and unclosed child entries next to valid sitemap loca
   }
 });
 
+test('rejects self-closing loc siblings without miscounting XML comments', () => {
+  for (const [kind, entry, valid, expectedPath] of [
+    ['urlset', 'url', urls(['https://stack.example/']), '/'],
+    ['sitemapindex', 'sitemap', index(['https://stack.example/sitemap-0.xml']), '/sitemap-0.xml'],
+  ]) {
+    for (const invalidLoc of ['<loc/>', '<loc />', '<loc lang="en"/>']) {
+      const xml = valid.replace('</' + entry + '>', invalidLoc + '</' + entry + '>');
+      const report = inspectSitemapLocations(xml, base, kind);
+      assert.match(report.problems.join(' '), /incomplete <loc>/, kind + invalidLoc);
+      assert.match(
+        report.problems.join(' '),
+        /locations must belong to exactly one/,
+        kind + invalidLoc,
+      );
+    }
+    const commented = valid.replace(
+      '</' + entry + '>', '<!-- <loc/> -->' + '</' + entry + '>',
+    );
+    assert.deepEqual(inspectSitemapLocations(commented, base, kind), {
+      paths: [expectedPath], problems: [],
+    });
+  }
+});
+
 test('rejects empty sitemap indexes and page files instead of reporting healthy XML', () => {
   assert.match(inspectSitemapLocations(index([]), base, 'sitemapindex').problems.join(' '), /no <loc>/);
   assert.match(inspectSitemapLocations(urls([]), base, 'urlset').problems.join(' '), /no <loc>/);

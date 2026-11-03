@@ -46,7 +46,9 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
     problems.push('sitemap must have exactly one ' + rootTag + ' root element');
   }
 
-  const rawOpenings = [...effectiveXml.matchAll(/<loc(?=[\s>])[^>]*>/g)].length;
+  // Include self-closing <loc/> and <loc /> in the opening count. A malformed
+  // sibling must not be ignored beside an otherwise valid location element.
+  const rawOpenings = [...effectiveXml.matchAll(/<loc(?=[\s/>])[^>]*>/g)].length;
   const entries = [...effectiveXml.matchAll(/<loc(?=[\s>])[^>]*>\s*([^<]*?)\s*<\/loc>/g)];
   if (!entries.length) problems.push('sitemap has no <loc> entries');
   if (rawOpenings !== entries.length) problems.push('sitemap has an incomplete <loc> element');
