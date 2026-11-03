@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -234,6 +234,49 @@ test('explicit archived status is persisted when GitHub marks an upstream archiv
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(readFileSync(f.file('one'), 'utf8')).archived, true);
     assert.equal(Object.hasOwn(JSON.parse(readFileSync(f.file('two'), 'utf8')), 'archived'), false);
+  } finally { f.cleanup(); }
+});
+
+test('linked catalog directories and ancestors fail before touching outside listings', (t) => {
+  for (const segment of ['src', 'src/content', 'src/content/listings']) {
+    const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+    try {
+      const beforeOne = readFileSync(f.file('one'), 'utf8');
+      const beforeTwo = readFileSync(f.file('two'), 'utf8');
+      const original = join(f.cwd, segment);
+      const outside = join(f.cwd, 'external-' + segment.replaceAll('/', '-'));
+      renameSync(original, outside);
+      try {
+        symlinkSync(outside, original, process.platform === 'win32' ? 'junction' : 'dir');
+      } catch (error) {
+        if (error?.code === 'EPERM' || error?.code === 'EACCES'
+            || error?.code === 'ENOTSUP') {
+          t.diagnostic('Directory links unavailable: ' + error.code);
+          continue;
+        }
+        throw error;
+      }
+      for (const args of [[], ['--dry-run']]) {
+        const result = f.run(...args);
+        assert.equal(result.status, 1, segment + ': ' + result.stderr);
+        assert.match(result.stderr, /No files changed/, segment);
+        assert.match(result.stderr, /catalog directory is missing, unreadable or linked/, segment);
+        assert.equal(readFileSync(f.file('one'), 'utf8'), beforeOne, segment);
+        assert.equal(readFileSync(f.file('two'), 'utf8'), beforeTwo, segment);
+        assert.doesNotMatch(result.stdout, /Updated |Dry run:/, segment);
+      }
+    } finally { f.cleanup(); }
+  }
+});
+
+test('missing catalog directory reports a controlled failure', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    renameSync(join(f.cwd, 'src/content/listings'), join(f.cwd, 'moved-listings'));
+    const result = f.run();
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /No files changed/);
+    assert.match(result.stderr, /catalog directory is missing, unreadable or linked/);
   } finally { f.cleanup(); }
 });
 
