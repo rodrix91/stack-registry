@@ -17,6 +17,30 @@ test('reports verified counts and sorted advisory names', () => {
   assert.deepEqual(result.advisories.map(([name]) => name), ['alpha', 'zeta']);
 });
 
+test('rejects npm audit error envelopes even with plausible vulnerability counts', () => {
+  // A network/registry failure must never be presented as a verified
+  // zero-finding audit, including when partial totals look consistent.
+  for (const value of [{ code: 'EAUDITNOLOCK' }, null, '', false]) {
+    const clean = {
+      metadata: {
+        vulnerabilities: {
+          info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0,
+        },
+      },
+      vulnerabilities: {},
+      error: value,
+    };
+    assert.throws(
+      () => summarizeAuditReport(clean),
+      /npm audit returned an error/,
+      JSON.stringify(value),
+    );
+  }
+  const withFindings = report();
+  withFindings.error = { code: 'ECONNRESET', summary: 'Audit request incomplete' };
+  assert.throws(() => summarizeAuditReport(withFindings), /npm audit returned an error/);
+});
+
 test('accepts npm audit reports omitting zero info severity', () => {
   const input = report();
   delete input.metadata.vulnerabilities.info;
