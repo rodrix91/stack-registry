@@ -118,3 +118,35 @@ test('rejects missing loc closing tags and malformed XML root', () => {
   assert.match(inspectSitemapLocations(broken, base, 'urlset').problems.join(' '), /incomplete <loc>/);
   assert.match(inspectSitemapLocations('<urlset></urlset>', base, 'urlset').problems.join(' '), /XML declaration/);
 });
+
+test('does not accept fabricated loc elements in XML comments or CDATA', () => {
+  const bogus = [
+    '<?xml version="1.0"?><urlset><!-- <url><loc>https://stack.example/fake/</loc></url> --></urlset>',
+    '<?xml version="1.0"?><urlset><![CDATA[<url><loc>https://stack.example/fake/</loc></url>]]></urlset>',
+  ];
+  for (const sample of bogus) {
+    const result = inspectSitemapLocations(sample, base, 'urlset');
+    assert.deepEqual(result.paths, []);
+    assert.match(result.problems.join(' '), /no <loc>/);
+  }
+});
+
+test('ignores fake commented locations next to real entries', () => {
+  const sample = urls(['https://stack.example/']).replace(
+    '</urlset>',
+    '<!-- <url><loc>https://stack.example/fake/</loc></url> --></urlset>',
+  );
+  assert.deepEqual(inspectSitemapLocations(sample, base, 'urlset'), {
+    paths: ['/'], problems: [],
+  });
+});
+
+test('rejects malformed XML comment/CDATA instead of reading disguised locs', () => {
+  for (const bad of [
+    '<?xml version="1.0"?><urlset><url><loc>https://stack.example/</loc></url><!-- broken</urlset>',
+    '<?xml version="1.0"?><urlset><url><loc>https://stack.example/</loc></url><![CDATA[broken</urlset>',
+  ]) {
+    const result = inspectSitemapLocations(bad, base, 'urlset');
+    assert.match(result.problems.join(' '), /malformed XML comment or CDATA/);
+  }
+});
