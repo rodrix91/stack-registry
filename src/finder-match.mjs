@@ -40,9 +40,9 @@ export function findStack(goal, listings, limit = 5) {
   if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid finder limit');
   const words = finderWords(goal);
   if (!words.length) return [];
-  // A search made only of short technical abbreviations must find a literal
-  // complete token, not just a broad category related to that abbreviation.
-  const shortOnly = words.every((word) => word.length <= 2);
+  // Short technical terms are explicit constraints even when combined with
+  // longer goals. "PR workflow" must not match a generic workflow with no PR.
+  const shortWords = words.filter((word) => word.length <= 2);
 
   const categories = new Set(Object.entries(SYNONYMS).filter(([category, synonyms]) =>
     words.some((word) => (
@@ -83,16 +83,17 @@ export function findStack(goal, listings, limit = 5) {
     const tags = listing.tags.map(normalize);
     // Short technical terms must match complete tokens, not fragments:
     // PR in "productivity", AI in "paid", UI in "build", etc.
-    const needsShortMatch = words.some((word) => word.length <= 2);
+    const needsShortMatch = shortWords.length > 0;
     const shortHaystack = needsShortMatch ? new Set(finderWords(haystack)) : null;
     const shortTags = needsShortMatch ? new Set(tags.flatMap(finderWords)) : null;
-    // A category is only supporting evidence for abbreviation-only searches:
-    // "PR" must not recommend every dev-tool, "UI" every browser/design kit,
-    // or "DB" every database listing that never mentions the requested token.
-    const directShortMatch = !shortOnly || words.some(
+    // A short abbreviation must occur as a full token in the listing,
+    // regardless of longer goal words or matching category synonyms.
+    // Multiple abbreviations must all match, as in "AI UI".
+    const directShortMatch = shortWords.every(
       (word) => shortTags.has(word) || shortHaystack.has(word)
     );
-    let relevance = directShortMatch && categories.has(listing.category) ? 3 : 0;
+    if (!directShortMatch) return { listing, relevance: 0, score: 0 };
+    let relevance = categories.has(listing.category) ? 3 : 0;
     for (const word of words) {
       if (word.length <= 2) {
         if (shortTags.has(word)) relevance += 3;
