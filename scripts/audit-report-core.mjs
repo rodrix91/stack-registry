@@ -6,6 +6,11 @@ export function summarizeAuditReport(report) {
   if (!report || typeof report !== 'object' || Array.isArray(report)) {
     throw new Error('npm audit did not return a JSON object');
   }
+  // npm audit can return a top-level error envelope. Never report a clean
+  // audit merely because another part of the response looks consistent.
+  if (Object.hasOwn(report, 'error')) {
+    throw new Error('npm audit returned an error instead of a verified report');
+  }
   const totals = report.metadata?.vulnerabilities;
   const vulnerabilities = report.vulnerabilities;
   if (!totals || typeof totals !== 'object' || Array.isArray(totals)
