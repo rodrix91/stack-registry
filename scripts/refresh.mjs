@@ -1,6 +1,6 @@
 // Refresh listing metadata from GitHub. No writes occur if a request/validation fails.
 // Usage: npm run refresh [-- --dry-run] (optional GITHUB_TOKEN for rate limits).
-import { readdirSync, readFileSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { updatedListing, validateRepository } from './refresh-core.mjs';
 import { commitListingChanges } from './refresh-write.mjs';
@@ -21,6 +21,11 @@ const files = readdirSync(directory).filter((file) => file.endsWith('.json')).so
 for (const filename of files) {
   const filePath = join(directory, filename);
   try {
+    // A .json directory entry can be a symlink to a file outside the
+    // catalog. Refuse it before opening or parsing any external contents.
+    if (!lstatSync(filePath).isFile()) {
+      throw new Error('listing path is not a regular file');
+    }
     const listing = JSON.parse(readFileSync(filePath, 'utf8'));
     const repository = validateRepository(listing.repo);
     const response = await fetch(`https://api.github.com/repos/${repository}`, {

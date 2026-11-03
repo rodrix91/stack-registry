@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -218,5 +218,24 @@ test('explicit archived status is persisted when GitHub marks an upstream archiv
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(readFileSync(f.file('one'), 'utf8')).archived, true);
     assert.equal(Object.hasOwn(JSON.parse(readFileSync(f.file('two'), 'utf8')), 'archived'), false);
+  } finally { f.cleanup(); }
+});
+
+test('symlinked listing is rejected before reading outside the catalog or writing valid peers', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    const beforeFirst = readFileSync(f.file('one'), 'utf8');
+    const outside = join(f.cwd, 'external-listing.json');
+    const externalContent = JSON.stringify({ ...listing, repo: 'acme/two', slug: 'two' });
+    writeFileSync(outside, externalContent);
+    unlinkSync(f.file('two'));
+    symlinkSync(outside, f.file('two'));
+    const result = f.run();
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /listing path is not a regular file/);
+    assert.match(result.stderr, /No files changed/);
+    assert.equal(readFileSync(f.file('one'), 'utf8'), beforeFirst);
+    assert.equal(readFileSync(outside, 'utf8'), externalContent);
+    assert.equal(lstatSync(f.file('two')).isSymbolicLink(), true);
   } finally { f.cleanup(); }
 });

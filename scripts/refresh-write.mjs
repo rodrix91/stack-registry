@@ -2,10 +2,10 @@
 // Every replacement is staged and backed up before the first original is changed.
 // A process crash or an unrecoverable filesystem error still needs manual repair.
 import {
-  closeSync, copyFileSync, openSync, renameSync, unlinkSync, writeFileSync,
+  closeSync, copyFileSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 
-const defaultOps = { closeSync, copyFileSync, openSync, renameSync, unlinkSync, writeFileSync };
+const defaultOps = { closeSync, copyFileSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync };
 
 function removeIfPresent(ops, path) {
   try {
@@ -28,6 +28,11 @@ export function commitListingChanges(
     for (const { filePath, content } of changes) {
       if (seen.has(filePath)) throw new Error('duplicate listing destination: ' + filePath);
       seen.add(filePath);
+      // Never replace symlinks or other nonregular destinations through the
+      // lower-level writer, even when it is called without the refresh CLI.
+      if (!ops.lstatSync(filePath).isFile()) {
+        throw new Error('listing destination is not a regular file: ' + filePath);
+      }
       const entry = {
         filePath,
         temporary: filePath + '.tmp-' + suffix,

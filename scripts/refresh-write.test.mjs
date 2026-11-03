@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { commitListingChanges } from './refresh-write.mjs';
@@ -216,5 +216,23 @@ test('backup cleanup warning preserves successful writes', () => {
     assert.equal(messages.length, 1);
     assert.match(messages[0], /Could not remove catalog backup/);
     assert.deepEqual(f.names(), ['one.json', 'two.json', 'two.json.bak-backupwarning']);
+  } finally { f.cleanup(); }
+});
+
+test('a symlinked second destination fails before any original is replaced', () => {
+  const f = fixture();
+  try {
+    const external = join(f.first, '..', 'external.json');
+    writeFileSync(external, '{"secret":"untouched"}\n');
+    unlinkSync(f.second);
+    symlinkSync(external, f.second);
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'symlink' }),
+      /listing destination is not a regular file/,
+    );
+    assert.equal(readFileSync(f.first, 'utf8'), '{"stars":1}\n');
+    assert.equal(readFileSync(external, 'utf8'), '{"secret":"untouched"}\n');
+    assert.equal(lstatSync(f.second).isSymbolicLink(), true);
+    assert.deepEqual(f.names(), ['external.json', 'one.json', 'two.json']);
   } finally { f.cleanup(); }
 });
