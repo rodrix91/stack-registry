@@ -15,7 +15,7 @@ export function liveCatalogProblems(payload) {
   // future value must not be reported as a healthy generated catalog.
   const generated = payload.generated;
   const day = typeof generated === 'string'
-    && /^\\d{4}-\\d{2}-\\d{2}$/.test(generated);
+    && /^\d{4}-\d{2}-\d{2}$/.test(generated);
   const timestamp = day ? Date.parse(generated + 'T00:00:00Z') : NaN;
   if (!Number.isFinite(timestamp)
       || new Date(timestamp).toISOString().slice(0, 10) !== generated
