@@ -58,11 +58,17 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   const entryPattern = new RegExp(
     '<' + entryTag + '(?=[\\s>])[^>]*>([\\s\\S]*?)<\\/' + entryTag + '>', 'g',
   );
+  // Match every child opening, including self-closing <url/> and <sitemap/>.
+  // Otherwise an invalid empty child can hide beside a valid listed entry.
+  const entryOpenings = [...effectiveXml.matchAll(
+    new RegExp('<' + entryTag + '(?=[\\s/>])[^>]*>', 'g'),
+  )].length;
   const entryBodies = [...effectiveXml.matchAll(entryPattern)].map((match) => match[1]);
   const locationCounts = entryBodies.map(
     (body) => [...body.matchAll(/<loc(?=[\\s>])[^>]*>/g)].length,
   );
   if (!entryBodies.length
+    || entryBodies.length !== entryOpenings
     || locationCounts.some((count) => count !== 1)
     || locationCounts.reduce((sum, count) => sum + count, 0) !== rawOpenings) {
     problems.push('sitemap locations must belong to exactly one ' + entryTag + ' entry');
