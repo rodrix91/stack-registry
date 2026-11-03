@@ -2,10 +2,10 @@
 // Every replacement is staged and backed up before the first original is changed.
 // A process crash or an unrecoverable filesystem error still needs manual repair.
 import {
-  closeSync, copyFileSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync,
+  closeSync, copyFileSync, fchmodSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 
-const defaultOps = { closeSync, copyFileSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync };
+const defaultOps = { closeSync, copyFileSync, fchmodSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync };
 
 function removeIfPresent(ops, path) {
   try {
@@ -30,7 +30,8 @@ export function commitListingChanges(
       seen.add(filePath);
       // Never replace symlinks or other nonregular destinations through the
       // lower-level writer, even when it is called without the refresh CLI.
-      if (!ops.lstatSync(filePath).isFile()) {
+      const original = ops.lstatSync(filePath);
+      if (!original.isFile()) {
         throw new Error('listing destination is not a regular file: ' + filePath);
       }
       const entry = {
@@ -44,10 +45,18 @@ export function commitListingChanges(
       entries.push(entry);
       // Exclusive open establishes ownership before writing any bytes. A
       // partially failed write still belongs to this batch and may be cleaned.
-      const temporaryFd = ops.openSync(entry.temporary, 'wx');
+      // Stage with owner-only access from the outset. This prevents a
+      // public-readable window when refreshing a locally private listing.
+      const temporaryFd = ops.openSync(entry.temporary, 'wx', 0o600);
       entry.staged = true;
       try {
         ops.writeFileSync(temporaryFd, content);
+        // rename() installs the temporary inode, including its permissions.
+        // Restore the existing POSIX access bits before replacing the file,
+        // instead of silently changing a 0600 listing to the runner's umask.
+        if (process.platform !== 'win32') {
+          ops.fchmodSync(temporaryFd, original.mode & 0o777);
+        }
       } finally {
         ops.closeSync(temporaryFd);
       }
