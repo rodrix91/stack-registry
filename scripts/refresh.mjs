@@ -18,6 +18,9 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 const changes = [];
 const failures = [];
 const files = readdirSync(directory).filter((file) => file.endsWith('.json')).sort();
+// An empty or partial checkout must not report a successful zero-item refresh.
+// There is no repository metadata to verify when the catalog has no listings.
+if (!files.length) failures.push('listing catalog contains no .json files');
 for (const filename of files) {
   const filePath = join(directory, filename);
   try {
