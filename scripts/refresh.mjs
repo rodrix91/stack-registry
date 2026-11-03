@@ -1,7 +1,7 @@
 // Refresh listing metadata from GitHub. No writes occur if a request/validation fails.
 // Usage: npm run refresh [-- --dry-run] (optional GITHUB_TOKEN for rate limits).
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { updatedListing, validateRepository } from './refresh-core.mjs';
 import { commitListingChanges } from './refresh-write.mjs';
 
@@ -17,10 +17,25 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 
 const changes = [];
 const failures = [];
-const files = readdirSync(directory).filter((file) => file.endsWith('.json')).sort();
-// An empty or partial checkout must not report a successful zero-item refresh.
-// There is no repository metadata to verify when the catalog has no listings.
-if (!files.length) failures.push('listing catalog contains no .json files');
+let files = [];
+try {
+  // Every directory component must be real, not a symlink or junction.
+  // Checking only the final JSON files would still traverse a linked parent
+  // and could read or overwrite listings outside this checkout.
+  for (const component of ['src', dirname(directory), directory]) {
+    const info = lstatSync(component);
+    if (!info.isDirectory() || info.isSymbolicLink()) {
+      throw new Error('linked or non-directory catalog path');
+    }
+  }
+  files = readdirSync(directory).filter((file) => file.endsWith('.json')).sort();
+  // An empty or partial checkout must not report a successful zero-item refresh.
+  if (!files.length) failures.push('listing catalog contains no .json files');
+} catch {
+  // A missing, unreadable, or linked catalog must fail before any HTTP calls
+  // or writes, rather than unexpectedly crashing or following external paths.
+  failures.push('listing catalog directory is missing, unreadable or linked');
+}
 for (const filename of files) {
   const filePath = join(directory, filename);
   try {
