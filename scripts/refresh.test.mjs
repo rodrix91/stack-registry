@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lstatSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -127,6 +127,22 @@ function fixture(routes) {
   });
   return { cwd, file, run, cleanup: () => rmSync(cwd, { recursive: true, force: true }) };
 }
+
+test('empty listing directory fails closed in refresh and dry-run modes', () => {
+  for (const args of [[], ['--dry-run']]) {
+    const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+    try {
+      unlinkSync(f.file('one'));
+      unlinkSync(f.file('two'));
+      const result = f.run(...args);
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /No files changed/);
+      assert.match(result.stderr, /listing catalog contains no \.json files/);
+      assert.doesNotMatch(result.stdout, /Updated 0 of 0|Dry run: 0 of 0/);
+      assert.equal(readdirSync(join(f.cwd, 'src/content/listings')).length, 0);
+    } finally { f.cleanup(); }
+  }
+});
 
 test('dry run previews updates without writing any listing', () => {
   const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
