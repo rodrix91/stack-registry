@@ -8,6 +8,14 @@ export function liveCatalogProblems(payload) {
     return ['live catalog response must be a JSON object'];
   }
   const problems = [];
+  // Public API data has a closed, documented envelope. Unexpected top-level
+  // fields may expose private build notes or accidental debug exports; the
+  // live healthcheck must never report such a response as healthy.
+  const allowedFields = new Set(['name', 'generated', 'count', 'license_note', 'listings']);
+  if (Object.keys(payload).some((key) => !allowedFields.has(key))) {
+    // Do not echo arbitrary field names or values into CI logs.
+    problems.push('live catalog has unexpected top-level fields');
+  }
   if (typeof payload.name !== 'string' || !payload.name.trim()) {
     problems.push('live catalog has no registry name');
   }

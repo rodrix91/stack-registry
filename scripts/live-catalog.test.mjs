@@ -34,6 +34,31 @@ test('non-object, empty, missing and malformed API bodies are unhealthy', () => 
   assert.match(liveCatalogProblems({ ...valid(), name: '' }).join('; '), /registry name/);
 });
 
+test('live public API rejects unexpected top-level metadata without leaking values', () => {
+  const licensed = {
+    ...valid(),
+    license_note: 'Listing metadata; each project has its own license.',
+  };
+  assert.deepEqual(liveCatalogProblems(licensed), []);
+
+  for (const privateValue of [
+    'internal diagnostic notes',
+    'secret-token-should-not-be-in-logs',
+    { draft: true, contact: 'confidential' },
+  ]) {
+    const payload = { ...licensed, private_debug: privateValue };
+    const problems = liveCatalogProblems(payload);
+    assert.match(problems.join('; '), /unexpected top-level fields/);
+    assert.ok(!problems.join('; ').includes('private_debug'));
+    assert.ok(!problems.join('; ').includes(String(privateValue)));
+  }
+  const misleading = { ...valid(), debug_flags: { healthy: true } };
+  assert.match(
+    liveCatalogProblems(misleading).join('; '),
+    /unexpected top-level fields/,
+  );
+});
+
 test('generated date is a real, non-future UTC calendar day', () => {
   for (const generated of ['2024-02-29', '2026-10-29']) {
     assert.deepEqual(liveCatalogProblems({ ...valid(), generated }), [], generated);
