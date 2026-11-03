@@ -11,6 +11,17 @@ export function liveCatalogProblems(payload) {
   if (typeof payload.name !== 'string' || !payload.name.trim()) {
     problems.push('live catalog has no registry name');
   }
+  // The published API includes the UTC build day. A missing, impossible, or
+  // future value must not be reported as a healthy generated catalog.
+  const generated = payload.generated;
+  const day = typeof generated === 'string'
+    && /^\\d{4}-\\d{2}-\\d{2}$/.test(generated);
+  const timestamp = day ? Date.parse(generated + 'T00:00:00Z') : NaN;
+  if (!Number.isFinite(timestamp)
+      || new Date(timestamp).toISOString().slice(0, 10) !== generated
+      || generated > new Date().toISOString().slice(0, 10)) {
+    problems.push('live catalog generated must be a real, non-future YYYY-MM-DD UTC date');
+  }
   if (!Number.isSafeInteger(payload.count) || payload.count < 1) {
     problems.push('live catalog count must be a positive safe integer');
   }
