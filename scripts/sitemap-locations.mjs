@@ -28,6 +28,19 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
       || effectiveXml.includes('<![CDATA[') || effectiveXml.includes(']]>')) {
     problems.push('sitemap has malformed XML comment or CDATA markup');
   }
+  // XML permits exactly one document root. The anchored beginning/end checks
+  // alone could accept two sibling roots, or one root nested inside another.
+  // Check only actual element markup: comments and CDATA were removed above.
+  const rootOpenings = [...effectiveXml.matchAll(
+    new RegExp('<' + rootTag + '(?=[\\s>])[^>]*>', 'g'),
+  )].length;
+  const rootClosings = [...effectiveXml.matchAll(
+    new RegExp('</' + rootTag + '>', 'g'),
+  )].length;
+  if (rootOpenings !== 1 || rootClosings !== 1) {
+    problems.push('sitemap must have exactly one ' + rootTag + ' root element');
+  }
+
   const rawOpenings = [...effectiveXml.matchAll(/<loc(?=[\s>])[^>]*>/g)].length;
   const entries = [...effectiveXml.matchAll(/<loc(?=[\s>])[^>]*>\s*([^<]*?)\s*<\/loc>/g)];
   if (!entries.length) problems.push('sitemap has no <loc> entries');

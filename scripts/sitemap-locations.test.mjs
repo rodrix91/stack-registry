@@ -47,6 +47,37 @@ test('a root name appearing inside a comment does not make another root valid', 
   assert.match(report.problems.join(' '), /expected urlset root/);
 });
 
+test('rejects repeated or nested XML roots without counting comments and CDATA', () => {
+  for (const [kind, valid, extraLocation] of [
+    ['urlset', urls(['https://stack.example/']), 'https://stack.example/second/'],
+    ['sitemapindex', index(['https://stack.example/sitemap-0.xml']), 'https://stack.example/sitemap-1.xml'],
+  ]) {
+    // Both documents begin with the right root and end with its closing tag,
+    // so the former start/end-only validator accepted their location entries.
+    const siblings = valid.replace(
+      '</' + kind + '>',
+      '</' + kind + '><' + kind + '><loc>' + extraLocation + '</loc></' + kind + '>',
+    );
+    const nested = valid.replace(
+      '</' + kind + '>',
+      '<' + kind + '></' + kind + '></' + kind + '>',
+    );
+    for (const malformed of [siblings, nested]) {
+      const result = inspectSitemapLocations(malformed, base, kind);
+      assert.match(result.problems.join(' '), /exactly one .* root element/, kind);
+    }
+
+    // Markup-like characters inside comments and CDATA are *not* XML roots.
+    for (const safeMarkup of [
+      '<!-- <' + kind + '></' + kind + '> -->',
+      '<![CDATA[<' + kind + '></' + kind + '>]]>',
+    ]) {
+      const harmless = valid.replace('</' + kind + '>', safeMarkup + '</' + kind + '>');
+      assert.deepEqual(inspectSitemapLocations(harmless, base, kind).problems, [], kind);
+    }
+  }
+});
+
 test('rejects empty sitemap indexes and page files instead of reporting healthy XML', () => {
   assert.match(inspectSitemapLocations(index([]), base, 'sitemapindex').problems.join(' '), /no <loc>/);
   assert.match(inspectSitemapLocations(urls([]), base, 'urlset').problems.join(' '), /no <loc>/);
