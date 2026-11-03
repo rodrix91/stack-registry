@@ -172,6 +172,31 @@ test('ignores fake commented locations next to real entries', () => {
   });
 });
 
+test('comment or CDATA removal cannot fabricate loc element names', () => {
+  for (const inserted of ['<!-- text -->', '<![CDATA[ignored]]>']) {
+    const fakeOpening = '<?xml version="1.0"?><urlset><url><lo'
+      + inserted + 'c>https://stack.example/fabricated/</loc></url></urlset>';
+    const result = inspectSitemapLocations(fakeOpening, base, 'urlset');
+    assert.deepEqual(result.paths, [], 'never index a tag assembled across ' + inserted);
+    assert.match(result.problems.join(' '), /no <loc>/);
+
+    const fakeClosing = '<?xml version="1.0"?><urlset><url>'
+      + '<loc>https://stack.example/fabricated/</lo'
+      + inserted + 'c></url></urlset>';
+    const closingResult = inspectSitemapLocations(fakeClosing, base, 'urlset');
+    assert.deepEqual(closingResult.paths, []);
+    assert.match(closingResult.problems.join(' '), /incomplete <loc>/);
+  }
+
+  // Real locations are unaffected by adjacent comments or CDATA nodes.
+  const valid = urls(['https://stack.example/']).replace(
+    '<url>', '<url><!-- metadata --><![CDATA[ignored text]]>',
+  );
+  assert.deepEqual(inspectSitemapLocations(valid, base, 'urlset'), {
+    paths: ['/'], problems: [],
+  });
+});
+
 test('rejects malformed XML comment/CDATA instead of reading disguised locs', () => {
   for (const bad of [
     '<?xml version="1.0"?><urlset><url><loc>https://stack.example/</loc></url><!-- broken</urlset>',

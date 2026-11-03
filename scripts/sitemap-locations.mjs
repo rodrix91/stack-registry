@@ -21,9 +21,12 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   // XML comments and CDATA are not element nodes. Never let text such as
   // <!-- <loc>https://site.example/fake/</loc> --> fabricate a sitemap URL
   // or inflate a valid sitemap's location count.
+  // Replace non-element regions with a separator, not an empty string.
+  // Removing them entirely could splice <lo<!-- text -->c> into a fabricated
+  // <loc> element even though the original XML contained no such tag.
   const effectiveXml = xml
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, ' ');
   if (effectiveXml.includes('<!--') || effectiveXml.includes('-->')
       || effectiveXml.includes('<![CDATA[') || effectiveXml.includes(']]>')) {
     problems.push('sitemap has malformed XML comment or CDATA markup');
