@@ -50,6 +50,36 @@ test('PR abbreviation does not recommend unrelated productivity listings', () =>
   assert.deepEqual(findStack('PR', [catalog[1]]), []);
 });
 
+test('mixed goals require every short technical abbreviation as a complete token', () => {
+  const catalog = [
+    listing('popular-workflows', 'automation', ['workflow'], 'Automation for teams', 9000000),
+    listing('pr-workflows', 'automation', ['pr', 'workflow'], 'Pull request automation', 40),
+    listing('generic-design', 'design', ['react'], 'React design components', 8000000),
+    listing('ui-design', 'design', ['ui', 'react'], 'UI components for React', 25),
+    listing('ai-only', 'automation', ['ai', 'workflow'], 'AI workflows', 5000),
+    listing('ui-only', 'design', ['ui'], 'UI design', 5000),
+    listing('ai-ui', 'design', ['ai', 'ui'], 'AI-assisted UI components', 5),
+  ];
+  assert.deepEqual(
+    findStack('PR workflow', catalog).map((item) => item.slug), ['pr-workflows'],
+  );
+  // The finder still makes broad recommendations for longer goal words,
+  // but every result must actually include the explicit UI abbreviation.
+  assert.deepEqual(
+    findStack('UI react', catalog).map((item) => item.slug),
+    ['ui-design', 'ui-only', 'ai-ui'],
+  );
+  assert.deepEqual(
+    findStack('AI UI', catalog).map((item) => item.slug), ['ai-ui'],
+  );
+  assert.deepEqual(
+    findStack('PR workflow', [catalog[0]]), [],
+  );
+  // The broad recommendation behavior is unchanged for ordinary longer words.
+  assert.deepEqual(findStack('workflow', [catalog[0]]).map((item) => item.slug),
+    ['popular-workflows']);
+});
+
 test('short finder terms require complete tags or descriptive words', () => {
   const unrelated = [
     listing('productivity-portal', 'productivity', ['productivity'], 'Paid Google tools', 1000),
