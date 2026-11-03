@@ -49,6 +49,23 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   if (!entries.length) problems.push('sitemap has no <loc> entries');
   if (rawOpenings !== entries.length) problems.push('sitemap has an incomplete <loc> element');
 
+  // A well-formed sitemap associates exactly one <loc> with each <url> or
+  // <sitemap> entry. Counting free-floating <loc> tags alone could mark a
+  // malformed sitemap healthy even when a crawler cannot use those entries.
+  const entryTag = rootTag === 'sitemapindex' ? 'sitemap' : 'url';
+  const entryPattern = new RegExp(
+    '<' + entryTag + '(?=[\\s>])[^>]*>([\\s\\S]*?)<\\/' + entryTag + '>', 'g',
+  );
+  const entryBodies = [...effectiveXml.matchAll(entryPattern)].map((match) => match[1]);
+  const locationCounts = entryBodies.map(
+    (body) => [...body.matchAll(/<loc(?=[\\s>])[^>]*>/g)].length,
+  );
+  if (!entryBodies.length
+    || locationCounts.some((count) => count !== 1)
+    || locationCounts.reduce((sum, count) => sum + count, 0) !== rawOpenings) {
+    problems.push('sitemap locations must belong to exactly one ' + entryTag + ' entry');
+  }
+
   const origin = new URL(baseUrl).origin;
   const seen = new Set();
   for (const [index, match] of entries.entries()) {

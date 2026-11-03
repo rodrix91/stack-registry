@@ -78,6 +78,42 @@ test('rejects repeated or nested XML roots without counting comments and CDATA',
   }
 });
 
+test('rejects orphan or duplicate loc entries outside the expected XML entry structure', () => {
+  const loneUrlLoc = '<?xml version="1.0"?><urlset><loc>https://stack.example/</loc></urlset>';
+  const loneIndexLoc = '<?xml version="1.0"?><sitemapindex><loc>https://stack.example/sitemap-0.xml</loc></sitemapindex>';
+  for (const [xml, kind] of [
+    [loneUrlLoc, 'urlset'],
+    [loneIndexLoc, 'sitemapindex'],
+  ]) {
+    const result = inspectSitemapLocations(xml, base, kind);
+    assert.match(result.problems.join(' '), /locations must belong to exactly one/);
+  }
+
+  const duplicateInEntry = urls(['https://stack.example/']).replace(
+    '</url>', '<loc>https://stack.example/second/</loc></url>',
+  );
+  assert.match(
+    inspectSitemapLocations(duplicateInEntry, base, 'urlset').problems.join(' '),
+    /locations must belong to exactly one url entry/,
+  );
+
+  const orphanAfterEntry = index(['https://stack.example/sitemap-0.xml']).replace(
+    '</sitemapindex>', '<loc>https://stack.example/orphan.xml</loc></sitemapindex>',
+  );
+  assert.match(
+    inspectSitemapLocations(orphanAfterEntry, base, 'sitemapindex').problems.join(' '),
+    /locations must belong to exactly one sitemap entry/,
+  );
+
+  // Optional XML metadata inside an otherwise valid entry stays supported.
+  const withLastmod = urls(['https://stack.example/']).replace(
+    '</url>', '<lastmod>2026-11-03</lastmod></url>',
+  );
+  assert.deepEqual(inspectSitemapLocations(withLastmod, base, 'urlset'), {
+    paths: ['/'], problems: [],
+  });
+});
+
 test('rejects empty sitemap indexes and page files instead of reporting healthy XML', () => {
   assert.match(inspectSitemapLocations(index([]), base, 'sitemapindex').problems.join(' '), /no <loc>/);
   assert.match(inspectSitemapLocations(urls([]), base, 'urlset').problems.join(' '), /no <loc>/);
