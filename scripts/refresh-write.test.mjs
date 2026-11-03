@@ -236,3 +236,53 @@ test('a symlinked second destination fails before any original is replaced', () 
     assert.deepEqual(f.names(), ['external.json', 'one.json', 'two.json']);
   } finally { f.cleanup(); }
 });
+
+test('atomic replacement preserves original POSIX modes and keeps staged bytes private', {
+  skip: process.platform === 'win32',
+}, () => {
+  const f = fixture();
+  try {
+    fs.chmodSync(f.first, 0o600);
+    fs.chmodSync(f.second, 0o640);
+    const stagedModes = [];
+    const ops = {
+      ...fs,
+      writeFileSync(fd, content) {
+        stagedModes.push(fs.fstatSync(fd).mode & 0o777);
+        fs.writeFileSync(fd, content);
+      },
+    };
+    assert.equal(commitListingChanges(f.changes, { suffix: 'modes', ops }), 2);
+    assert.deepEqual(stagedModes, [0o600, 0o600]);
+    assert.equal(fs.statSync(f.first).mode & 0o777, 0o600);
+    assert.equal(fs.statSync(f.second).mode & 0o777, 0o640);
+    assert.deepEqual(f.contents(), ['{"stars":10}\n', '{"stars":20}\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
+test('permission-copy failure cleans stages and leaves originals and their modes intact', {
+  skip: process.platform === 'win32',
+}, () => {
+  const f = fixture();
+  try {
+    fs.chmodSync(f.first, 0o600);
+    fs.chmodSync(f.second, 0o640);
+    let applied = 0;
+    const ops = {
+      ...fs,
+      fchmodSync(fd, mode) {
+        if (++applied === 2) throw new Error('synthetic permission preservation failure');
+        return fs.fchmodSync(fd, mode);
+      },
+    };
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'chmodfail', ops }),
+      /synthetic permission preservation failure/,
+    );
+    assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+    assert.equal(fs.statSync(f.first).mode & 0o777, 0o600);
+    assert.equal(fs.statSync(f.second).mode & 0o777, 0o640);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
