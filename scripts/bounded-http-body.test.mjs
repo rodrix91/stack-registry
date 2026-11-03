@@ -40,6 +40,43 @@ test('bounded HTTP reader checks received bytes, not untrusted length headers', 
   );
 });
 
+test('malformed UTF-8 is a transport validation failure, never replacement text', async () => {
+  for (const parts of [
+    [[0x41, 0xc3], [0x28]], // invalid continuation across chunks
+    [[0xe2, 0x82]],          // truncated multibyte code point at EOF
+    [[0xc0, 0xaf]],          // overlong encoding
+    [[0xff]],                // byte forbidden by UTF-8
+  ]) {
+    await assert.rejects(
+      boundedResponseText(chunks(...parts), 32),
+      (error) => error instanceof TypeError
+        && error.code === 'INVALID_UTF8'
+        && /invalid UTF-8/.test(error.message),
+      JSON.stringify(parts),
+    );
+  }
+  // A correctly encoded U+FFFD is legitimate text and must remain accepted.
+  assert.equal(await boundedResponseText(chunks([0xef], [0xbf, 0xbd]), 3), '�');
+});
+
+test('invalid UTF-8 cancels the stream before reading unrelated later data', async () => {
+  let cancelled = false;
+  let reads = 0;
+  const response = new Response(new ReadableStream({
+    pull(controller) {
+      reads += 1;
+      if (reads === 1) controller.enqueue(Uint8Array.of(0xff));
+      else controller.enqueue(Uint8Array.of(65));
+    },
+    cancel() { cancelled = true; },
+  }));
+  await assert.rejects(
+    boundedResponseText(response, 8),
+    (error) => error.code === 'INVALID_UTF8',
+  );
+  assert.equal(cancelled, true);
+});
+
 test('bounded HTTP reader handles empty bodies and rejects invalid limits', async () => {
   assert.equal(await boundedResponseText(new Response(null)), '');
   for (const limit of [0, -1, Infinity, NaN, 2.5, '4']) {

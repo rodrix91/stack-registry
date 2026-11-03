@@ -11,18 +11,29 @@ export async function boundedResponseText(response, maxBytes = MAX_HTTP_BODY_BYT
 
   let bytes = 0;
   let body = '';
-  const decoder = new TextDecoder('utf-8');
+  // A replacement character could hide transport corruption in HTML, XML
+  // or JSON while making the healthcheck report the response as healthy.
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const decode = (value, options) => {
+    try {
+      return decoder.decode(value, options);
+    } catch (cause) {
+      const error = new TypeError('HTTP body contains invalid UTF-8', { cause });
+      error.code = 'INVALID_UTF8';
+      throw error;
+    }
+  };
   try {
     while (true) {
       const { value, done } = await reader.read();
-      if (done) return body + decoder.decode();
+      if (done) return body + decode();
       bytes += value.byteLength;
       if (bytes > maxBytes) {
         const error = new RangeError('HTTP body exceeds the configured byte limit');
         error.code = 'BODY_TOO_LARGE';
         throw error;
       }
-      body += decoder.decode(value, { stream: true });
+      body += decode(value, { stream: true });
     }
   } finally {
     // In an oversized response, stop the remote stream rather than fetching
