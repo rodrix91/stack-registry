@@ -286,3 +286,32 @@ test('permission-copy failure cleans stages and leaves originals and their modes
     assert.deepEqual(f.names(), ['one.json', 'two.json']);
   } finally { f.cleanup(); }
 });
+
+test('backup reservation is owner-only before original bytes are copied', {
+  skip: process.platform === 'win32',
+}, () => {
+  const f = fixture();
+  try {
+    fs.chmodSync(f.first, 0o600);
+    fs.chmodSync(f.second, 0o640);
+    const originalModes = [0o600, 0o640];
+    const reservedModes = [];
+    const ops = {
+      ...fs,
+      copyFileSync(source, target) {
+        // Check at the exact point when copyFileSync is about to copy bytes,
+        // before it has an opportunity to apply the source's final mode.
+        reservedModes.push(fs.statSync(target).mode & 0o777);
+        return fs.copyFileSync(source, target);
+      },
+    };
+    assert.equal(commitListingChanges(f.changes, { suffix: 'backupmodes', ops }), 2);
+    assert.deepEqual(reservedModes, [0o600, 0o600]);
+    assert.deepEqual(originalModes, [
+      fs.statSync(f.first).mode & 0o777,
+      fs.statSync(f.second).mode & 0o777,
+    ]);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+    assert.deepEqual(f.contents(), ['{"stars":10}\n', '{"stars":20}\n']);
+  } finally { f.cleanup(); }
+});
