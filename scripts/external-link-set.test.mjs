@@ -112,3 +112,37 @@ test('valid original HTTP links retain normal paths, percent encoding and fragme
   assert.equal(links.size, 4);
   assert.equal(links.exceeded, false);
 });
+
+test('equivalent HTTP URLs share one slot after strict raw-link validation', () => {
+  const links = createExternalLinkSet(2);
+  assert.equal(links.add('HTTP://EXAMPLE.ORG:80/docs#top'), true);
+  assert.equal(links.add('http://example.org/docs#other'), true);
+  assert.equal(links.add('http://example.org:80/docs'), true);
+  assert.equal(links.add('https://DOCS.EXAMPLE.ORG:443/page?lang=en#start'), true);
+  assert.equal(links.add('https://docs.example.org/page?lang=en#end'), true);
+  assert.equal(links.size, 2);
+  assert.equal(links.exceeded, false);
+  assert.deepEqual(links.urls, [
+    'http://example.org/docs',
+    'https://docs.example.org/page?lang=en',
+  ]);
+
+  // Query parameters and schemes are part of the HTTP request identity.
+  assert.equal(links.add('https://docs.example.org/page?lang=es'), false);
+  assert.equal(links.exceeded, true);
+  assert.equal(links.add('https://docs.example.org/page?lang=en#retry'), true);
+  assert.equal(links.size, 2);
+});
+
+test('canonicalization cannot bypass malformed URL and credential checks', () => {
+  const links = createExternalLinkSet(1);
+  for (const url of [
+    'HTTP:///example.org/path',
+    'http://user:secret@EXAMPLE.ORG:80/path',
+    'https://example.org\\unsafe',
+  ]) {
+    assert.throws(() => links.add(url), TypeError);
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.exceeded, false);
+});
