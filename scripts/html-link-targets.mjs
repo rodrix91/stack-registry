@@ -103,6 +103,7 @@ export function htmlLinkTargets(html) {
     let closed = false;
     let selfClosing = false;
     const tagLinks = [];
+    let inputType = null;
     while (cursor < html.length) {
       while (/\s/.test(html[cursor] ?? '') && cursor < html.length) cursor++;
       if (html[cursor] === '>') { cursor++; closed = true; break; }
@@ -132,13 +133,19 @@ export function htmlLinkTargets(html) {
         while (cursor < html.length && !/[\s>]/.test(html[cursor])) cursor++;
         value = html.slice(valueStart, cursor);
       }
+      // In HTML, only <input type=image> loads a resource from src.
+      // The type attribute can appear after src, so defer emission until
+      // the entire opening tag has been parsed.
+      if (tag === 'input' && key === 'type' && inputType === null) {
+        inputType = value.trim().toLowerCase();
+      }
       if (value && (
         (key === 'href' && HREF_TAGS.has(tag))
         || (key === 'src' && SRC_TAGS.has(tag))
       )) tagLinks.push(decodeAttributeEntities(value));
     }
     position = cursor;
-    if (closed) links.push(...tagLinks);
+    if (closed && (tag !== 'input' || inputType === 'image')) links.push(...tagLinks);
     if (closed && !selfClosing && RAW_TEXT_TAGS.has(tag)) rawText = tag;
   }
   return links;
