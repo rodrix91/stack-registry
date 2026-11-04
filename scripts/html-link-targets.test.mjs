@@ -204,3 +204,37 @@ test('semicolon-free aliases match only their allowed HTML named spellings', () 
     '/no&AMP=1',
   ]);
 });
+
+test('nonfunctional href and src attributes do not create fabricated HTTP targets', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <div href="/not-a-link/" src="/not-an-image/"></div>
+    <span href="/wrong/" src="/wrong.png">Not a resource</span>
+    <p src="/wrong.txt" href="/wrong-page">Text</p>
+    <meta href="/wrong/" src="/wrong.ico">
+    <img href="/wrong/" src="/real-image.png">
+    <a src="/wrong.js" href="/real-link/">Real navigation</a>
+    <script href="/wrong/" src="/real.js"></script>
+    <link src="/wrong.js" href="/real.css">
+  `), [
+    '/real-image.png', '/real-link/', '/real.js', '/real.css',
+  ]);
+});
+
+test('HTML and SVG elements with actual href or src keep their live targets', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <base href="/base/">
+    <area href="/map/">
+    <iframe src="/frame/"></iframe>
+    <audio src="/sound.mp3"></audio>
+    <video src="/movie.mp4"></video>
+    <source src="/fallback.webm">
+    <track src="/captions.vtt">
+    <embed src="/document.pdf">
+    <input type="image" src="/submit.png">
+    <svg><use href="/icons.svg#check"></use><image href="/diagram.svg"></image></svg>
+  `), [
+    '/base/', '/map/', '/frame/', '/sound.mp3', '/movie.mp4',
+    '/fallback.webm', '/captions.vtt', '/document.pdf', '/submit.png',
+    '/icons.svg#check', '/diagram.svg',
+  ]);
+});
