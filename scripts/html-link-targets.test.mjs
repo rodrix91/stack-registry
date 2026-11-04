@@ -82,7 +82,37 @@ test('unknown and malformed references are not invented or decoded twice', () =>
     '/a&unknown;raw',
     '/a&apos',
     '/a&#35;anchor',
-    '/a&#xD800;invalid',
-    '/a&#x110000;invalid',
+    '/a\ufffdinvalid',
+    '/a\ufffdinvalid',
+  ]);
+});
+
+test('invalid HTML numeric references use the browser replacement character', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href='/null&#0;'>Null</a>
+    <a href='/surrogate&#xD800;'>Surrogate</a>
+    <a href='/out-of-range&#x110000;'>Out of range</a>
+    <a href='/enormous&#999999999999999999999999;'>Huge</a>
+    <a href='/no-digits&#x;'>Not numeric</a>
+  `), [
+    '/null\uFFFD',
+    '/surrogate\uFFFD',
+    '/out-of-range\uFFFD',
+    '/enormous\uFFFD',
+    '/no-digits&#x;',
+  ]);
+});
+
+test('legacy C1 numeric HTML references match Windows-1252 browser decoding', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href='/price&#128;today'>Euro</a>
+    <a href='/mark&#x99;rights'>Trademark</a>
+    <a href='/name&#159;'>Latin Y diaeresis</a>
+    <a href='/unmapped&#x81;'>Unmapped control</a>
+  `), [
+    '/price€today',
+    '/mark™rights',
+    '/nameŸ',
+    '/unmapped\u0081',
   ]);
 });
