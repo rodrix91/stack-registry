@@ -3,7 +3,8 @@
 const RAW_TEXT_TAGS = new Set(['script', 'style', 'textarea', 'title', 'template']);
 // Attribute spelling alone does not make a URL navigable: a <div href> or
  // <span src> is inert and must not introduce bogus healthcheck targets.
-const HREF_TAGS = new Set(['a', 'area', 'link', 'use', 'image']);
+const HREF_TAGS = new Set(['a', 'area', 'link', 'use', 'image', 'feimage']);
+const SVG_XLINK_TAGS = new Set(['use', 'image', 'feimage']);
 const SRC_TAGS = new Set([
   'img', 'script', 'iframe', 'frame', 'audio', 'video', 'source', 'track',
   'embed', 'input',
@@ -149,6 +150,11 @@ function scanHtmlLinkTargets(html) {
       if (value && (
         (key === 'href' && HREF_TAGS.has(tag))
         || (key === 'src' && SRC_TAGS.has(tag))
+        // SVG 1.1 references remain valid for image/use/filter image elements.
+        || (key === 'xlink:href' && SVG_XLINK_TAGS.has(tag))
+        // These resources load without an href/src attribute.
+        || (key === 'poster' && tag === 'video')
+        || (key === 'data' && tag === 'object')
       )) tagLinks.push(decodeAttributeEntities(value));
     }
     position = cursor;
