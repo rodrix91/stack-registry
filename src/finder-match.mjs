@@ -38,6 +38,24 @@ export function findStack(goal, listings, limit = 5) {
   // catalog or invalid limit, making bad caller input appear successful.
   if (!Array.isArray(listings)) throw new TypeError('Finder catalog is not an array');
   if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Invalid finder limit');
+  // Validate the complete input before treating an empty goal as a no-op.
+  // Otherwise an invalid or archived record can evade validation whenever
+  // the caller submits an empty/stop-word-only goal.
+  const active = listings.filter((listing) => {
+    if (!listing || typeof listing !== 'object' || Array.isArray(listing)
+      || (listing.archived !== undefined && typeof listing.archived !== 'boolean')
+      || typeof listing.slug !== 'string'
+      || typeof listing.name !== 'string'
+      || typeof listing.description !== 'string'
+      || typeof listing.category !== 'string'
+      || !Array.isArray(listing.tags)
+      || !listing.tags.every((tag) => typeof tag === 'string')
+      || !Number.isSafeInteger(listing.stars)
+      || listing.stars < 0) {
+      throw new TypeError('Finder catalog contains invalid listing metadata');
+    }
+    return listing.archived !== true;
+  });
   const words = finderWords(goal);
   if (!words.length) return [];
   // Short technical terms are explicit constraints even when combined with
@@ -56,29 +74,7 @@ export function findStack(goal, listings, limit = 5) {
       ))
     ))).map(([category]) => category));
 
-  // Validate the archive flag before filtering. A string like "false" is
-  // truthy in JavaScript and would otherwise silently hide an active tool;
-  // a malformed falsey value could instead appear as a recommendation.
-  const active = listings.filter((listing) => {
-    if (!listing || typeof listing !== 'object' || Array.isArray(listing)
-      || (listing.archived !== undefined && typeof listing.archived !== 'boolean')) {
-      throw new TypeError('Finder catalog contains invalid listing metadata');
-    }
-    return listing.archived !== true;
-  });
   const scored = active.map((listing) => {
-    if (
-      typeof listing.slug !== 'string'
-      || typeof listing.name !== 'string'
-      || typeof listing.description !== 'string'
-      || typeof listing.category !== 'string'
-      || !Array.isArray(listing.tags)
-      || !listing.tags.every((tag) => typeof tag === 'string')
-      || !Number.isSafeInteger(listing.stars)
-      || listing.stars < 0
-    ) {
-      throw new TypeError('Finder catalog contains invalid listing metadata');
-    }
     const haystack = normalize(listing.name + ' ' + listing.description);
     const tags = listing.tags.map(normalize);
     // Short technical terms must match complete tokens, not fragments:
