@@ -3,7 +3,7 @@
 const RAW_TEXT_TAGS = new Set(['script', 'style', 'textarea', 'title', 'template']);
 // Attribute spelling alone does not make a URL navigable: a <div href> or
  // <span src> is inert and must not introduce bogus healthcheck targets.
-const HREF_TAGS = new Set(['a', 'area', 'link', 'base', 'use', 'image']);
+const HREF_TAGS = new Set(['a', 'area', 'link', 'use', 'image']);
 const SRC_TAGS = new Set([
   'img', 'script', 'iframe', 'frame', 'audio', 'video', 'source', 'track',
   'embed', 'input',
@@ -64,9 +64,10 @@ function decodeAttributeEntities(text) {
     });
 }
 
-export function htmlLinkTargets(html) {
+function scanHtmlLinkTargets(html) {
   if (typeof html !== 'string') throw new TypeError('HTML document must be a string');
   const links = [];
+  let baseHref = null;
   let position = 0;
   let rawText = null;
   while (position < html.length) {
@@ -103,6 +104,7 @@ export function htmlLinkTargets(html) {
     let closed = false;
     let selfClosing = false;
     const tagLinks = [];
+    let tagBaseHref = null;
     let inputType = null;
     while (cursor < html.length) {
       while (/\s/.test(html[cursor] ?? '') && cursor < html.length) cursor++;
@@ -139,14 +141,49 @@ export function htmlLinkTargets(html) {
       if (tag === 'input' && key === 'type' && inputType === null) {
         inputType = decodeAttributeEntities(value).trim().toLowerCase();
       }
+      // HTML uses the first <base href>, even when empty. A base element
+      // changes URL resolution but is not itself a resource to fetch.
+      if (tag === 'base' && key === 'href' && tagBaseHref === null) {
+        tagBaseHref = decodeAttributeEntities(value);
+      }
       if (value && (
         (key === 'href' && HREF_TAGS.has(tag))
         || (key === 'src' && SRC_TAGS.has(tag))
       )) tagLinks.push(decodeAttributeEntities(value));
     }
     position = cursor;
+    if (closed && tag === 'base' && baseHref === null && tagBaseHref !== null) {
+      baseHref = tagBaseHref;
+    }
     if (closed && (tag !== 'input' || inputType === 'image')) links.push(...tagLinks);
     if (closed && !selfClosing && RAW_TEXT_TAGS.has(tag)) rawText = tag;
   }
-  return links;
+  return { links, baseHref };
+}
+
+export function htmlLinkTargets(html) {
+  return scanHtmlLinkTargets(html).links;
+}
+
+export function htmlDocumentLinks(html) {
+  return scanHtmlLinkTargets(html);
+}
+
+export function resolveHtmlDocumentBase(documentUrl, baseHref) {
+  const document = new URL(documentUrl);
+  if (baseHref === null) return document.href;
+  if (typeof baseHref !== 'string'
+      || /[\u0000-\u0020\u007f-\u009f\\]/u.test(baseHref)
+      || /[\uD800-\uDFFF]/u.test(baseHref)
+      || (/^https?:/i.test(baseHref) && !/^https?:\/\/[^/?#\\]+/i.test(baseHref))
+      || (baseHref.startsWith('//') && !/^\/\/[^/?#\\]+/.test(baseHref))) {
+    throw new TypeError('document base must be a safe HTTP(S) URL reference');
+  }
+  let base;
+  try { base = new URL(baseHref, document); }
+  catch { throw new TypeError('document base must be a safe HTTP(S) URL reference'); }
+  if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password) {
+    throw new TypeError('document base must be a safe HTTP(S) URL reference');
+  }
+  return base.href;
 }
