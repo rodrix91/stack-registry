@@ -5,14 +5,25 @@ const HTML_ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
 const OPEN_TAG = /<([a-z][\w:-]*)(?=[\s/>])/iy;
 
 function decodeAttributeEntities(text) {
-  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt);/gi, (match, entity) => {
-    if (entity[0] !== '#') return HTML_ENTITIES[entity.toLowerCase()] ?? match;
-    const codepoint = entity[1]?.toLowerCase() === 'x'
-      ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10);
-    return Number.isInteger(codepoint) && codepoint > 0 && codepoint <= 0x10ffff
-      && !(codepoint >= 0xd800 && codepoint <= 0xdfff)
-      ? String.fromCodePoint(codepoint) : match;
-  });
+  // HTML accepts numeric character references without a trailing semicolon.
+  // Some legacy named references also permit it, except when the following
+  // character is a letter, digit or '=' inside an attribute. Without this
+  // distinction the crawler checks a different URL from the browser.
+  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt)(;?)/gi,
+    (match, entity, semicolon, offset) => {
+      if (entity[0] !== '#') {
+        if (!semicolon && (entity.toLowerCase() === 'apos'
+          || /[a-z0-9=]/i.test(text[offset + match.length] ?? ''))) {
+          return match;
+        }
+        return HTML_ENTITIES[entity.toLowerCase()] ?? match;
+      }
+      const codepoint = entity[1]?.toLowerCase() === 'x'
+        ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10);
+      return Number.isInteger(codepoint) && codepoint > 0 && codepoint <= 0x10ffff
+        && !(codepoint >= 0xd800 && codepoint <= 0xdfff)
+        ? String.fromCodePoint(codepoint) : match;
+    });
 }
 
 export function htmlLinkTargets(html) {
