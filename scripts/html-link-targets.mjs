@@ -136,6 +136,9 @@ function scanHtmlLinkTargets(html) {
     const tagLinks = [];
     let tagBaseHref = null;
     let inputType = null;
+    // Browsers keep the first occurrence of each attribute name. Repeated
+    // href/src/srcset values must not become fabricated crawl targets.
+    const seenAttributes = new Set();
     while (cursor < html.length) {
       while (/\s/.test(html[cursor] ?? '') && cursor < html.length) cursor++;
       if (html[cursor] === '>') { cursor++; closed = true; break; }
@@ -149,8 +152,14 @@ function scanHtmlLinkTargets(html) {
       while (cursor < html.length && !/[\s=/>]/.test(html[cursor])) cursor++;
       if (keyStart === cursor) { cursor++; continue; }
       const key = html.slice(keyStart, cursor).toLowerCase();
+      const repeated = seenAttributes.has(key);
+      seenAttributes.add(key);
       while (cursor < html.length && /\s/.test(html[cursor])) cursor++;
-      if (html[cursor] !== '=') continue;
+      if (html[cursor] !== '=') {
+        // A valueless first <base href> is still the first base URL.
+        if (!repeated && tag === 'base' && key === 'href' && tagBaseHref === null) tagBaseHref = '';
+        continue;
+      }
       cursor++;
       while (cursor < html.length && /\s/.test(html[cursor])) cursor++;
       let value = '';
@@ -165,6 +174,9 @@ function scanHtmlLinkTargets(html) {
         while (cursor < html.length && !/[\s>]/.test(html[cursor])) cursor++;
         value = html.slice(valueStart, cursor);
       }
+      // Ignore all repeated attributes, including mixed-case spellings.
+      // Consume the value above so parsing remains aligned with the tag.
+      if (repeated) continue;
       // In HTML, only <input type=image> loads a resource from src.
       // The type attribute can appear after src, so defer emission until
       // the entire opening tag has been parsed.

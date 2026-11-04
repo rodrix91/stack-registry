@@ -405,3 +405,30 @@ test('responsive srcset decodes HTML references and ignores inert lookalikes', (
     'https://cdn.example.test/photo.webp',
   ]);
 });
+
+test('duplicate URL attributes honor first value regardless of spelling or casing', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href="/chosen/" HREF="/phantom/">Chosen</a>
+    <img SRC="/first.png" src="/ghost.png" srcset="/small.webp 1x" SRCSET="/wrong.webp 2x">
+    <source srcset="/source.webp 1x" srcset="/hidden.webp 2x">
+    <input type="image" TYPE="text" src="/image-button.png" SRC="/wrong-button.png">
+    <video poster="/cover.webp" POSTER="/fake-cover.webp"></video>
+    <object data="/manual.pdf" DATA="/phantom.pdf"></object>
+  `), [
+    '/chosen/', '/first.png', '/small.webp', '/source.webp',
+    '/image-button.png', '/cover.webp', '/manual.pdf',
+  ]);
+});
+
+test('valueless first attributes shadow duplicates and first base href wins', () => {
+  const parsed = htmlDocumentLinks(`
+    <base href href="https://wrong.example/">
+    <a href href="/phantom/">Not a link</a>
+    <img src src="/not-loaded.png">
+    <input type type="image" src="/not-image-type.png">
+    <a href="/actual/" HREF="/incorrect/">Real link</a>
+  `);
+  assert.deepEqual(parsed, { baseHref: '', links: ['/actual/'] });
+  assert.equal(resolveHtmlDocumentBase('https://registry.example.test/docs/', parsed.baseHref),
+    'https://registry.example.test/docs/');
+});
