@@ -365,7 +365,7 @@ test('XML-escaped query strings remain forbidden after entity decoding', () => {
 
 test('rejects XML 1.0 forbidden characters in metadata, whitespace and comments', () => {
   const valid = urls(['https://stack.example/']);
-  for (const forbidden of ['\\u0000', '\\u0001', '\\u000B', '\\u000C', '\\u001F', '\\uD800', '\\uDC00', '\\uFFFE', '\\uFFFF']) {
+  for (const forbidden of ['\u0000', '\u0001', '\u000B', '\u000C', '\u001F', '\uD800', '\uDC00', '\uFFFE', '\uFFFF']) {
     for (const xml of [
       valid.replace('<urlset ', forbidden + '<urlset '),
       valid.replace('</url>', '<lastmod>' + forbidden + '</lastmod></url>'),
