@@ -38,7 +38,7 @@ test('invalid limits and links fail rather than creating an unbounded queue', ()
     assert.throws(() => createExternalLinkSet(limit), /positive safe integer/);
   }
   const links = createExternalLinkSet(2);
-  for (const url of [null, undefined, 42, '', '/relative', 'mailto:x@y.test', 'file:///tmp/a']) {
+  for (const url of [null, undefined, 42, '', '/relative', 'https://', 'http://', 'mailto:x@y.test', 'file:///tmp/a']) {
     assert.throws(() => links.add(url), /absolute HTTP\(S\) URL/);
   }
   assert.equal(links.size, 0);
