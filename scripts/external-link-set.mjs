@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 // Bound the number of distinct external links a live healthcheck will probe.
 // One 2 MiB page can contain thousands of unique URLs, otherwise generating
 // an unbounded series of HTTP requests even with an internal crawl limit.
@@ -31,6 +32,23 @@ export function validateHttpLink(url) {
   return parsed;
 }
 
+// This checker makes outbound requests to links found in generated pages.
+// Limit its targets to public DNS hostnames, never direct IP addresses or
+// local-only names. This also catches URL()'s normalized numeric IPv4 aliases.
+// DNS resolution/rebinding still requires network-level egress controls.
+export function validatePublicHttpLink(url) {
+  const parsed = validateHttpLink(url);
+  const host = parsed.hostname.toLowerCase().replace(/^\\[|\\]$/g, '').replace(/\\.$/, '');
+  if (isIP(host) || host === 'localhost'
+      || ['.localhost', '.local', '.lan', '.internal', '.localdomain', '.home.arpa']
+        .some((suffix) => host.endsWith(suffix))) {
+    const error = new TypeError('External HTTP probe target must use a public DNS hostname');
+    error.code = 'UNSAFE_TARGET';
+    throw error;
+  }
+  return parsed;
+}
+
 export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
   if (!Number.isSafeInteger(maxLinks) || maxLinks < 1) {
     throw new RangeError('External link limit must be a positive safe integer');
@@ -43,7 +61,7 @@ export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
       // Canonicalize before deduplicating so equivalent spellings (host case,
       // default ports and fragment-only differences) count as one HTTP request.
       // validateHttpLink must still inspect the raw input before URL() repairs it.
-      const parsed = validateHttpLink(url);
+      const parsed = validatePublicHttpLink(url);
       parsed.hash = '';
       const href = parsed.href;
       if (links.has(href)) return true;
