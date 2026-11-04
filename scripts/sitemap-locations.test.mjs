@@ -426,7 +426,7 @@ test('rejects forbidden double-hyphen and trailing-hyphen XML comments', () => {
   ]) {
     for (const malformed of [
       '<!-- not--a-valid-comment -->',
-      '<!-- invalid-->',
+      '<!-- invalid--inside -->',
       '<!-- unfinished-hyphen--->',
       '<!-- -- -->',
     ]) {
