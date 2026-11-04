@@ -387,3 +387,34 @@ test('permits XML 1.0 legal whitespace and supplementary characters in metadata'
     problems: [],
   });
 });
+
+test('invalid XML entities anywhere in metadata and attributes invalidate sitemap', () => {
+  for (const [kind, document] of [
+    ['urlset', urls(['https://stack.example/'])],
+    ['sitemapindex', index(['https://stack.example/sitemap-0.xml'])],
+  ]) {
+    const entry = kind === 'urlset' ? 'url' : 'sitemap';
+    for (const bad of ['&undeclared;', '&amp', '&#0;', '&#xD800;', '&#x110000;']) {
+      const modified = [
+        document.replace('</' + entry + '>', '<lastmod>' + bad + '</lastmod></' + entry + '>'),
+        document.replace('<' + entry + '>', '<' + entry + ' data-note="' + bad + '">'),
+        document.replace('</' + kind + '>', '<note>' + bad + '</note></' + kind + '>'),
+      ];
+      for (const xml of modified) {
+        const report = inspectSitemapLocations(xml, base, kind);
+        assert.deepEqual(report.paths, [], bad);
+        assert.match(report.problems.join(' '), /invalid XML entity/, bad);
+      }
+    }
+  }
+});
+
+test('valid entities outside locations and literal comment or CDATA ampersands remain safe', () => {
+  const xml = urls(['https://stack.example/'])
+    .replace('</url>', '<lastmod source="News &amp; Links">2026-11-04</lastmod></url>')
+    .replace('</urlset>', '<!-- &undeclared; and &#0; are literal -->'
+      + '<![CDATA[&another_unknown;]]></urlset>');
+  assert.deepEqual(inspectSitemapLocations(xml, base, 'urlset'), {
+    paths: ['/'], problems: [],
+  });
+});
