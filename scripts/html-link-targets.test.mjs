@@ -7,7 +7,7 @@ test('finds exact href/src attributes regardless of HTML quoting or case', () =>
     <A HREF='/about/'>About</A><img SRC=/img/logo.svg>
     <a class='x' href="/pricing/?plan=1">Pricing</a>
     <source srcset="/one.png 1x, /two.png 2x" src='/fallback.png'>
-  `), ['/about/', '/img/logo.svg', '/pricing/?plan=1', '/fallback.png']);
+  `), ['/about/', '/img/logo.svg', '/pricing/?plan=1', '/one.png', '/two.png', '/fallback.png']);
 });
 
 test('does not mistake comments, data attributes, or plain text for links', () => {
@@ -364,5 +364,44 @@ test('inert media-looking attributes do not introduce false link targets', () =>
     <object poster="/wrong.png" data="/real-object.svg"></object>
   `), [
     '/real.png', '/real.ogg', '/real-cover.jpg', '/real-object.svg',
+  ]);
+});
+
+test('responsive images validate every srcset candidate without losing fallback src', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <picture>
+      <source SRCSET="/small.webp 320w, /large.webp 1280w" src="/source-fallback.webp">
+      <img src="/fallback.jpg" srcset="/normal.jpg 1x, /retina.jpg 2x">
+    </picture>
+    <img srcset="/first.png, /second.png">
+  `), [
+    '/small.webp', '/large.webp', '/source-fallback.webp',
+    '/fallback.jpg', '/normal.jpg', '/retina.jpg', '/first.png', '/second.png',
+  ]);
+});
+
+test('srcset parser preserves data URL commas and skips descriptors with commas', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <img srcset="data:image/svg+xml,%3Csvg%3E 1x, /large.png 2x">
+    <source srcset="/one.png (optional,custom), /two.png 2x">
+    <img srcset=" , , /a.png,, /b.png">
+    <img srcset="/path,with,commas.png 1x">
+  `), [
+    'data:image/svg+xml,%3Csvg%3E', '/large.png',
+    '/one.png', '/two.png', '/a.png', '/b.png',
+    '/path,with,commas.png',
+  ]);
+});
+
+test('responsive srcset decodes HTML references and ignores inert lookalikes', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <div srcset="/fake-one.png 1x, /fake-two.png 2x"></div>
+    <video srcset="/inert-video.png 1x"></video>
+    <span data-srcset="/fake.png 1x"></span>
+    <IMG SRCSET="/photo&amp;crop.webp 1x, https&colon;&sol;&sol;cdn.example.test&sol;photo.webp 2x">
+    <source srcset=" , , ">
+  `), [
+    '/photo&crop.webp',
+    'https://cdn.example.test/photo.webp',
   ]);
 });
