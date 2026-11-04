@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createExternalLinkSet, MAX_EXTERNAL_LINKS } from './external-link-set.mjs';
+
+test('distinct external links are capped and truncation is reported', () => {
+  const links = createExternalLinkSet(2);
+  assert.equal(links.add('https://example.org/a'), true);
+  assert.equal(links.add('https://example.org/b'), true);
+  assert.equal(links.add('https://example.org/c'), false);
+  assert.equal(links.size, 2);
+  assert.equal(links.exceeded, true);
+  assert.deepEqual(links.urls, ['https://example.org/a', 'https://example.org/b']);
+});
+
+test('duplicate links do not consume slots or trigger false truncation', () => {
+  const links = createExternalLinkSet(1);
+  for (let index = 0; index < 100; index++) {
+    assert.equal(links.add('https://example.org/docs'), true);
+  }
+  assert.equal(links.size, 1);
+  assert.equal(links.exceeded, false);
+  assert.equal(links.add('https://other.example.org/docs'), false);
+  assert.equal(links.add('https://example.org/docs'), true);
+  assert.equal(links.size, 1);
+  assert.equal(links.exceeded, true);
+});
+
+test('default capacity is bounded and accepts HTTP and HTTPS', () => {
+  const links = createExternalLinkSet();
+  assert.equal(links.maxLinks, MAX_EXTERNAL_LINKS);
+  assert.ok(Number.isSafeInteger(MAX_EXTERNAL_LINKS) && MAX_EXTERNAL_LINKS > 0);
+  assert.equal(links.add('http://example.org/'), true);
+  assert.equal(links.add('https://example.org/'), true);
+});
+
+test('invalid limits and links fail rather than creating an unbounded queue', () => {
+  for (const limit of [0, -1, 0.5, NaN, Infinity, '500']) {
+    assert.throws(() => createExternalLinkSet(limit), /positive safe integer/);
+  }
+  const links = createExternalLinkSet(2);
+  for (const url of [null, undefined, 42, '', '/relative', 'mailto:x@y.test', 'file:///tmp/a']) {
+    assert.throws(() => links.add(url), /absolute HTTP\(S\) URL/);
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.exceeded, false);
+});
