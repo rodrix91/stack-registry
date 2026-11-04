@@ -15,6 +15,16 @@ export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
       if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) {
         throw new TypeError('External link must be an absolute HTTP(S) URL');
       }
+      // Validate the authority as well as the prefix: https:/// is not a
+      // usable link, even though it looks like an HTTP(S) URL.
+      try {
+        const parsed = new URL(url);
+        if (!parsed.hostname || !['http:', 'https:'].includes(parsed.protocol)) {
+          throw new TypeError('Invalid URL origin');
+        }
+      } catch {
+        throw new TypeError('External link must be an absolute HTTP(S) URL');
+      }
       // Repeated navigation and footer links must not exhaust the limit.
       if (links.has(url)) return true;
       if (links.size >= maxLinks) {
