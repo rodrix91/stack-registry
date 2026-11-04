@@ -1,6 +1,13 @@
 // Find actual href/src attributes in static HTML without mistaking scripts,
 // comments, or data-href attributes for live links. No runtime dependencies.
 const RAW_TEXT_TAGS = new Set(['script', 'style', 'textarea', 'title', 'template']);
+// Attribute spelling alone does not make a URL navigable: a <div href> or
+ // <span src> is inert and must not introduce bogus healthcheck targets.
+const HREF_TAGS = new Set(['a', 'area', 'link', 'base', 'use', 'image']);
+const SRC_TAGS = new Set([
+  'img', 'script', 'iframe', 'frame', 'audio', 'video', 'source', 'track',
+  'embed', 'input',
+]);
 const HTML_ENTITIES = {
   amp: '&', AMP: '&', quot: '"', QUOT: '"', apos: "'",
   lt: '<', LT: '<', gt: '>', GT: '>',
@@ -125,7 +132,10 @@ export function htmlLinkTargets(html) {
         while (cursor < html.length && !/[\s>]/.test(html[cursor])) cursor++;
         value = html.slice(valueStart, cursor);
       }
-      if ((key === 'href' || key === 'src') && value) tagLinks.push(decodeAttributeEntities(value));
+      if (value && (
+        (key === 'href' && HREF_TAGS.has(tag))
+        || (key === 'src' && SRC_TAGS.has(tag))
+      )) tagLinks.push(decodeAttributeEntities(value));
     }
     position = cursor;
     if (closed) links.push(...tagLinks);
