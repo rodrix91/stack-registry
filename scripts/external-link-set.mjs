@@ -3,6 +3,31 @@
 // an unbounded series of HTTP requests even with an internal crawl limit.
 export const MAX_EXTERNAL_LINKS = 500;
 
+export function validateHttpLink(url) {
+  // URL() accepts and repairs ambiguous inputs such as https:///host,
+  // backslash separators and embedded newlines. Inspect the original bytes
+  // before relying on its normalized result, including for same-site links.
+  if (typeof url !== 'string'
+      || !/^https?:\/\/[^/?#\\]+/i.test(url)
+      || /[\u0000-\u0020\u007f-\u009f\\]/u.test(url)) {
+    throw new TypeError('External link must be an absolute HTTP(S) URL');
+  }
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new TypeError('External link must be an absolute HTTP(S) URL');
+  }
+  if (!parsed.hostname || !['http:', 'https:'].includes(parsed.protocol)) {
+    throw new TypeError('External link must be an absolute HTTP(S) URL');
+  }
+  // Never include the rejected URL in an exception. It may contain a secret.
+  if (parsed.username || parsed.password || /^https?:\/\/[^/?#]*@/i.test(url)) {
+    throw new TypeError('External link credentials are not allowed');
+  }
+  return parsed;
+}
+
 export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
   if (!Number.isSafeInteger(maxLinks) || maxLinks < 1) {
     throw new RangeError('External link limit must be a positive safe integer');
@@ -12,26 +37,7 @@ export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
 
   return {
     add(url) {
-      if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) {
-        throw new TypeError('External link must be an absolute HTTP(S) URL');
-      }
-      // Validate the authority as well as the prefix: https:/// is not a
-      // usable link, even though it looks like an HTTP(S) URL.
-      let parsed;
-      try {
-        parsed = new URL(url);
-        if (!parsed.hostname || !['http:', 'https:'].includes(parsed.protocol)) {
-          throw new TypeError('Invalid URL origin');
-        }
-      } catch {
-        throw new TypeError('External link must be an absolute HTTP(S) URL');
-      }
-      // A password embedded in a link can otherwise end up in healthcheck
-      // request diagnostics. Reject even empty userinfo ("https://@host").
-      // Never include the rejected URL in any exception message.
-      if (parsed.username || parsed.password || /^https?:\/\/[^/?#]*@/i.test(url)) {
-        throw new TypeError('External link credentials are not allowed');
-      }
+      validateHttpLink(url);
       // Repeated navigation and footer links must not exhaust the limit.
       if (links.has(url)) return true;
       if (links.size >= maxLinks) {
