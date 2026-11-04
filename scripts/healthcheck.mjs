@@ -109,6 +109,7 @@ console.log('[crawl]');
 const crawlQueue = createCrawlQueue(['/', ...pages]);
 const skipExternal = process.argv.includes('--skip-external');
 const external = createExternalLinkSet();
+let unsafeExternalLinks = 0;
 let crawled = 0;
 while (crawlQueue.length) {
   const p = crawlQueue.next();
@@ -120,7 +121,15 @@ while (crawlQueue.length) {
     if (/^(mailto|tel|javascript|data):|^#/.test(h)) continue;
     let u; try { u = new URL(h, BASE + p); } catch { continue; }
     if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname);
-    else if (!skipExternal && /^https?:$/.test(u.protocol)) external.add(u.href.split('#')[0]);
+    else if (!skipExternal && /^https?:$/.test(u.protocol)) {
+      try {
+        external.add(u.href.split('#')[0]);
+      } catch {
+        // A credential-bearing URL must never reach fetch() or appear in
+        // Actions logs. Aggregate bad links instead of echoing their targets.
+        unsafeExternalLinks++;
+      }
+    }
   }
 }
 if (crawlQueue.exceeded) {
@@ -134,6 +143,9 @@ if (crawlQueue.exceeded) {
 // rather than checking the first N links and claiming all were reviewed.
 if (external.exceeded) {
   fail(`external link inventory exceeded ${external.maxLinks} unique URLs; verification is incomplete`);
+}
+if (unsafeExternalLinks) {
+  fail(`${unsafeExternalLinks} unsafe external URL(s) rejected (redacted; not fetched)`);
 }
 if (!skipExternal) {
   console.log('[external]');
