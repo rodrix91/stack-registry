@@ -123,3 +123,42 @@ test('non-redirect errors are returned to the healthcheck without retrying', asy
   assert.equal(response.status, 404);
   assert.equal(calls, 1);
 });
+
+test('credentialed redirect targets are hard failures without leaking secrets or fetching them', async () => {
+  for (const location of [
+    'https://user:topsecret@docs.example.org/private',
+    'https://user@docs.example.org/private',
+    'https://%75ser:%74opsecret@docs.example.org/private',
+    '//user:topsecret@docs.example.org/private',
+    'https://@docs.example.org/private',
+  ]) {
+    let requests = 0;
+    await assert.rejects(
+      fetchWithSafeRedirects('https://docs.example.org/start', { method: 'GET' }, BASE,
+        async () => {
+          requests++;
+          return redirect(location);
+        }),
+      (error) => error.code === 'UNSAFE_REDIRECT'
+        && !error.message.includes('topsecret')
+        && !error.message.includes('docs.example.org'),
+      'URL credentials must not be silently downgraded to a warning',
+    );
+    assert.equal(requests, 1, 'no second request may reach a credentialed redirect target');
+  }
+});
+
+test('malformed original probe URLs remain explicitly invalid without executing a request', async () => {
+  let requests = 0;
+  await assert.rejects(
+    fetchWithSafeRedirects('https://user:private@docs.example.org/', {}, BASE,
+      async () => {
+        requests++;
+        return new Response('unsafe');
+      }),
+    (error) => error instanceof TypeError
+      && /credentials are not allowed/.test(error.message)
+      && !error.message.includes('private'),
+  );
+  assert.equal(requests, 0);
+});
