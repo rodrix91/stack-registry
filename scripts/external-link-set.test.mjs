@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createExternalLinkSet, MAX_EXTERNAL_LINKS } from './external-link-set.mjs';
+import { createExternalLinkSet, MAX_EXTERNAL_LINKS, validateHttpLink } from './external-link-set.mjs';
 
 test('distinct external links are capped and truncation is reported', () => {
   const links = createExternalLinkSet(2);
@@ -70,5 +70,45 @@ test('user-info URLs are refused without logging secrets or consuming inventory 
   assert.equal(links.add('https://example.org/?email=a@b'), true);
   assert.throws(() => links.add('https://user:supersecret@example.org/private'), /credentials/);
   assert.equal(links.size, 2);
+  assert.equal(links.exceeded, false);
+});
+
+test('raw malformed HTTP links cannot be silently repaired by URL()', () => {
+  const links = createExternalLinkSet(2);
+  const ambiguous = [
+    'https:///other.example/docs',
+    'https:////other.example/docs',
+    'https:other.example/docs',
+    'https://other.example\\docs',
+    'https://other.example/docs\ninjected',
+    'https://other.example/\titem',
+    ' https://other.example/docs',
+    'https://?query',
+    'https://#fragment',
+    'https://',
+    'http:///other.example/path',
+  ];
+  for (const value of ambiguous) {
+    assert.throws(() => validateHttpLink(value), /absolute HTTP\(S\) URL/,
+      'unmodified HTTP URL must be rejected');
+    assert.throws(() => links.add(value), /absolute HTTP\(S\) URL/,
+      'invalid link must not consume the bounded inventory');
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.exceeded, false);
+});
+
+test('valid original HTTP links retain normal paths, percent encoding and fragment handling', () => {
+  const links = createExternalLinkSet(4);
+  for (const url of [
+    'https://other.example/docs',
+    'HTTP://other.example/docs',
+    'https://[::1]:443/safe%20path#section',
+    'http://other.example/?email=hello@there',
+  ]) {
+    assert.ok(validateHttpLink(url).hostname);
+    assert.equal(links.add(url), true);
+  }
+  assert.equal(links.size, 4);
   assert.equal(links.exceeded, false);
 });
