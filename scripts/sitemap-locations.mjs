@@ -73,8 +73,9 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   // a hyphen immediately before '-->'. Regex removal alone would silently
   // treat these malformed documents as healthy, unlike an XML parser.
   // Check each actual comment before stripping markup-like text within it.
-  for (const comment of xml.matchAll(/<!--[\s\S]*?-->/g)) {
-    const body = comment[0].slice(4, -3);
+  for (const region of xml.matchAll(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g)) {
+    if (!region[0].startsWith('<!--')) continue; // CDATA text is literal.
+    const body = region[0].slice(4, -3);
     if (body.includes('--') || body.endsWith('-')) {
       problems.push('sitemap contains malformed XML comment syntax');
       return { paths, problems };
