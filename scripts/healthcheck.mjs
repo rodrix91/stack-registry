@@ -5,6 +5,7 @@ import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
 import { boundedResponseText } from './bounded-http-body.mjs';
 import { createCrawlQueue } from './crawl-queue.mjs';
+import { createExternalLinkSet } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
@@ -106,7 +107,8 @@ for (const c of checkout) {
 // 4. Internal link crawl
 console.log('[crawl]');
 const crawlQueue = createCrawlQueue(['/', ...pages]);
-const external = new Set();
+const skipExternal = process.argv.includes('--skip-external');
+const external = createExternalLinkSet();
 let crawled = 0;
 while (crawlQueue.length) {
   const p = crawlQueue.next();
@@ -118,19 +120,24 @@ while (crawlQueue.length) {
     if (/^(mailto|tel|javascript|data):|^#/.test(h)) continue;
     let u; try { u = new URL(h, BASE + p); } catch { continue; }
     if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname);
-    else if (/^https?:$/.test(u.protocol)) external.add(u.href.split('#')[0]);
+    else if (!skipExternal && /^https?:$/.test(u.protocol)) external.add(u.href.split('#')[0]);
   }
 }
 if (crawlQueue.exceeded) {
   fail(`internal crawl exceeded ${crawlQueue.maxUrls} unique URLs; verification is incomplete`);
 } else {
-  ok(`crawled ${crawled} internal URLs; ${external.size} unique external links`);
+  ok(`crawled ${crawled} internal URLs; ${external.size} tracked external links${external.exceeded ? ' (truncated)' : ''}`);
 }
 
 // 5. External links (warn-only except 404/410/DNS)
-if (!process.argv.includes('--skip-external')) {
+// A truncated inventory is not a complete verification. Fail explicitly
+// rather than checking the first N links and claiming all were reviewed.
+if (external.exceeded) {
+  fail(`external link inventory exceeded ${external.maxLinks} unique URLs; verification is incomplete`);
+}
+if (!skipExternal) {
   console.log('[external]');
-  const list = [...external]; let i = 0;
+  const list = external.urls; let i = 0;
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (i < list.length) {
       const u = list[i++]; let r = await get(u, 'HEAD');
@@ -139,7 +146,8 @@ if (!process.argv.includes('--skip-external')) {
       else if (r.status >= 400 || r.status === 0) warn(`external ${u} -> ${r.status || r.err} (unverified)`);
     }
   }));
-  ok(`checked ${list.length} external links`);
+  if (!external.exceeded) ok(`checked ${list.length} external links`);
+  else warn(`checked ${list.length} external links from truncated inventory`);
 }
 
 console.log(`\nResult: ${fails.length} failure(s), ${warns.length} warning(s)`);
