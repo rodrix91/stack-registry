@@ -1,5 +1,41 @@
 // Inspect sitemap location entries without network access.
 // Return diagnostics instead of throwing on malformed or foreign-origin URLs.
+
+const XML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+// XML text is not the same as the URL that a sitemap publishes. Interpret
+// only XML's five predefined entities and numeric character references;
+// reject bare ampersands, unknown names and characters forbidden by XML 1.0.
+function decodeXmlLocation(text) {
+  const entityPattern = /&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g;
+  let decoded = '';
+  let offset = 0;
+  for (const match of text.matchAll(entityPattern)) {
+    const plain = text.slice(offset, match.index);
+    if (plain.includes('&')) throw new Error('invalid XML entity reference');
+    decoded += plain;
+    const entity = match[1];
+    if (!entity.startsWith('#')) {
+      decoded += XML_ENTITIES[entity];
+    } else {
+      const codepoint = entity.startsWith('#x')
+        ? Number.parseInt(entity.slice(2), 16)
+        : Number.parseInt(entity.slice(1), 10);
+      const allowed = codepoint === 9 || codepoint === 10 || codepoint === 13
+        || (codepoint >= 32 && codepoint <= 0xD7FF)
+        || (codepoint >= 0xE000 && codepoint <= 0xFFFD)
+        || (codepoint >= 0x10000 && codepoint <= 0x10FFFF);
+      if (!Number.isInteger(codepoint) || !allowed) {
+        throw new Error('invalid XML character reference');
+      }
+      decoded += String.fromCodePoint(codepoint);
+    }
+    offset = match.index + match[0].length;
+  }
+  const rest = text.slice(offset);
+  if (rest.includes('&')) throw new Error('invalid XML entity reference');
+  return decoded + rest;
+}
 export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   if (rootTag !== 'sitemapindex' && rootTag !== 'urlset') {
     throw new TypeError('rootTag must be sitemapindex or urlset');
@@ -79,7 +115,13 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   const origin = new URL(baseUrl).origin;
   const seen = new Set();
   for (const [index, match] of entries.entries()) {
-    const raw = match[1].trim();
+    let raw;
+    try {
+      raw = decodeXmlLocation(match[1].trim());
+    } catch {
+      problems.push('location ' + (index + 1) + ' contains an invalid XML entity');
+      continue;
+    }
     let url;
     try {
       // Require absolute URLs: a relative path must not pass as a canonical loc.
