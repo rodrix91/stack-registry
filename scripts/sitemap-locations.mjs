@@ -69,6 +69,19 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
     problems.push('sitemap lacks an XML declaration or the expected ' + rootTag + ' root');
   }
 
+  // XML comments may not contain '--' in their content or finish with
+  // a hyphen immediately before '-->'. Regex removal alone would silently
+  // treat these malformed documents as healthy, unlike an XML parser.
+  // Check each actual comment before stripping markup-like text within it.
+  for (const region of xml.matchAll(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g)) {
+    if (!region[0].startsWith('<!--')) continue; // CDATA text is literal.
+    const body = region[0].slice(4, -3);
+    if (body.includes('--') || body.endsWith('-')) {
+      problems.push('sitemap contains malformed XML comment syntax');
+      return { paths, problems };
+    }
+  }
+
   // XML comments and CDATA are not element nodes. Never let text such as
   // <!-- <loc>https://site.example/fake/</loc> --> fabricate a sitemap URL
   // or inflate a valid sitemap's location count.
