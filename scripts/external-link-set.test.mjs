@@ -146,3 +146,27 @@ test('canonicalization cannot bypass malformed URL and credential checks', () =>
   assert.equal(links.size, 0);
   assert.equal(links.exceeded, false);
 });
+
+test('rejects raw C1 controls and lone surrogates but accepts valid Unicode URLs', () => {
+  const links = createExternalLinkSet(3);
+  for (const malformed of [
+    'https://example.org/path\u0080suffix',
+    'https://example.org/path\u009fsuffix',
+    'https://example.org/path\uD800suffix',
+    'https://example.org/path\uDC00suffix',
+  ]) {
+    assert.throws(
+      () => validateHttpLink(malformed),
+      /absolute HTTP\(S\) URL/,
+      JSON.stringify(malformed),
+    );
+    assert.throws(() => links.add(malformed), TypeError);
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.add('https://example.org/emoji/😀'), true);
+  assert.equal(links.add('https://example.org/encoded/%EF%BF%BD'), true);
+  assert.deepEqual(links.urls, [
+    'https://example.org/emoji/%F0%9F%98%80',
+    'https://example.org/encoded/%EF%BF%BD',
+  ]);
+});

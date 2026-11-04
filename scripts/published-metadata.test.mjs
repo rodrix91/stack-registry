@@ -174,3 +174,26 @@ test('outbound homepage and readme links must use https', () => {
   }
   assert.ok(publishedMetadataProblems([{ ...base, readme: 'http://github.com/acme/server' }]).some((issue) => issue.includes('readme must be an https URL')));
 });
+
+test('catalog outbound link checks match strict live healthcheck Unicode rules', () => {
+  for (const field of ['homepage', 'readme']) {
+    for (const value of [
+      'https://example.dev/path\u0080control',
+      'https://example.dev/path\u009fcontrol',
+      'https://example.dev/bad\uD800segment',
+      'https://example.dev/bad\uDC00segment',
+    ]) {
+      const issues = publishedMetadataProblems([{ ...base, [field]: value }]);
+      assert.ok(
+        issues.some((issue) => issue.includes(field + ' must be an https URL')),
+        field + ': ' + JSON.stringify(value),
+      );
+    }
+    for (const value of [
+      'https://example.dev/emoji/😀',
+      'https://example.dev/encoded/%EF%BF%BD',
+    ]) {
+      assert.deepEqual(publishedMetadataProblems([{ ...base, [field]: value }]), [], value);
+    }
+  }
+});

@@ -7,9 +7,12 @@ export function validateHttpLink(url) {
   // URL() accepts and repairs ambiguous inputs such as https:///host,
   // backslash separators and embedded newlines. Inspect the original bytes
   // before relying on its normalized result, including for same-site links.
+  // Also reject lone UTF-16 surrogates: URL() silently replaces them with
+  // U+FFFD. The /u flag leaves valid emoji surrogate pairs untouched.
   if (typeof url !== 'string'
       || !/^https?:\/\/[^/?#\\]+/i.test(url)
-      || /[\u0000-\u0020\u007f-\u009f\\]/u.test(url)) {
+      || /[\u0000-\u0020\u007f-\u009f\\]/u.test(url)
+      || /[\uD800-\uDFFF]/u.test(url)) {
     throw new TypeError('External link must be an absolute HTTP(S) URL');
   }
   let parsed;
