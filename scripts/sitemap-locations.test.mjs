@@ -316,3 +316,49 @@ test('rejects malformed XML comment/CDATA instead of reading disguised locs', ()
     assert.match(result.problems.join(' '), /malformed XML comment or CDATA/);
   }
 });
+
+test('XML entity references are decoded to their real canonical sitemap URLs', () => {
+  assert.deepEqual(
+    inspectSitemapLocations(urls([
+      'https://stack.example/research&amp;analysis/',
+      'https://stack.example/teams&#38;data/',
+      'https://stack.example/research&#x26;development/',
+    ]), base, 'urlset'),
+    { paths: ['/research&analysis/', '/teams&data/', '/research&development/'], problems: [] },
+  );
+  assert.deepEqual(
+    inspectSitemapLocations(index(['https://stack.example/sitemap&#45;0.xml']), base, 'sitemapindex'),
+    { paths: ['/sitemap-0.xml'], problems: [] },
+  );
+});
+
+test('canonical duplicate URLs remain duplicates when entities use different spellings', () => {
+  const xml = urls([
+    'https://stack.example/a&amp;b/',
+    'https://stack.example/a&#38;b/',
+    'https://stack.example/a&#x26;b/',
+  ]);
+  const result = inspectSitemapLocations(xml, base, 'urlset');
+  assert.deepEqual(result.paths, ['/a&b/']);
+  assert.equal(result.problems.filter((p) => p.includes('duplicate sitemap location')).length, 2);
+});
+
+test('malformed, unknown and forbidden XML entity references are never accepted', () => {
+  for (const suffix of [
+    'one&two', 'a&unknown;', 'a&amp', 'a&#;', 'a&#x;', 'a&#0;',
+    'a&#xD800;', 'a&#x110000;', 'a&#9999999999999999999999999;',
+    'a&#xFFFE;', 'a&#x1;',
+  ]) {
+    const result = inspectSitemapLocations(urls(['https://stack.example/' + suffix]), base, 'urlset');
+    assert.deepEqual(result.paths, [], suffix);
+    assert.match(result.problems.join(' '), /invalid XML entity/, suffix);
+  }
+});
+
+test('XML-escaped query strings remain forbidden after entity decoding', () => {
+  const result = inspectSitemapLocations(
+    urls(['https://stack.example/a/?x=1&amp;y=2']), base, 'urlset',
+  );
+  assert.deepEqual(result.paths, []);
+  assert.match(result.problems.join(' '), /query or a fragment/);
+});
