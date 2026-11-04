@@ -229,7 +229,8 @@ test('input src is active only for image controls regardless of attribute order'
     <input src="/button-a.png" type="image">
     <input TYPE="IMAGE" src="/button-b.png">
     <input type="image" src="/button-c.png">
-  `), ['/button-a.png', '/button-b.png', '/button-c.png']);
+    <input src="/button-d.png" type="ima&#x67;e">
+  `), ['/button-a.png', '/button-b.png', '/button-c.png', '/button-d.png']);
 });
 
 test('HTML and SVG elements with actual href or src keep their live targets', () => {
