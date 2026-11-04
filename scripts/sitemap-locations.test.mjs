@@ -362,3 +362,28 @@ test('XML-escaped query strings remain forbidden after entity decoding', () => {
   assert.deepEqual(result.paths, []);
   assert.match(result.problems.join(' '), /query or a fragment/);
 });
+
+test('rejects XML 1.0 forbidden characters in metadata, whitespace and comments', () => {
+  const valid = urls(['https://stack.example/']);
+  for (const forbidden of ['\\u0000', '\\u0001', '\\u000B', '\\u000C', '\\u001F', '\\uD800', '\\uDC00', '\\uFFFE', '\\uFFFF']) {
+    for (const xml of [
+      valid.replace('<urlset ', forbidden + '<urlset '),
+      valid.replace('</url>', '<lastmod>' + forbidden + '</lastmod></url>'),
+      valid.replace('</urlset>', '<!-- ' + forbidden + ' --></urlset>'),
+    ]) {
+      const report = inspectSitemapLocations(xml, base, 'urlset');
+      assert.deepEqual(report.paths, []);
+      assert.match(report.problems.join(' '), /character forbidden by XML 1\.0/);
+    }
+  }
+});
+
+test('permits XML 1.0 legal whitespace and supplementary characters in metadata', () => {
+  const xml = urls(['https://stack.example/'])
+    .replace('</url>', '<lastmod>2026-11-04</lastmod><priority>🎯</priority></url>')
+    .replace('</urlset>', '<!--\t\r\n Non-BMP: 📖 --></urlset>');
+  assert.deepEqual(inspectSitemapLocations(xml, base, 'urlset'), {
+    paths: ['/'],
+    problems: [],
+  });
+});
