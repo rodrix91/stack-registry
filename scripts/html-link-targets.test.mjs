@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { htmlLinkTargets } from './html-link-targets.mjs';
+import { htmlDocumentLinks, htmlLinkTargets, resolveHtmlDocumentBase } from './html-link-targets.mjs';
 
 test('finds exact href/src attributes regardless of HTML quoting or case', () => {
   assert.deepEqual(htmlLinkTargets(`
@@ -246,8 +246,75 @@ test('HTML and SVG elements with actual href or src keep their live targets', ()
     <input type="image" src="/submit.png">
     <svg><use href="/icons.svg#check"></use><image href="/diagram.svg"></image></svg>
   `), [
-    '/base/', '/map/', '/frame/', '/sound.mp3', '/movie.mp4',
+    '/map/', '/frame/', '/sound.mp3', '/movie.mp4',
     '/fallback.webm', '/captions.vtt', '/document.pdf', '/submit.png',
     '/icons.svg#check', '/diagram.svg',
   ]);
+});
+
+test('first HTML base href determines how page-relative links resolve', () => {
+  const html = `
+    <head>
+      <script>const sample = '<base href="https://fake.example/">';</script>
+      <template><base href="https://template.example/"></template>
+      <base href="https&colon;&sol;&sol;cdn.example.test&sol;docs&sol;">
+      <base href="https://ignored.example/">
+    </head>
+    <body>
+      <a href="guide/">Guide</a>
+      <img src="/assets/logo.png">
+      <a href="#contents">Contents</a>
+    </body>
+  `;
+  const document = htmlDocumentLinks(html);
+  assert.deepEqual(document, {
+    baseHref: 'https://cdn.example.test/docs/',
+    links: ['guide/', '/assets/logo.png', '#contents'],
+  });
+  const base = resolveHtmlDocumentBase('https://registry.example.test/section/page/', document.baseHref);
+  assert.equal(base, 'https://cdn.example.test/docs/');
+  assert.equal(new URL(document.links[0], base).href, 'https://cdn.example.test/docs/guide/');
+  assert.equal(new URL(document.links[1], base).href, 'https://cdn.example.test/assets/logo.png');
+  assert.equal(new URL(document.links[2], base).href, 'https://cdn.example.test/docs/#contents');
+  assert.deepEqual(htmlLinkTargets(html), document.links);
+});
+
+test('empty first base href wins and a local relative base resolves from page URL', () => {
+  const page = 'https://registry.example.test/section/page/';
+  assert.deepEqual(htmlDocumentLinks(
+    '<base href=""><base href="https://wrong.example/"><a href="guide/">Guide</a>',
+  ), { baseHref: '', links: ['guide/'] });
+  assert.equal(resolveHtmlDocumentBase(page, ''), page);
+  assert.equal(resolveHtmlDocumentBase(page, null), page);
+  assert.equal(resolveHtmlDocumentBase(page, '../docs/'),
+    'https://registry.example.test/section/docs/');
+  assert.equal(resolveHtmlDocumentBase(page, '//media.example.test/public/'),
+    'https://media.example.test/public/');
+  assert.deepEqual(htmlDocumentLinks(
+    '<base href="/unfinished"',
+  ), { baseHref: null, links: [] });
+});
+
+test('malformed, credentialed, non-HTTP and control-bearing document bases fail safely', () => {
+  const page = 'https://registry.example.test/page/';
+  for (const base of [
+    'javascript:alert(1)',
+    'data:text/plain,hello',
+    'https:example.test/a',
+    'https:///example.test/a',
+    'https://name:password@example.test/',
+    '//name:password@example.test/',
+    '//',
+    'https:\\\\example.test\\docs',
+    'https://example.test/with space',
+    '/relative\\path',
+    '/relative\nnewline',
+    '/relative\uD800',
+  ]) {
+    assert.throws(
+      () => resolveHtmlDocumentBase(page, base),
+      /document base must be a safe HTTP\(S\) URL reference/,
+      JSON.stringify(base),
+    );
+  }
 });

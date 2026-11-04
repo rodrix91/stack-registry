@@ -7,7 +7,7 @@ import { boundedResponseText } from './bounded-http-body.mjs';
 import { createCrawlQueue } from './crawl-queue.mjs';
 import { createExternalLinkSet, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
-import { htmlLinkTargets } from './html-link-targets.mjs';
+import { htmlDocumentLinks, resolveHtmlDocumentBase } from './html-link-targets.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -117,22 +117,37 @@ while (crawlQueue.length) {
   const r = await get(BASE + p); crawled++;
   if (r.status !== 200) { fail(`internal ${p} -> ${r.status || r.err}`); continue; }
   if (!r.type.includes('html')) continue;
-  for (const h of htmlLinkTargets(r.body)) {
-    if (/^(mailto|tel|javascript|data):|^#/.test(h)) continue;
+  const documentLinks = htmlDocumentLinks(r.body);
+  let documentBase;
+  try { documentBase = resolveHtmlDocumentBase(BASE + p, documentLinks.baseHref); }
+  catch { fail(`unsafe document base URL on ${p}`); continue; }
+  for (const h of documentLinks.links) {
+    if (/^(mailto|tel|javascript|data):/i.test(h)) continue;
+    // A fragment-only link still points to the external base when one exists.
+    if (h.startsWith('#') && new URL(documentBase).origin === new URL(BASE).origin) continue;
+    // URL() repairs raw spaces, backslashes, controls and lone surrogates.
+    // Do not let those replacements bypass link-integrity checks.
+    if (/[\u0000-\u0020\u007f-\u009f\\]/u.test(h) || /[\uD800-\uDFFF]/u.test(h)) {
+      unsafeExternalLinks++; continue;
+    }
     // Inspect the original attribute before URL() repairs missing slashes,
     // backslashes or control characters. This also protects same-site URLs.
-    const rawAbsolute = h.startsWith('//') ? new URL(BASE).protocol + h : h;
+    const rawAbsolute = h.startsWith('//') ? new URL(documentBase).protocol + h : h;
     if (h.startsWith('//') || /^https?:/i.test(h)) {
       try { validateHttpLink(rawAbsolute); }
       catch { unsafeExternalLinks++; continue; }
     }
-    let u; try { u = new URL(h, BASE + p); } catch { continue; }
+    let u; try { u = new URL(h, documentBase); } catch { continue; }
     if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname);
     else if (!skipExternal && /^https?:$/.test(u.protocol)) {
       try {
         // An external attribute's unmodified URL, not normalized u.href,
         // must pass validation. Fragment identifiers are not HTTP requests.
-        external.add(rawAbsolute.split('#')[0]);
+        // Relative links under a cross-origin <base> become real external
+        // requests. Inspect the original text above, then use its resolved URL.
+        const resolvedAbsolute = h.startsWith('//') || /^https?:/i.test(h)
+          ? rawAbsolute : u.href;
+        external.add(resolvedAbsolute.split('#')[0]);
       } catch {
         // Never fetch or log the rejected URL. Keep only the aggregate count.
         unsafeExternalLinks++;
