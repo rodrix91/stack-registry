@@ -5,7 +5,7 @@ import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
 import { boundedResponseText } from './bounded-http-body.mjs';
 import { createCrawlQueue } from './crawl-queue.mjs';
-import { createExternalLinkSet } from './external-link-set.mjs';
+import { createExternalLinkSet, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
@@ -119,14 +119,22 @@ while (crawlQueue.length) {
   for (const m of r.body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").matchAll(/(?:href|src)="([^"]+)"/g)) {
     const h = m[1];
     if (/^(mailto|tel|javascript|data):|^#/.test(h)) continue;
+    // Inspect the original attribute before URL() repairs missing slashes,
+    // backslashes or control characters. This also protects same-site URLs.
+    const rawAbsolute = h.startsWith('//') ? new URL(BASE).protocol + h : h;
+    if (h.startsWith('//') || /^https?:/i.test(h)) {
+      try { validateHttpLink(rawAbsolute); }
+      catch { unsafeExternalLinks++; continue; }
+    }
     let u; try { u = new URL(h, BASE + p); } catch { continue; }
     if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname);
     else if (!skipExternal && /^https?:$/.test(u.protocol)) {
       try {
-        external.add(u.href.split('#')[0]);
+        // An external attribute's unmodified URL, not normalized u.href,
+        // must pass validation. Fragment identifiers are not HTTP requests.
+        external.add(rawAbsolute.split('#')[0]);
       } catch {
-        // A credential-bearing URL must never reach fetch() or appear in
-        // Actions logs. Aggregate bad links instead of echoing their targets.
+        // Never fetch or log the rejected URL. Keep only the aggregate count.
         unsafeExternalLinks++;
       }
     }
@@ -145,7 +153,7 @@ if (external.exceeded) {
   fail(`external link inventory exceeded ${external.maxLinks} unique URLs; verification is incomplete`);
 }
 if (unsafeExternalLinks) {
-  fail(`${unsafeExternalLinks} unsafe external URL(s) rejected (redacted; not fetched)`);
+  fail(`${unsafeExternalLinks} unsafe HTTP(S) link(s) rejected (redacted; not fetched)`);
 }
 if (!skipExternal) {
   console.log('[external]');
