@@ -17,13 +17,20 @@ export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
       }
       // Validate the authority as well as the prefix: https:/// is not a
       // usable link, even though it looks like an HTTP(S) URL.
+      let parsed;
       try {
-        const parsed = new URL(url);
+        parsed = new URL(url);
         if (!parsed.hostname || !['http:', 'https:'].includes(parsed.protocol)) {
           throw new TypeError('Invalid URL origin');
         }
       } catch {
         throw new TypeError('External link must be an absolute HTTP(S) URL');
+      }
+      // A password embedded in a link can otherwise end up in healthcheck
+      // request diagnostics. Reject even empty userinfo ("https://@host").
+      // Never include the rejected URL in any exception message.
+      if (parsed.username || parsed.password || /^https?:\/\/[^/?#]*@/i.test(url)) {
+        throw new TypeError('External link credentials are not allowed');
       }
       // Repeated navigation and footer links must not exhaust the limit.
       if (links.has(url)) return true;

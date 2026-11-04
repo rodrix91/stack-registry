@@ -44,3 +44,31 @@ test('invalid limits and links fail rather than creating an unbounded queue', ()
   assert.equal(links.size, 0);
   assert.equal(links.exceeded, false);
 });
+
+test('user-info URLs are refused without logging secrets or consuming inventory capacity', () => {
+  const links = createExternalLinkSet(2);
+  for (const unsafe of [
+    'https://user:supersecret@example.org/',
+    'https://user@example.org/docs',
+    'https://:supersecret@example.org/docs',
+    'https://@example.org/docs',
+    'https://%75ser:%73ecret@example.org/docs',
+  ]) {
+    assert.throws(
+      () => links.add(unsafe),
+      (error) => error instanceof TypeError
+        && /credentials are not allowed/.test(error.message)
+        && !error.message.includes('supersecret')
+        && !error.message.includes('example.org'),
+      unsafe.replace(/\/\/.*@/, '//<redacted>@'),
+    );
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.exceeded, false);
+  // An @ in a path, query or fragment is not URL user info.
+  assert.equal(links.add('https://example.org/profile/@person'), true);
+  assert.equal(links.add('https://example.org/?email=a@b'), true);
+  assert.throws(() => links.add('https://user:supersecret@example.org/private'), /credentials/);
+  assert.equal(links.size, 2);
+  assert.equal(links.exceeded, false);
+});
