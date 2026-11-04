@@ -82,6 +82,16 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
       || effectiveXml.includes('<![CDATA[') || effectiveXml.includes(']]>')) {
     problems.push('sitemap has malformed XML comment or CDATA markup');
   }
+  // XML references in metadata and attributes must be well formed too.
+  // A valid <loc> alone does not make an XML document parseable by crawlers.
+  // Comments and CDATA have already been excluded from effectiveXml because
+  // their literal ampersands are ordinary text, not entity references.
+  try {
+    decodeXmlLocation(effectiveXml);
+  } catch {
+    problems.push('sitemap contains an invalid XML entity outside or inside <loc>');
+    return { paths, problems };
+  }
   // XML permits exactly one document root. The anchored beginning/end checks
   // alone could accept two sibling roots, or one root nested inside another.
   // Check only actual element markup: comments and CDATA were removed above.
