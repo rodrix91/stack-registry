@@ -137,7 +137,7 @@ export function htmlLinkTargets(html) {
       // The type attribute can appear after src, so defer emission until
       // the entire opening tag has been parsed.
       if (tag === 'input' && key === 'type' && inputType === null) {
-        inputType = value.trim().toLowerCase();
+        inputType = decodeAttributeEntities(value).trim().toLowerCase();
       }
       if (value && (
         (key === 'href' && HREF_TAGS.has(tag))
