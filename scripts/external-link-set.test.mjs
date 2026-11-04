@@ -103,7 +103,7 @@ test('valid original HTTP links retain normal paths, percent encoding and fragme
   for (const url of [
     'https://other.example/docs',
     'HTTP://other.example/docs',
-    'https://[::1]:443/safe%20path#section',
+    'https://docs.example.org:443/safe%20path#section',
     'http://other.example/?email=hello@there',
   ]) {
     assert.ok(validateHttpLink(url).hostname);
@@ -168,5 +168,36 @@ test('rejects raw C1 controls and lone surrogates but accepts valid Unicode URLs
   assert.deepEqual(links.urls, [
     'https://example.org/emoji/%F0%9F%98%80',
     'https://example.org/encoded/%EF%BF%BD',
+  ]);
+});
+
+test('outbound probes reject local hostnames and IP literals without consuming slots', () => {
+  const links = createExternalLinkSet(3);
+  const privateTargets = [
+    'http://127.0.0.1:8080/admin',
+    'http://127.1/private',
+    'http://0x7f000001/alias',
+    'http://169.254.169.254/latest/meta-data/',
+    'http://10.10.10.10/',
+    'https://[::1]/',
+    'https://[2001:4860:4860::8888]/',
+    'https://localhost:4321/',
+    'http://app.LOCAL/',
+    'http://metadata.google.internal/',
+    'http://printer.lan/',
+    'http://router.home.arpa/',
+  ];
+  for (const target of privateTargets) {
+    assert.throws(() => links.add(target), (error) =>
+      error instanceof TypeError && error.code === 'UNSAFE_TARGET'
+      && !error.message.includes(target), target);
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.exceeded, false);
+  assert.equal(links.add('https://docs.example.org/guide'), true);
+  assert.equal(links.add('http://example.org:80/page'), true);
+  assert.deepEqual(links.urls, [
+    'https://docs.example.org/guide',
+    'http://example.org/page',
   ]);
 });
