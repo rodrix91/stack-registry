@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
 import { boundedResponseText } from './bounded-http-body.mjs';
+import { createCrawlQueue } from './crawl-queue.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -98,10 +99,11 @@ for (const c of checkout) {
 
 // 4. Internal link crawl
 console.log('[crawl]');
-const seen = new Set(), queue = ['/', ...pages], external = new Set(); let crawled = 0;
-const norm = (p) => p.split('#')[0].split('?')[0] || '/';
-while (queue.length) {
-  const p = norm(queue.shift()); if (seen.has(p)) continue; seen.add(p);
+const crawlQueue = createCrawlQueue(['/', ...pages]);
+const external = new Set();
+let crawled = 0;
+while (crawlQueue.length) {
+  const p = crawlQueue.next();
   const r = await get(BASE + p); crawled++;
   if (r.status !== 200) { fail(`internal ${p} -> ${r.status || r.err}`); continue; }
   if (!r.type.includes('html')) continue;
@@ -109,11 +111,15 @@ while (queue.length) {
     const h = m[1];
     if (/^(mailto|tel|javascript|data):|^#/.test(h)) continue;
     let u; try { u = new URL(h, BASE + p); } catch { continue; }
-    if (u.origin === new URL(BASE).origin) { const q = norm(u.pathname); if (!seen.has(q)) queue.push(q); }
+    if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname);
     else if (/^https?:$/.test(u.protocol)) external.add(u.href.split('#')[0]);
   }
 }
-ok(`crawled ${crawled} internal URLs; ${external.size} unique external links`);
+if (crawlQueue.exceeded) {
+  fail(`internal crawl exceeded ${crawlQueue.maxUrls} unique URLs; verification is incomplete`);
+} else {
+  ok(`crawled ${crawled} internal URLs; ${external.size} unique external links`);
+}
 
 // 5. External links (warn-only except 404/410/DNS)
 if (!process.argv.includes('--skip-external')) {
