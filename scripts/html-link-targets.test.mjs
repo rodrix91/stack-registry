@@ -116,3 +116,47 @@ test('legacy C1 numeric HTML references match Windows-1252 browser decoding', ()
     '/unmapped\u0081',
   ]);
 });
+
+test('HTML named URL punctuation decodes before classifying internal or external links', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href="https&colon;&sol;&sol;example.org&sol;help&quest;lang&equals;es&amp;page&equals;2">External</a>
+    <img src="/assets&sol;team&period;svg">
+    <a href="/price&percnt;20&num;section">Fragment</a>
+    <a href="/users&sol;name&commat;host&semi;plus&plus;x">Escaped punctuation</a>
+    <a href="/report&lpar;2026&rpar;">Report</a>
+  `), [
+    'https://example.org/help?lang=es&page=2',
+    '/assets/team.svg',
+    '/price%20#section',
+    '/users/name@host;plus+x',
+    '/report(2026)',
+  ]);
+});
+
+test('non-legacy named entities require exact casing and terminating semicolons', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href="/literal&colon">No semicolon</a>
+    <a href="/literal&COLON;">Wrong case</a>
+    <a href="/literal&solnext">Partial prefix</a>
+    <a href="/literal&unknown;">Unknown name</a>
+    <a href="/encoded&amp;colon;">No second decoding pass</a>
+  `), [
+    '/literal&colon',
+    '/literal&COLON;',
+    '/literal&solnext',
+    '/literal&unknown;',
+    '/encoded&colon;',
+  ]);
+});
+
+test('HTML named whitespace references are decoded, not silently classified as safe', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href="https&colon;&sol;&sol;example.org&Tab;secret">Tab</a>
+    <a href="https&colon;&sol;&sol;example.org&NewLine;secret">Newline</a>
+    <a href="/literal&tab;">Wrong case</a>
+  `), [
+    'https://example.org\tsecret',
+    'https://example.org\nsecret',
+    '/literal&tab;',
+  ]);
+});
