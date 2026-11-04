@@ -7,6 +7,7 @@ import { boundedResponseText } from './bounded-http-body.mjs';
 import { createCrawlQueue } from './crawl-queue.mjs';
 import { createExternalLinkSet, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
+import { htmlLinkTargets } from './html-link-targets.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -116,8 +117,7 @@ while (crawlQueue.length) {
   const r = await get(BASE + p); crawled++;
   if (r.status !== 200) { fail(`internal ${p} -> ${r.status || r.err}`); continue; }
   if (!r.type.includes('html')) continue;
-  for (const m of r.body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").matchAll(/(?:href|src)="([^"]+)"/g)) {
-    const h = m[1];
+  for (const h of htmlLinkTargets(r.body)) {
     if (/^(mailto|tel|javascript|data):|^#/.test(h)) continue;
     // Inspect the original attribute before URL() repairs missing slashes,
     // backslashes or control characters. This also protects same-site URLs.
