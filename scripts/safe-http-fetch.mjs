@@ -18,7 +18,18 @@ export async function fetchWithSafeRedirects(url, options, baseUrl, fetcher = fe
   let current = url;
 
   for (let redirects = 0; redirects <= MAX_PROBE_REDIRECTS; redirects++) {
-    const parsed = validateHttpLink(current);
+    let parsed;
+    try {
+      parsed = validateHttpLink(current);
+    } catch (error) {
+      // An unsafe Location must be a hard healthcheck failure, not a generic
+      // TypeError that the external-link reporter treats as a warning.
+      // Keep the rejected URL and any embedded credentials out of diagnostics.
+      if (redirects > 0) {
+        throw probeError('UNSAFE_REDIRECT', 'HTTP probe encountered an invalid redirect destination');
+      }
+      throw error;
+    }
     // Internal checks must never be satisfied by a redirect to another origin.
     if (originallyInternal && parsed.origin !== baseOrigin) {
       throw probeError('CROSS_ORIGIN_REDIRECT', 'Internal probe redirected to another origin');
