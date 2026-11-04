@@ -283,6 +283,31 @@ test('blank and punctuation-only searches still validate catalog and result limi
   }
 });
 
+test('empty goals validate every catalog entry, including archived records', () => {
+  const invalid = [
+    null,
+    { ...entries[0], name: null },
+    { ...entries[0], stars: Number.NaN },
+    { ...entries[0], tags: ['valid', 42] },
+    { ...entries[5], archived: 'true' },
+    { ...entries[5], tags: null },
+  ];
+  for (const goal of ['', '  ', '!?', 'de en in on', null]) {
+    for (const bad of invalid) {
+      assert.throws(
+        () => findStack(goal, [entries[0], bad]),
+        /Finder catalog contains invalid listing metadata/,
+        `${String(goal)} with malformed entry ${String(bad?.slug ?? bad)}`,
+      );
+    }
+  }
+
+  // A valid, archived-only catalog is still an empty result for any goal.
+  for (const goal of ['', 'figma', '!?']) {
+    assert.deepEqual(findStack(goal, [entries[5]]), []);
+  }
+});
+
 test('large catalogs yield stable, bounded and locally ranked results', () => {
   const large = Array.from({ length: 700 }, (_, i) => listing(
     'item-' + i,
