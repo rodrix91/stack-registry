@@ -447,6 +447,7 @@ test('single hyphens and marked-up text inside legal XML comments stay accepted'
     '<!-- metadata - reviewed -->',
     '<!-- - -->',
     '<!-- <loc>https://wrong.example/</loc> - ignored -->',
+    '<![CDATA[<!-- not--a-comment -->]]>',
   ];
   for (const [kind, document, expected] of [
     ['urlset', urls(['https://stack.example/']), '/'],
