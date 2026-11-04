@@ -220,7 +220,7 @@ test('malformed directory records fail before empty or filtered-out results', ()
   const filters = [
     {},
     { query: '...' },
-    { query: '\\u0301' },
+    { query: '\u0301' },
     { query: 'nonexistent' },
     { query: 'figma', category: 'not-a-category' },
     { query: 'figma', sort: 'name' },
