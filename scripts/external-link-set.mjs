@@ -37,14 +37,18 @@ export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
 
   return {
     add(url) {
-      validateHttpLink(url);
-      // Repeated navigation and footer links must not exhaust the limit.
-      if (links.has(url)) return true;
+      // Canonicalize before deduplicating so equivalent spellings (host case,
+      // default ports and fragment-only differences) count as one HTTP request.
+      // validateHttpLink must still inspect the raw input before URL() repairs it.
+      const parsed = validateHttpLink(url);
+      parsed.hash = '';
+      const href = parsed.href;
+      if (links.has(href)) return true;
       if (links.size >= maxLinks) {
         exceeded = true;
         return false;
       }
-      links.add(url);
+      links.add(href);
       return true;
     },
     get size() { return links.size; },
