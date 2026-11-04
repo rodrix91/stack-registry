@@ -418,3 +418,43 @@ test('valid entities outside locations and literal comment or CDATA ampersands r
     paths: ['/'], problems: [],
   });
 });
+
+test('rejects forbidden double-hyphen and trailing-hyphen XML comments', () => {
+  for (const [kind, valid] of [
+    ['urlset', urls(['https://stack.example/'])],
+    ['sitemapindex', index(['https://stack.example/sitemap-0.xml'])],
+  ]) {
+    for (const malformed of [
+      '<!-- not--a-valid-comment -->',
+      '<!-- invalid-->',
+      '<!-- unfinished-hyphen--->',
+      '<!-- -- -->',
+    ]) {
+      for (const xml of [
+        valid.replace('</' + kind + '>', malformed + '</' + kind + '>'),
+        valid + malformed,
+      ]) {
+        const report = inspectSitemapLocations(xml, base, kind);
+        assert.deepEqual(report.paths, [], kind + ': ' + malformed);
+        assert.match(report.problems.join(' '), /malformed XML comment/, malformed);
+      }
+    }
+  }
+});
+
+test('single hyphens and marked-up text inside legal XML comments stay accepted', () => {
+  const legal = [
+    '<!-- metadata - reviewed -->',
+    '<!-- - -->',
+    '<!-- <loc>https://wrong.example/</loc> - ignored -->',
+  ];
+  for (const [kind, document, expected] of [
+    ['urlset', urls(['https://stack.example/']), '/'],
+    ['sitemapindex', index(['https://stack.example/sitemap-0.xml']), '/sitemap-0.xml'],
+  ]) {
+    const xml = document.replace('</' + kind + '>', legal.join('') + '</' + kind + '>');
+    assert.deepEqual(inspectSitemapLocations(xml, base, kind), {
+      paths: [expected], problems: [],
+    });
+  }
+});
