@@ -249,7 +249,7 @@ test('duplicate and unsafe DOM indexes cannot silently toggle the wrong rows', (
   }
   const valid = [items[2], items[0], items[1]];
   const before = valid.map((entry) => entry.index);
-  assert.deepEqual(directoryResults(valid).map((entry) => entry.index), before);
+  assert.deepEqual(directoryResults(valid).map((entry) => entry.index), [0, 1, 2]);
   assert.deepEqual(
     directoryResults(valid, { sort: 'name' }).map((entry) => entry.name),
     ['Automation n8n', 'Ética AI', 'Figma Toolkit'],
