@@ -220,6 +220,18 @@ test('nonfunctional href and src attributes do not create fabricated HTTP target
   ]);
 });
 
+test('input src is active only for image controls regardless of attribute order', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <input src="/not-loaded.png">
+    <input type="text" src="/inert-text.png">
+    <input type="hidden" src="/inert-hidden.png">
+    <input type="submit" src="/inert-submit.png">
+    <input src="/button-a.png" type="image">
+    <input TYPE="IMAGE" src="/button-b.png">
+    <input type="image" src="/button-c.png">
+  `), ['/button-a.png', '/button-b.png', '/button-c.png']);
+});
+
 test('HTML and SVG elements with actual href or src keep their live targets', () => {
   assert.deepEqual(htmlLinkTargets(`
     <base href="/base/">
