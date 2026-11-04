@@ -160,3 +160,47 @@ test('HTML named whitespace references are decoded, not silently classified as s
     '/literal&tab;',
   ]);
 });
+
+test('legacy named HTML entities use exact spellings, never arbitrary case folding', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href='/lower&amp;item'>Lowercase amp</a>
+    <a href='/upper&AMP;item'>Uppercase amp</a>
+    <a href='/mixed&aMp;item'>Mixed-case amp is not defined</a>
+    <a href='/lower&lt;item'>Lowercase less than</a>
+    <a href='/upper&LT;item'>Uppercase less than</a>
+    <a href='/other&Lt;item'>Different named entity</a>
+    <img src='/lower&gt;item'>
+    <img src='/upper&GT;item'>
+    <img src='/other&Gt;item'>
+    <a href='/literal&APOS;item'>Undefined uppercase apos</a>
+  `), [
+    '/lower&item',
+    '/upper&item',
+    '/mixed&aMp;item',
+    '/lower<item',
+    '/upper<item',
+    '/other≪item',
+    '/lower>item',
+    '/upper>item',
+    '/other≫item',
+    '/literal&APOS;item',
+  ]);
+});
+
+test('semicolon-free aliases match only their allowed HTML named spellings', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href='/yes&AMP'>Legacy uppercase amp</a>
+    <a href='/yes&LT'>Legacy uppercase less-than</a>
+    <a href='/no&Lt'>Case-sensitive non-legacy token</a>
+    <a href='/no&Gt'>Case-sensitive non-legacy token</a>
+    <a href='/no&AmP'>Undefined mixed-case spelling</a>
+    <a href='/no&AMP=1'>Attribute ambiguity</a>
+  `), [
+    '/yes&',
+    '/yes<',
+    '/no&Lt',
+    '/no&Gt',
+    '/no&AmP',
+    '/no&AMP=1',
+  ]);
+});

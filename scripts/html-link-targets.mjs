@@ -1,13 +1,17 @@
 // Find actual href/src attributes in static HTML without mistaking scripts,
 // comments, or data-href attributes for live links. No runtime dependencies.
 const RAW_TEXT_TAGS = new Set(['script', 'style', 'textarea', 'title', 'template']);
-const HTML_ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+const HTML_ENTITIES = {
+  amp: '&', AMP: '&', quot: '"', QUOT: '"', apos: "'",
+  lt: '<', LT: '<', gt: '>', GT: '>',
+};
 // These standard HTML named references can change the URL's syntax.
  // Unlike amp/quot/lt/gt legacy references, each requires a semicolon.
 const URL_ENTITIES = {
   colon: ':', sol: '/', quest: '?', equals: '=', num: '#',
   percnt: '%', period: '.', commat: '@', semi: ';', plus: '+',
   lpar: '(', rpar: ')', NewLine: '\n', Tab: '\t',
+  Lt: '≪', Gt: '≫',
 };
 const LEGACY_C1_REFERENCES = new Map([
   [0x80, 0x20ac], [0x82, 0x201a], [0x83, 0x0192], [0x84, 0x201e],
@@ -25,7 +29,7 @@ function decodeAttributeEntities(text) {
   // Some legacy named references also permit it, except when the following
   // character is a letter, digit or '=' inside an attribute. Without this
   // distinction the crawler checks a different URL from the browser.
-  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt|colon|sol|quest|equals|num|percnt|period|commat|semi|plus|lpar|rpar|NewLine|Tab)(;?)/gi,
+  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt|colon|sol|quest|equals|num|percnt|period|commat|semi|plus|lpar|rpar|NewLine|Tab|Lt|Gt)(;?)/gi,
     (match, entity, semicolon, offset) => {
       if (entity[0] !== '#') {
         // Only the HTML legacy set allows missing semicolons. Other named
@@ -33,13 +37,15 @@ function decodeAttributeEntities(text) {
         if (semicolon && Object.hasOwn(URL_ENTITIES, entity)) {
           return URL_ENTITIES[entity];
         }
-        const legacy = entity.toLowerCase();
-        if (!Object.hasOwn(HTML_ENTITIES, legacy)
-          || (!semicolon && (legacy === 'apos'
+        // HTML entity names are case-sensitive: &lt; and &LT; mean '<',
+        // but &Lt; means '≪'; mixed-case &aMp; is not an entity at all.
+        const legacy = HTML_ENTITIES[entity];
+        if (legacy === undefined
+          || (!semicolon && (entity === 'apos'
             || /[a-z0-9=]/i.test(text[offset + match.length] ?? '')))) {
           return match;
         }
-        return HTML_ENTITIES[legacy];
+        return legacy;
       }
       const codepoint = entity[1]?.toLowerCase() === 'x'
         ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10);
