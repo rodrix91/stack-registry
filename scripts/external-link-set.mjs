@@ -38,7 +38,10 @@ export function validateHttpLink(url) {
 // DNS resolution/rebinding still requires network-level egress controls.
 export function validatePublicHttpLink(url) {
   const parsed = validateHttpLink(url);
-  const host = parsed.hostname.toLowerCase().replace(/^\\[|\\]$/g, '').replace(/\\.$/, '');
+  const hostname = parsed.hostname.toLowerCase();
+  const unbracketed = hostname.startsWith('[') && hostname.endsWith(']')
+    ? hostname.slice(1, -1) : hostname;
+  const host = unbracketed.endsWith('.') ? unbracketed.slice(0, -1) : unbracketed;
   if (isIP(host) || host === 'localhost'
       || ['.localhost', '.local', '.lan', '.internal', '.localdomain', '.home.arpa']
         .some((suffix) => host.endsWith(suffix))) {
