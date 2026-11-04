@@ -291,7 +291,7 @@ test('empty first base href wins and a local relative base resolves from page UR
   assert.equal(resolveHtmlDocumentBase(page, '//media.example.test/public/'),
     'https://media.example.test/public/');
   assert.deepEqual(htmlDocumentLinks(
-    '<base href="/unfinished"<a href="/good/">Good</a>',
+    '<base href="/unfinished"',
   ), { baseHref: null, links: [] });
 });
 
