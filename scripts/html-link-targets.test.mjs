@@ -50,9 +50,9 @@ test('HTML attribute URLs decode decimal and hexadecimal references without semi
   assert.deepEqual(htmlLinkTargets(`
     <a href='/team&#38partners/'>Team</a>
     <img src="/icons&#x26partners.svg">
-    <a href=/docs&#x2fguide>Guide</a>
+    <a href=/docs&#x2fpath>Guide</a>
     <a href='/section&#35heading'>Section</a>
-  `), ['/team&partners/', '/icons&partners.svg', '/docs/guide', '/section#heading']);
+  `), ['/team&partners/', '/icons&partners.svg', '/docs/path', '/section#heading']);
 });
 
 test('legacy named HTML references respect ambiguous attribute suffixes', () => {
