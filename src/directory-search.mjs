@@ -11,6 +11,22 @@ export function directoryResults(
   { query = '', category = '', auth = '', sort = 'stars' } = {},
 ) {
   if (!Array.isArray(entries)) throw new TypeError('Directory entries must be an array');
+  // An invalid entry must not vanish behind a filter or an unsearchable
+  // query. The original DOM index is also the stable sorting/toggle key;
+  // duplicate or unsafe indexes can show and hide the wrong rows.
+  const indexes = new Set();
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+      || !Number.isSafeInteger(entry.index) || entry.index < 0
+      || typeof entry.name !== 'string' || typeof entry.text !== 'string'
+      || typeof entry.category !== 'string' || typeof entry.auth !== 'string') {
+      throw new TypeError('Directory entries contain invalid listing metadata');
+    }
+    if (indexes.has(entry.index)) {
+      throw new TypeError('Directory entries contain duplicate listing indexes');
+    }
+    indexes.add(entry.index);
+  }
   // Callers outside the browser can supply malformed filter values. A null
   // or numeric query previously folded to an empty string and returned every
   // listing, hiding the invalid filter instead of rejecting it.

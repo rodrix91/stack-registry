@@ -205,6 +205,58 @@ test('malformed directory filters do not silently return the full catalog', () =
   assert.deepEqual(directoryResults(items, {}), items);
 });
 
+test('malformed directory records fail before empty or filtered-out results', () => {
+  const invalid = [
+    null, undefined, false, [], {},
+    { ...items[0], index: undefined },
+    { ...items[0], index: -1 },
+    { ...items[0], index: 1.5 },
+    { ...items[0], index: Number.MAX_SAFE_INTEGER + 1 },
+    { ...items[0], name: null },
+    { ...items[0], text: 42 },
+    { ...items[0], category: undefined },
+    { ...items[0], auth: [] },
+  ];
+  const filters = [
+    {},
+    { query: '...' },
+    { query: '\u0301' },
+    { query: 'nonexistent' },
+    { query: 'figma', category: 'not-a-category' },
+    { query: 'figma', sort: 'name' },
+  ];
+  for (const bad of invalid) {
+    for (const filter of filters) {
+      assert.throws(
+        () => directoryResults([items[1], bad], filter),
+        /Directory entries contain invalid listing metadata/,
+        JSON.stringify(filter),
+      );
+    }
+  }
+});
+
+test('duplicate and unsafe DOM indexes cannot silently toggle the wrong rows', () => {
+  for (const index of [0, 1]) {
+    const duplicate = [{ ...items[0], index }, { ...items[1], index }];
+    for (const query of ['', '...', 'unrelated']) {
+      assert.throws(
+        () => directoryResults(duplicate, { query }),
+        /Directory entries contain duplicate listing indexes/,
+        query,
+      );
+    }
+  }
+  const valid = [items[2], items[0], items[1]];
+  const before = valid.map((entry) => entry.index);
+  assert.deepEqual(directoryResults(valid).map((entry) => entry.index), [0, 1, 2]);
+  assert.deepEqual(
+    directoryResults(valid, { sort: 'name' }).map((entry) => entry.name),
+    ['Automation n8n', 'Ética AI', 'Figma Toolkit'],
+  );
+  assert.deepEqual(valid.map((entry) => entry.index), before);
+});
+
 test('large search remains stable across repeated queries', () => {
   const large = Array.from({ length: 700 }, (_, index) => ({
     index,
