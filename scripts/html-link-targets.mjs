@@ -32,6 +32,35 @@ const LEGACY_C1_REFERENCES = new Map([
 ]);
 const OPEN_TAG = /<([a-z][\w:-]*)(?=[\s/>])/iy;
 
+// The srcset URL may itself contain commas (notably data: URLs). A split(',')
+// would invent broken resources. Consume each URL up to HTML ASCII whitespace,
+// then skip the optional descriptor through the next top-level comma.
+function responsiveImageSources(value) {
+  const urls = [];
+  let cursor = 0;
+  const whitespace = /[ \t\n\r\f]/;
+  while (cursor < value.length) {
+    while (cursor < value.length && (whitespace.test(value[cursor]) || value[cursor] === ',')) cursor++;
+    const start = cursor;
+    while (cursor < value.length && !whitespace.test(value[cursor])) cursor++;
+    const token = value.slice(start, cursor);
+    const url = token.replace(/,+$/, '');
+    if (url) urls.push(url);
+    // A URL ending in a comma has no descriptors: immediately parse the
+    // next candidate, rather than swallowing it as a descriptor.
+    if (token.endsWith(',')) continue;
+    let parenthesisDepth = 0;
+    while (cursor < value.length) {
+      const ch = value[cursor++];
+      if (ch === '(') parenthesisDepth++;
+      else if (ch === ')' && parenthesisDepth) parenthesisDepth--;
+      else if (ch === ',' && parenthesisDepth === 0) break;
+    }
+  }
+  return urls;
+}
+
+
 function decodeAttributeEntities(text) {
   // HTML accepts numeric character references without a trailing semicolon.
   // Some legacy named references also permit it, except when the following
@@ -146,6 +175,11 @@ function scanHtmlLinkTargets(html) {
       // changes URL resolution but is not itself a resource to fetch.
       if (tag === 'base' && key === 'href' && tagBaseHref === null) {
         tagBaseHref = decodeAttributeEntities(value);
+      }
+      // <img> and <source> can load multiple responsive images, not just src.
+      // Decode entities before parsing so the URL is the one the browser sees.
+      if (value && key === 'srcset' && (tag === 'img' || tag === 'source')) {
+        tagLinks.push(...responsiveImageSources(decodeAttributeEntities(value)));
       }
       if (value && (
         (key === 'href' && HREF_TAGS.has(tag))
