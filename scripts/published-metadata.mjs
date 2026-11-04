@@ -1,6 +1,7 @@
 // Offline quality gates for metadata published in dist/api/listings.json.
 // Keep this independent of Astro and external APIs so it can be unit tested.
 import { validateRepository } from './refresh-core.mjs';
+import { validateHttpLink } from './external-link-set.mjs';
 
 function isRealUtcDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -61,18 +62,10 @@ export function publishedMetadataProblems(entries) {
       let ok = false;
       try {
         if (typeof value === 'string') {
-          const link = new URL(value);
-          // WHATWG URL parsing repairs "https:example.org" and strips
-          // embedded tabs/newlines. Reject malformed source links instead of
-          // publishing a normalized destination the author did not provide.
-          // Require a real, nonempty authority immediately after '//'.
-          // A third slash or backslash would otherwise be repaired by URL().
-          const authority = /^https:\/\/([^/?#\\]+)/i.exec(value)?.[1];
-          ok = Boolean(authority)
-            && !authority.includes('@')
-            && !/[\x00-\x20\x7f\\]/.test(value)
-            && link.protocol === 'https:'
-            && !link.username && !link.password;
+          // Share one strict pre-parse validator with live health checks.
+          // URL() would otherwise repair malformed separators, drop control
+          // characters or substitute U+FFFD for unmatched surrogates.
+          ok = validateHttpLink(value).protocol === 'https:';
         }
       } catch {}
       if (!ok) problems.push(prefix + ': ' + field + ' must be an https URL without credentials');
