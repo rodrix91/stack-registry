@@ -2,6 +2,13 @@
 // comments, or data-href attributes for live links. No runtime dependencies.
 const RAW_TEXT_TAGS = new Set(['script', 'style', 'textarea', 'title', 'template']);
 const HTML_ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+// These standard HTML named references can change the URL's syntax.
+ // Unlike amp/quot/lt/gt legacy references, each requires a semicolon.
+const URL_ENTITIES = {
+  colon: ':', sol: '/', quest: '?', equals: '=', num: '#',
+  percnt: '%', period: '.', commat: '@', semi: ';', plus: '+',
+  lpar: '(', rpar: ')', NewLine: '\n', Tab: '\t',
+};
 const LEGACY_C1_REFERENCES = new Map([
   [0x80, 0x20ac], [0x82, 0x201a], [0x83, 0x0192], [0x84, 0x201e],
   [0x85, 0x2026], [0x86, 0x2020], [0x87, 0x2021], [0x88, 0x02c6],
@@ -18,14 +25,21 @@ function decodeAttributeEntities(text) {
   // Some legacy named references also permit it, except when the following
   // character is a letter, digit or '=' inside an attribute. Without this
   // distinction the crawler checks a different URL from the browser.
-  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt)(;?)/gi,
+  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt|colon|sol|quest|equals|num|percnt|period|commat|semi|plus|lpar|rpar|NewLine|Tab)(;?)/gi,
     (match, entity, semicolon, offset) => {
       if (entity[0] !== '#') {
-        if (!semicolon && (entity.toLowerCase() === 'apos'
-          || /[a-z0-9=]/i.test(text[offset + match.length] ?? ''))) {
+        // Only the HTML legacy set allows missing semicolons. Other named
+        // references are case-sensitive and never decode as partial prefixes.
+        if (semicolon && Object.hasOwn(URL_ENTITIES, entity)) {
+          return URL_ENTITIES[entity];
+        }
+        const legacy = entity.toLowerCase();
+        if (!Object.hasOwn(HTML_ENTITIES, legacy)
+          || (!semicolon && (legacy === 'apos'
+            || /[a-z0-9=]/i.test(text[offset + match.length] ?? '')))) {
           return match;
         }
-        return HTML_ENTITIES[entity.toLowerCase()] ?? match;
+        return HTML_ENTITIES[legacy];
       }
       const codepoint = entity[1]?.toLowerCase() === 'x'
         ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10);
