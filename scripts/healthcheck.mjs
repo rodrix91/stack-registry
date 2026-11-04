@@ -7,6 +7,7 @@ import { boundedResponseText } from './bounded-http-body.mjs';
 import { createCrawlQueue } from './crawl-queue.mjs';
 import { createExternalLinkSet, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
+import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
 import { htmlDocumentLinks, resolveHtmlDocumentBase } from './html-link-targets.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
@@ -19,7 +20,7 @@ const warn = (m) => { warns.push(m); console.log('  WARN ' + m); };
 async function get(url, method = 'GET') {
   const t0 = Date.now();
   try {
-    const r = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT), headers: { 'user-agent': 'StackRegistry-Healthcheck/1.0' } });
+    const r = await fetchWithSafeRedirects(url, { method, signal: AbortSignal.timeout(TIMEOUT), headers: { 'user-agent': 'StackRegistry-Healthcheck/1.0' } }, BASE);
     const redirectProblem = internalRedirectProblem(url, r.url, BASE);
     if (redirectProblem) {
       await r.body?.cancel().catch(() => {});
@@ -58,7 +59,7 @@ for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss
   const SUB = 'https://stackregistry.beehiiv.com/subscribe';
   if (h.body.includes(`href="${SUB}"`)) ok('home has newsletter subscribe link'); else fail('home missing newsletter subscribe link');
   const sr = await get(SUB);
-  if (sr.status === 200) ok(`${SUB} 200`); else if ([404, 410].includes(sr.status) || sr.err === 'ENOTFOUND') fail(`${SUB} -> ${sr.status || sr.err}`); else warn(`${SUB} -> ${sr.status || sr.err} (unverified)`);
+  if (sr.status === 200) ok(`${SUB} 200`); else if ([404, 410].includes(sr.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(sr.err)) fail(`${SUB} -> ${sr.status || sr.err}`); else warn(`${SUB} -> ${sr.status || sr.err} (unverified)`);
 }
 
 // 2. Sitemaps
@@ -101,7 +102,7 @@ if (!checkout.length) warn('no Whop/Gumroad checkout links found in src/config.t
 for (const c of checkout) {
   const r = await get(c);
   if (r.status === 200) ok(`${c} 200`);
-  else if ([404, 410].includes(r.status) || r.err === 'ENOTFOUND') fail(`checkout ${c} -> ${r.status || r.err}`);
+  else if ([404, 410].includes(r.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(r.err)) fail(`checkout ${c} -> ${r.status || r.err}`);
   else warn(`checkout ${c} -> ${r.status || r.err} (unverified)`);
 }
 
@@ -177,7 +178,7 @@ if (!skipExternal) {
     while (i < list.length) {
       const u = list[i++]; let r = await get(u, 'HEAD');
       if (r.status >= 400 || r.status === 0) r = await get(u);
-      if ([404, 410].includes(r.status) || r.err === 'ENOTFOUND') fail(`external ${u} -> ${r.status || r.err}`);
+      if ([404, 410].includes(r.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(r.err)) fail(`external ${u} -> ${r.status || r.err}`);
       else if (r.status >= 400 || r.status === 0) warn(`external ${u} -> ${r.status || r.err} (unverified)`);
     }
   }));

@@ -1,0 +1,125 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fetchWithSafeRedirects, MAX_PROBE_REDIRECTS } from './safe-http-fetch.mjs';
+
+const BASE = 'https://registry.example.test';
+const redirect = (location, status = 302) =>
+  new Response(null, { status, headers: { location } });
+
+test('normal public redirects are followed and retain the original HEAD method', async () => {
+  const seen = [];
+  const fakeFetch = async (url, options) => {
+    seen.push([url, options.method, options.redirect]);
+    if (seen.length === 1) return redirect('/new?view=all', 301);
+    if (seen.length === 2) return redirect('https://docs.example.org/final', 308);
+    return new Response(null, { status: 200 });
+  };
+  const result = await fetchWithSafeRedirects(
+    'https://docs.example.org/old', { method: 'HEAD' }, BASE, fakeFetch,
+  );
+  assert.equal(result.status, 200);
+  assert.deepEqual(seen, [
+    ['https://docs.example.org/old', 'HEAD', 'manual'],
+    ['https://docs.example.org/new?view=all', 'HEAD', 'manual'],
+    ['https://docs.example.org/final', 'HEAD', 'manual'],
+  ]);
+});
+
+test('internal relative redirects remain usable while cross-origin redirects are stopped', async () => {
+  const internal = [];
+  const response = await fetchWithSafeRedirects(BASE + '/old', { method: 'GET' }, BASE,
+    async (url) => {
+      internal.push(url);
+      return internal.length === 1 ? redirect('/new') : new Response('ok');
+    });
+  assert.equal(await response.text(), 'ok');
+  assert.deepEqual(internal, [BASE + '/old', BASE + '/new']);
+
+  const seen = [];
+  await assert.rejects(
+    fetchWithSafeRedirects(BASE + '/old', {}, BASE, async (url) => {
+      seen.push(url);
+      return redirect('https://different.example.org/');
+    }),
+    (error) => error.code === 'CROSS_ORIGIN_REDIRECT',
+  );
+  assert.deepEqual(seen, [BASE + '/old']);
+});
+
+test('direct local and private HTTP destinations never reach the fetcher', async () => {
+  let calls = 0;
+  for (const target of [
+    'http://localhost:4321/', 'http://127.0.0.1:8080/',
+    'http://169.254.169.254/latest/meta-data', 'https://[::1]/',
+    'http://0x7f000001/admin', 'http://metadata.google.internal/',
+  ]) {
+    await assert.rejects(
+      fetchWithSafeRedirects(target, {}, BASE, async () => {
+        calls++;
+        return new Response('must never happen');
+      }),
+      (error) => error.code === 'UNSAFE_TARGET', target,
+    );
+  }
+  assert.equal(calls, 0);
+});
+
+test('public URL redirecting to a local destination is rejected before a second request', async () => {
+  for (const location of [
+    'http://127.0.0.1:8080/admin',
+    'http://169.254.169.254/latest/meta-data/',
+    'https://[::1]/',
+    'http://private.internal/',
+    '//localhost/private',
+  ]) {
+    let calls = 0;
+    await assert.rejects(
+      fetchWithSafeRedirects('https://docs.example.org/start', {}, BASE, async () => {
+        calls++;
+        return redirect(location);
+      }),
+      (error) => error.code === 'UNSAFE_TARGET', location,
+    );
+    assert.equal(calls, 1, location);
+  }
+});
+
+test('unsafe redirect protocols and broken URLs fail without following', async () => {
+  for (const location of [
+    'file:///etc/passwd', 'javascript:alert(1)',
+    'https:///wrong.example/docs', 'https://broken.example\\path',
+  ]) {
+    let calls = 0;
+    await assert.rejects(
+      fetchWithSafeRedirects('https://docs.example.org/start', {}, BASE, async () => {
+        calls++;
+        return redirect(location);
+      }),
+      (error) => error.code === 'UNSAFE_REDIRECT', location,
+    );
+    assert.equal(calls, 1);
+  }
+});
+
+test('redirect loops stop after a bounded number of requests', async () => {
+  let calls = 0;
+  await assert.rejects(
+    fetchWithSafeRedirects('https://docs.example.org/a', {}, BASE, async () => {
+      calls++;
+      return redirect('/a', 307);
+    }),
+    (error) => error.code === 'TOO_MANY_REDIRECTS',
+  );
+  assert.equal(calls, MAX_PROBE_REDIRECTS + 1);
+});
+
+test('non-redirect errors are returned to the healthcheck without retrying', async () => {
+  let calls = 0;
+  const response = await fetchWithSafeRedirects(
+    'https://docs.example.org/missing', {}, BASE, async () => {
+      calls++;
+      return new Response('missing', { status: 404 });
+    });
+  assert.equal(response.status, 404);
+  assert.equal(calls, 1);
+});
