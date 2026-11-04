@@ -318,3 +318,51 @@ test('malformed, credentialed, non-HTTP and control-bearing document bases fail 
     );
   }
 });
+
+test('media and SVG resource attributes are included in live link verification', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <video poster="/media/preview.webp" src="/media/movie.mp4"></video>
+    <VIDEO POSTER="/media/trailer.jpg"></VIDEO>
+    <object data="/documents/guide.pdf" type="application/pdf"></object>
+    <svg>
+      <use xlink:href="/icons.svg#tick"></use>
+      <image xlink:href="/charts/summary.png"></image>
+      <feImage xlink:href="/filters/glow.svg"></feImage>
+      <use href="/icons.svg#cross"></use>
+    </svg>
+  `), [
+    '/media/preview.webp', '/media/movie.mp4', '/media/trailer.jpg',
+    '/documents/guide.pdf',
+    '/icons.svg#tick', '/charts/summary.png', '/filters/glow.svg',
+    '/icons.svg#cross',
+  ]);
+});
+
+test('media and SVG attributes are HTML-entity decoded before checking', () => {
+  const sample = `
+    <video poster="/media/cover&amp;preview.webp"></video>
+    <object data="https&colon;&sol;&sol;files.example.test&sol;report.pdf"></object>
+    <svg><use xlink:href="/sprite.svg&#35;success"></use></svg>
+  `;
+  assert.deepEqual(htmlDocumentLinks(sample), {
+    links: [
+      '/media/cover&preview.webp',
+      'https://files.example.test/report.pdf',
+      '/sprite.svg#success',
+    ],
+    baseHref: null,
+  });
+});
+
+test('inert media-looking attributes do not introduce false link targets', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <div poster="/wrong.png" data="/not-object.pdf" xlink:href="/not-svg.svg"></div>
+    <span xlink:href="/wrong.svg" poster="/wrong.jpg"></span>
+    <img poster="/wrong.jpg" data="/wrong.bin" src="/real.png">
+    <audio poster="/wrong.jpg" src="/real.ogg"></audio>
+    <video data="/wrong.bin" poster="/real-cover.jpg"></video>
+    <object poster="/wrong.png" data="/real-object.svg"></object>
+  `), [
+    '/real.png', '/real.ogg', '/real-cover.jpg', '/real-object.svg',
+  ]);
+});
