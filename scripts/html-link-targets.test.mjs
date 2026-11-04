@@ -45,3 +45,44 @@ test('handles malformed input without inventing links or looping forever', () =>
   assert.deepEqual(htmlLinkTargets('<a href="/unfinished'), []);
   assert.throws(() => htmlLinkTargets(null), /must be a string/);
 });
+
+test('HTML attribute URLs decode decimal and hexadecimal references without semicolons', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href='/team&#38partners/'>Team</a>
+    <img src="/icons&#x26partners.svg">
+    <a href=/docs&#x2fguide>Guide</a>
+    <a href='/section&#35heading'>Section</a>
+  `), ['/team&partners/', '/icons&partners.svg', '/docs/guide', '/section#heading']);
+});
+
+test('legacy named HTML references respect ambiguous attribute suffixes', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href='/search?x=1&amp&y=2'>Search</a>
+    <a href='/literal?x=&amp=2'>Literal equals</a>
+    <a href='/literal?x=&ampvalue'>Literal word</a>
+    <a href='/name?x=&quot'>Quote</a>
+    <img src='/icons&amp'>
+  `), [
+    '/search?x=1&&y=2',
+    '/literal?x=&amp=2',
+    '/literal?x=&ampvalue',
+    '/name?x="',
+    '/icons&',
+  ]);
+});
+
+test('unknown and malformed references are not invented or decoded twice', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href='/a&unknown;raw'>Unknown</a>
+    <a href='/a&apos'>Apostrophe requires a terminator</a>
+    <a href='/a&amp;#35;anchor'>Single pass</a>
+    <a href='/a&#xD800;invalid'>Invalid scalar</a>
+    <a href='/a&#x110000;invalid'>Out of range</a>
+  `), [
+    '/a&unknown;raw',
+    '/a&apos',
+    '/a&#35;anchor',
+    '/a&#xD800;invalid',
+    '/a&#x110000;invalid',
+  ]);
+});
