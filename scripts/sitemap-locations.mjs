@@ -43,6 +43,19 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   const problems = [];
   const paths = [];
   if (typeof xml !== 'string') return { paths, problems: ['sitemap is not XML text'] };
+  // XML 1.0 forbids most control characters, lone UTF-16 surrogates and
+  // U+FFFE/U+FFFF even when they occur outside <loc> (e.g. metadata,
+  // comments or text nodes). A regex-only location scan would miss them.
+  for (const char of xml) {
+    const codepoint = char.codePointAt(0);
+    const allowed = codepoint === 9 || codepoint === 10 || codepoint === 13
+      || (codepoint >= 32 && codepoint <= 0xD7FF)
+      || (codepoint >= 0xE000 && codepoint <= 0xFFFD)
+      || (codepoint >= 0x10000 && codepoint <= 0x10FFFF);
+    if (!allowed) {
+      return { paths, problems: ['sitemap contains a character forbidden by XML 1.0'] };
+    }
+  }
   // Require the actual first XML element to be the sitemap root. Looking for
   // the tag anywhere would accept a nested root or a tag inside a comment.
   // Comments and whitespace between the declaration and root are legal XML.
