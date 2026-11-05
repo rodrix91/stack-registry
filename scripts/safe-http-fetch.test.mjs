@@ -133,6 +133,59 @@ test('unsafe redirect protocols and broken URLs fail without following', async (
   }
 });
 
+
+test('ambiguous relative and absolute Location values are rejected before probing', async () => {
+  // Use a minimal response stub to preserve the exact untrusted header bytes.
+  // The Web Headers implementation may itself trim leading HTTP whitespace.
+  const unsafe = [
+    ' https://docs.example.org/next',
+    '\t/docs/next',
+    '/docs/next ',
+    '/docs\\next',
+    'https://docs.example.org/next\\file',
+    '/path\nother',
+    '/path\rnext',
+    '/bad\u007fpath',
+    '/bad\u009fpath',
+    '/bad\uD800path',
+  ];
+  for (const location of unsafe) {
+    let requests = 0;
+    await assert.rejects(
+      fetchWithSafeRedirects('https://docs.example.org/start', { method: 'HEAD' }, BASE,
+        async () => {
+          requests++;
+          return { status: 302, headers: { get: () => location }, body: null };
+        }),
+      (error) => error.code === 'UNSAFE_REDIRECT'
+        && !error.message.includes(location)
+        && !error.message.includes('docs.example.org'),
+      JSON.stringify(location),
+    );
+    assert.equal(requests, 1, 'invalid redirect must never be requested');
+  }
+});
+
+test('encoded spaces and valid relative redirect paths still work', async () => {
+  const locations = ['/docs%20with%20spaces', '../help?view=all', '/guides/%F0%9F%93%9A'];
+  for (const location of locations) {
+    const requested = [];
+    const result = await fetchWithSafeRedirects(
+      'https://docs.example.org/library/start', { method: 'HEAD' }, BASE,
+      async (url) => {
+        requested.push(url);
+        return requested.length === 1
+          ? redirect(location, 302) : new Response(null, { status: 200 });
+      },
+    );
+    assert.equal(result.status, 200);
+    assert.deepEqual(requested, [
+      'https://docs.example.org/library/start',
+      new URL(location, 'https://docs.example.org/library/start').href,
+    ]);
+  }
+});
+
 test('redirect loops stop after a bounded number of requests', async () => {
   let calls = 0;
   await assert.rejects(
