@@ -224,6 +224,9 @@ test('outbound probes reject local hostnames and IP literals without consuming s
     'http://metadata.google.internal/',
     'http://printer.lan/',
     'http://router.home.arpa/',
+    'http://home.arpa/',
+    'https://HOME.ARPA/private',
+    'https://home.arpa./admin',
   ];
   for (const target of privateTargets) {
     assert.throws(() => links.add(target), (error) =>
