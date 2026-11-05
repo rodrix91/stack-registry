@@ -269,6 +269,11 @@ test('invalid catalog slugs cannot forge log entries or expose untrusted values'
     assert.equal(report.includes('\u2028'), false);
     assert.equal(report.includes('\u202e'), false);
   }
+  // A bounded valid identifier is safe for API routes and diagnostic logs.
+  assert.deepEqual(publishedMetadataProblems([{ ...base, slug: 'a'.repeat(120) }]), []);
+  assert.match(publishedMetadataProblems([{ ...base, slug: 'a'.repeat(121) }]).join(' '),
+    /URL-safe lowercase identifier/);
+
   // Valid slugs are still displayed to help locate other metadata errors.
   assert.match(
     publishedMetadataProblems([{ ...base, slug: 'safe-slug', stars: -1 }]).join(' '),
