@@ -116,13 +116,15 @@ let unsafeExternalLinks = 0;
 let crawled = 0;
 while (crawlQueue.length) {
   const p = crawlQueue.next();
+  // Never include raw query strings (potential secrets) in CI diagnostics.
+  const label = p.includes('?') ? externalUrlLogLabel(BASE + p) : p;
   const r = await get(BASE + p); crawled++;
-  if (r.status !== 200) { fail(`internal ${p} -> ${r.status || r.err}`); continue; }
+  if (r.status !== 200) { fail(`internal ${label} -> ${r.status || r.err}`); continue; }
   if (!r.type.includes('html')) continue;
   const documentLinks = htmlDocumentLinks(r.body);
   let documentBase;
   try { documentBase = resolveHtmlDocumentBase(BASE + p, documentLinks.baseHref); }
-  catch { fail(`unsafe document base URL on ${p}`); continue; }
+  catch { fail(`unsafe document base URL on ${label}`); continue; }
   for (const h of documentLinks.links) {
     if (/^(mailto|tel|javascript|data):/i.test(h)) continue;
     // Skip only fragments of the current page: a different <base href> can
@@ -141,7 +143,7 @@ while (crawlQueue.length) {
       catch { unsafeExternalLinks++; continue; }
     }
     let u; try { u = new URL(h, documentBase); } catch { continue; }
-    if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname);
+    if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname + u.search);
     else if (!skipExternal && /^https?:$/.test(u.protocol)) {
       try {
         // An external attribute's unmodified URL, not normalized u.href,
