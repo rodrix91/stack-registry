@@ -63,7 +63,9 @@ export function validatePublicHttpLink(url) {
   const host = unbracketed.endsWith('.') ? unbracketed.slice(0, -1) : unbracketed;
   // Single-label names (such as "intranet" or "metadata") can resolve
   // through private DNS search domains. Never treat them as public targets.
-  if (isIP(host) || !host.includes('.') || host === 'localhost'
+  // RFC 8375 reserves the home.arpa zone apex as well as its descendants.
+  // Rejecting only "*.home.arpa" still allows a direct probe to "home.arpa".
+  if (isIP(host) || !host.includes('.') || host === 'localhost' || host === 'home.arpa'
       || ['.localhost', '.local', '.lan', '.internal', '.localdomain', '.home.arpa']
         .some((suffix) => host.endsWith(suffix))) {
     const error = new TypeError('External HTTP probe target must use a public DNS hostname');
