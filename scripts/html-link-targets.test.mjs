@@ -557,3 +557,31 @@ test('HTML reverse-solidus entity is decoded before link safety validation', () 
   assert.equal(page.baseHref, '/docs\\files/');
   assert.deepEqual(page.links, ['/safe']);
 });
+
+test('HTML embedded raw-text fallbacks cannot fabricate crawl targets', () => {
+  const html = `
+    <a href="/before/">Before</a>
+    <iframe src="/frame.html"><a href="/inert-iframe/">ignored</a>
+      <img src="/inert-frame-img.png"></iframe>
+    <xmp><a href="/inert-xmp/">ignored</a></xmp>
+    <noembed><img src="/inert-noembed.png"></noembed>
+    <noframes><a href="/inert-noframes/">ignored</a></noframes>
+    <a href="/after/">After</a>
+  `;
+  assert.deepEqual(htmlLinkTargets(html), ['/before/', '/frame.html', '/after/']);
+});
+
+test('an unclosed iframe or xmp hides markup-looking links to end of input', () => {
+  for (const tag of ['iframe', 'xmp', 'noembed', 'noframes']) {
+    const html = `<a href="/visible/"></a><${tag}><a href="/fake/"></a>`;
+    assert.deepEqual(htmlLinkTargets(html), ['/visible/'], tag);
+  }
+});
+
+test('plaintext treats the remainder as inert including apparent closing tags', () => {
+  const html = '<a href="/before/"></a>'
+    + '<plaintext><a href="/fake/"></a></plaintext>'
+    + '<a href="/also-fake/"></a>';
+  assert.deepEqual(htmlLinkTargets(html), ['/before/']);
+  assert.deepEqual(htmlLinkTargets('<plaintext><img src="/fake.png">'), []);
+});
