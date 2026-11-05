@@ -68,7 +68,7 @@ test('whitespace after an end-tag slash never terminates inert HTML content', ()
 
 test('newline after raw-text end-tag slash is inert until a valid closer', () => {
   const html = '<script src="/real-script.js">'
-    + '"</\\nscript>"<img src="/fabricated.png">'
+    + '"</' + String.fromCharCode(10) + 'script>"<img src="/fabricated.png">'
     + '</script><a href="/after/">valid</a>';
   assert.deepEqual(htmlLinkTargets(html), ['/real-script.js', '/after/']);
 });
