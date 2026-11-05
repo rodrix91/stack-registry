@@ -197,3 +197,36 @@ test('catalog outbound link checks match strict live healthcheck Unicode rules',
     }
   }
 });
+
+test('public catalog links cannot reference local or private-network destinations', () => {
+  const privateUrls = [
+    'https://localhost/admin',
+    'https://LOCALHOST./settings',
+    'https://app.local/guide',
+    'https://admin.internal/report',
+    'https://printer.lan/manual',
+    'https://router.home.arpa/docs',
+    'https://127.0.0.1:8443/private',
+    'https://10.1.2.3/health',
+    'https://169.254.169.254/latest/meta-data/',
+    'https://[::1]/',
+    'https://[2001:4860:4860::8888]/',
+    'https://0x7f000001/metadata',
+  ];
+  for (const field of ['homepage', 'readme']) {
+    for (const url of privateUrls) {
+      const issues = publishedMetadataProblems([{ ...base, [field]: url }]);
+      assert.ok(
+        issues.some((issue) => issue.includes(field + ' must be an https URL without credentials')),
+        field + ' should refuse a nonpublic HTTPS destination: ' + url,
+      );
+      assert.ok(!issues.join(' ').includes(url),
+        'a rejected URL must not be echoed into catalog diagnostics');
+    }
+  }
+  assert.deepEqual(publishedMetadataProblems([{
+    ...base,
+    homepage: 'https://docs.example.org/guide',
+    readme: 'https://github.com/acme/server#readme',
+  }]), [], 'normal public HTTPS sites must remain valid');
+});
