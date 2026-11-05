@@ -218,7 +218,7 @@ function scanHtmlLinkTargets(html) {
       baseHref = tagBaseHref;
     }
     if (closed && tag === 'link' && preloadSrcset && preloadAs === 'image'
-      && preloadRel?.split(/[\\t\\n\\r\\f ]+/).includes('preload')) {
+      && preloadRel?.split(/[\t\n\r\f ]+/).includes('preload')) {
       tagLinks.push(...responsiveImageSources(preloadSrcset));
     }
     if (closed && (tag !== 'input' || inputType === 'image')) links.push(...tagLinks);
