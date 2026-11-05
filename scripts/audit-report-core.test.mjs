@@ -151,9 +151,9 @@ test('audit log labels remain one line, bounded, and resistant to fake annotatio
   const label = auditLogLabel(unsafe);
   assert.ok(label.length < 240);
   assert.ok(!/[\u0000-\u001f\u007f-\u009f\u202e]/u.test(label));
-  assert.ok(label.includes('\\\\n'));
-  assert.ok(label.includes('\\\\u001b'));
-  assert.ok(label.includes('\\\\u202e'));
+  assert.ok(label.includes('\\n'));
+  assert.ok(label.includes('\\u001b'));
+  assert.ok(label.includes('\\u202e'));
   assert.ok(label.includes('[truncated]'));
   assert.equal(auditLogLabel('@scope/normal-pkg'), '"@scope/normal-pkg"');
   assert.equal(auditLogLabel('\u2028\u2029'), '"\\u2028\\u2029"');
