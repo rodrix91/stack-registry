@@ -194,3 +194,83 @@ test('malformed original probe URLs remain explicitly invalid without executing 
   );
   assert.equal(requests, 0);
 });
+
+test('cross-origin redirects never replay headers, cookies, referrers or credentials', async () => {
+  const controller = new AbortController();
+  const options = {
+    method: 'HEAD',
+    signal: controller.signal,
+    headers: new Headers({
+      authorization: 'Bearer do-not-forward',
+      cookie: 'session=do-not-forward',
+      'x-api-key': 'do-not-forward',
+      'user-agent': 'StackRegistry-Healthcheck/1.0',
+    }),
+    credentials: 'include',
+    referrer: 'https://example.org/private?token=do-not-forward',
+    referrerPolicy: 'unsafe-url',
+  };
+  const visited = [];
+  const result = await fetchWithSafeRedirects(
+    'https://docs.example.org/start', options, BASE, async (url, init) => {
+      visited.push([url, init]);
+      if (visited.length === 1) return redirect('https://other.example.org/landing');
+      if (visited.length === 2) return redirect('https://docs.example.org/return');
+      return new Response(null, { status: 200 });
+    },
+  );
+  assert.equal(result.status, 200);
+  assert.deepEqual(visited.map(([url]) => url), [
+    'https://docs.example.org/start',
+    'https://other.example.org/landing',
+    'https://docs.example.org/return',
+  ]);
+  const first = visited[0][1];
+  assert.equal(first.headers.get('authorization'), 'Bearer do-not-forward');
+  assert.equal(first.redirect, 'manual');
+  for (const [, init] of visited.slice(1)) {
+    assert.equal(Object.hasOwn(init, 'headers'), false);
+    assert.equal(Object.hasOwn(init, 'body'), false);
+    assert.equal(Object.hasOwn(init, 'referrer'), false);
+    assert.equal(init.credentials, 'omit');
+    assert.equal(init.referrerPolicy, 'no-referrer');
+    assert.equal(init.method, 'HEAD');
+    assert.equal(init.redirect, 'manual');
+    assert.equal(init.signal, controller.signal);
+  }
+  // Do not mutate the options supplied by the caller.
+  assert.equal(options.headers.get('authorization'), 'Bearer do-not-forward');
+  assert.equal(options.credentials, 'include');
+});
+
+test('same-origin redirects retain request headers and explicit method', async () => {
+  const seen = [];
+  await fetchWithSafeRedirects('https://docs.example.org/a', {
+    method: 'HEAD', headers: [['x-api-key', 'same-origin-only']],
+  }, BASE, async (url, options) => {
+    seen.push([url, options]);
+    return seen.length === 1 ? redirect('/next') : new Response(null, { status: 204 });
+  });
+  assert.equal(seen.length, 2);
+  for (const [, options] of seen) {
+    assert.deepEqual(options.headers, [['x-api-key', 'same-origin-only']]);
+    assert.equal(options.method, 'HEAD');
+    assert.equal(options.redirect, 'manual');
+  }
+});
+
+test('a cross-origin redirect never forwards a writable method or request payload', async () => {
+  let calls = 0;
+  await assert.rejects(
+    fetchWithSafeRedirects('https://docs.example.org/upload', {
+      method: 'POST', body: 'secret-post-payload', headers: { authorization: 'Bearer secret' },
+    }, BASE, async () => {
+      calls++;
+      return redirect('https://other.example.org/upload', 307);
+    }),
+    (error) => error.code === 'UNSAFE_REDIRECT'
+      && !error.message.includes('secret')
+      && !error.message.includes('other.example.org'),
+  );
+  assert.equal(calls, 1, 'the cross-origin destination must not be contacted');
+});
