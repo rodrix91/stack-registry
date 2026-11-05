@@ -1,6 +1,13 @@
 // Find actual href/src attributes in static HTML without mistaking scripts,
 // comments, or data-href attributes for live links. No runtime dependencies.
-const RAW_TEXT_TAGS = new Set(['script', 'style', 'textarea', 'title', 'template']);
+// These elements keep markup-like text inert until their matching close tag.
+// Embedded iframe fallbacks and legacy XMP/noembed/noframes content must not
+// fabricate links for the healthcheck. <plaintext> is special: its text
+// extends to end of file even if it contains a fake closing tag.
+const RAW_TEXT_TAGS = new Set([
+  'script', 'style', 'textarea', 'title', 'template',
+  'iframe', 'xmp', 'noembed', 'noframes',
+]);
 // Attribute spelling alone does not make a URL navigable: a <div href> or
  // <span src> is inert and must not introduce bogus healthcheck targets.
 const HREF_TAGS = new Set(['a', 'area', 'link', 'use', 'image', 'feimage']);
@@ -225,6 +232,7 @@ function scanHtmlLinkTargets(html) {
     // HTML ignores the trailing slash on non-void elements such as <script />.
     // Their content remains inert until the matching closing tag. Treating
     // the slash as a real close would invent links inside JS, CSS, or templates.
+    if (closed && tag === 'plaintext') break;
     if (closed && RAW_TEXT_TAGS.has(tag)) rawText = tag;
   }
   return { links, baseHref };
