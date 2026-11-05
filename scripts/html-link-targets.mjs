@@ -253,3 +253,15 @@ export function resolveHtmlDocumentBase(documentUrl, baseHref) {
   }
   return base.href;
 }
+
+// A fragment-only reference can resolve to a different local document when
+// the page defines <base href="/another-path/">. Skipping all fragment links
+// would conceal missing pages behind that alternate base.
+export function isSameDocumentFragmentLink(href, pageUrl, documentBaseUrl) {
+  if (typeof href !== 'string' || !href.startsWith('#')) return false;
+  const requestedPage = new URL(pageUrl);
+  const target = new URL(href, documentBaseUrl);
+  return target.origin === requestedPage.origin
+    && target.pathname === requestedPage.pathname
+    && target.search === requestedPage.search;
+}
