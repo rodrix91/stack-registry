@@ -249,3 +249,34 @@ test('catalog metadata rejects unqualified internal DNS names in both link field
     readme: 'https://github.com/acme/server',
   }]), []);
 });
+
+
+test('invalid catalog slugs cannot forge log entries or expose untrusted values', () => {
+  const unsafe = [
+    'private-token-DO-NOT-LOG', 'one\n::error::forged CI failure',
+    'one\rOVERWRITTEN', 'one\x1b[31mRED', 'one\u2028next log line',
+    'one\u202efile spoof', 'a'.repeat(100000),
+  ];
+  for (const slug of unsafe) {
+    const problems = publishedMetadataProblems([{ ...base, slug }]);
+    const report = problems.join('\n');
+    assert.match(report, /listing 1 \(invalid slug\): slug must be a URL-safe lowercase identifier/);
+    assert.equal(report.includes(slug), false, 'never echo raw invalid slug');
+    assert.equal(report.includes('::error::'), false);
+    assert.equal(report.includes('DO-NOT-LOG'), false);
+    assert.equal(report.includes('OVERWRITTEN'), false);
+    assert.equal(report.includes('\x1b'), false);
+    assert.equal(report.includes('\u2028'), false);
+    assert.equal(report.includes('\u202e'), false);
+  }
+  // A bounded valid identifier is safe for API routes and diagnostic logs.
+  assert.deepEqual(publishedMetadataProblems([{ ...base, slug: 'a'.repeat(120) }]), []);
+  assert.match(publishedMetadataProblems([{ ...base, slug: 'a'.repeat(121) }]).join(' '),
+    /URL-safe lowercase identifier/);
+
+  // Valid slugs are still displayed to help locate other metadata errors.
+  assert.match(
+    publishedMetadataProblems([{ ...base, slug: 'safe-slug', stars: -1 }]).join(' '),
+    /listing 1 \(safe-slug\): stars must be a nonnegative safe integer/,
+  );
+});
