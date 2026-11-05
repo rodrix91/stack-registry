@@ -432,3 +432,32 @@ test('valueless first attributes shadow duplicates and first base href wins', ()
   assert.equal(resolveHtmlDocumentBase('https://registry.example.test/docs/', parsed.baseHref),
     'https://registry.example.test/docs/');
 });
+
+test('image preloads expose every imagesrcset candidate regardless of attribute order', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <link rel="preload" as="image" href="/hero-fallback.jpg"
+      imagesrcset="/hero-small.webp 1x, /hero-large.webp 2x">
+    <link imagesrcset="https&colon;&sol;&sol;cdn.example.org&sol;cover.webp 640w, /cover-2x.webp 2x"
+      AS="IMAGE" ReL="alternate PRELOAD">
+    <link imagesrcset="data:image/svg+xml,%3Csvg%3E 1x, /banner.webp 2x"
+      rel="preload" as="image">
+  `), [
+    '/hero-fallback.jpg', '/hero-small.webp', '/hero-large.webp',
+    'https://cdn.example.org/cover.webp', '/cover-2x.webp',
+    'data:image/svg+xml,%3Csvg%3E', '/banner.webp',
+  ]);
+});
+
+test('non-image preloads and inert imagesrcset attributes are not crawl targets', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <link rel="stylesheet" as="image" imagesrcset="/inert-style.webp 1x" href="/real.css">
+    <link rel="preload" as="script" imagesrcset="/inert-script.webp 1x" href="/real.js">
+    <link rel="modulepreload" as="image" imagesrcset="/inert-module.webp 1x">
+    <img imagesrcset="/inert-img.webp 1x" src="/real-image.jpg">
+    <div imagesrcset="/inert-div.webp 1x"></div>
+    <link rel="preload" as="image" imagesrcset="/chosen.webp 1x"
+      IMAGESRCSET="/ignored-duplicate.webp 2x">
+    <link rel rel="preload" as="image" imagesrcset="/ignored-shadowed-rel.webp 1x">
+    <link rel="preload" as as="image" imagesrcset="/ignored-shadowed-as.webp 1x">
+  `), ['/real.css', '/real.js', '/real-image.jpg', '/chosen.webp']);
+});
