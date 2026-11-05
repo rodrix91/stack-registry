@@ -4,8 +4,21 @@ import { createHash } from 'node:crypto';
 // One 2 MiB page can contain thousands of unique URLs, otherwise generating
 // an unbounded series of HTTP requests even with an internal crawl limit.
 export const MAX_EXTERNAL_LINKS = 500;
+// A bounded count still allows hundreds of multi-megabyte URLs. Cap both
+// original UTF-8 input and URL()'s larger percent-encoded output before a
+// healthcheck stores or fetches an outbound destination.
+export const MAX_EXTERNAL_URL_BYTES = 8 * 1024;
+
+function rejectOversizedUrl() {
+  const error = new RangeError('HTTP link exceeds the configured URL byte limit');
+  error.code = 'URL_TOO_LARGE';
+  throw error;
+}
 
 export function validateHttpLink(url) {
+  if (typeof url === 'string' && Buffer.byteLength(url, 'utf8') > MAX_EXTERNAL_URL_BYTES) {
+    rejectOversizedUrl();
+  }
   // URL() accepts and repairs ambiguous inputs such as https:///host,
   // backslash separators and embedded newlines. Inspect the original bytes
   // before relying on its normalized result, including for same-site links.
@@ -29,6 +42,11 @@ export function validateHttpLink(url) {
   // Never include the rejected URL in an exception. It may contain a secret.
   if (parsed.username || parsed.password || /^https?:\/\/[^/?#]*@/i.test(url)) {
     throw new TypeError('External link credentials are not allowed');
+  }
+  // URL() percent-encodes non-ASCII path/query text, expanding the URL
+  // that will actually enter the inventory and reach the HTTP client.
+  if (Buffer.byteLength(parsed.href, 'utf8') > MAX_EXTERNAL_URL_BYTES) {
+    rejectOversizedUrl();
   }
   return parsed;
 }
