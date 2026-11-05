@@ -30,9 +30,12 @@ export function createCrawlQueue(initialPaths = [], maxUrls = MAX_CRAWL_URLS) {
     // Fragments are never sent in HTTP requests, so exclude them from
     // the limit. URL() expands Unicode in the request path to percent-
     // encoded bytes; check both the input and the actual request spelling.
-    if (Buffer.byteLength(path, 'utf8') > MAX_CRAWL_PATH_BYTES
-        || Buffer.byteLength(new URL('https://example.invalid' + path).pathname
-          + new URL('https://example.invalid' + path).search, 'utf8') > MAX_CRAWL_PATH_BYTES) {
+    if (Buffer.byteLength(path, 'utf8') > MAX_CRAWL_PATH_BYTES) {
+      oversized = true;
+      return false;
+    }
+    const canonical = new URL('https://example.invalid' + path);
+    if (Buffer.byteLength(canonical.pathname + canonical.search, 'utf8') > MAX_CRAWL_PATH_BYTES) {
       oversized = true;
       return false;
     }
