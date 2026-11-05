@@ -42,7 +42,9 @@ export function validatePublicHttpLink(url) {
   const unbracketed = hostname.startsWith('[') && hostname.endsWith(']')
     ? hostname.slice(1, -1) : hostname;
   const host = unbracketed.endsWith('.') ? unbracketed.slice(0, -1) : unbracketed;
-  if (isIP(host) || host === 'localhost'
+  // Single-label names (such as "intranet" or "metadata") can resolve
+  // through private DNS search domains. Never treat them as public targets.
+  if (isIP(host) || !host.includes('.') || host === 'localhost'
       || ['.localhost', '.local', '.lan', '.internal', '.localdomain', '.home.arpa']
         .some((suffix) => host.endsWith(suffix))) {
     const error = new TypeError('External HTTP probe target must use a public DNS hostname');
