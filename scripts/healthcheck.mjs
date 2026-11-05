@@ -8,7 +8,7 @@ import { createCrawlQueue } from './crawl-queue.mjs';
 import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
-import { htmlDocumentLinks, resolveHtmlDocumentBase } from './html-link-targets.mjs';
+import { htmlDocumentLinks, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -125,8 +125,9 @@ while (crawlQueue.length) {
   catch { fail(`unsafe document base URL on ${p}`); continue; }
   for (const h of documentLinks.links) {
     if (/^(mailto|tel|javascript|data):/i.test(h)) continue;
-    // A fragment-only link still points to the external base when one exists.
-    if (h.startsWith('#') && new URL(documentBase).origin === new URL(BASE).origin) continue;
+    // Skip only fragments of the current page: a different <base href> can
+    // make even a '#section' link point to a distinct or missing document.
+    if (isSameDocumentFragmentLink(h, BASE + p, documentBase)) continue;
     // URL() repairs raw spaces, backslashes, controls and lone surrogates.
     // Do not let those replacements bypass link-integrity checks.
     if (/[\u0000-\u0020\u007f-\u009f\\]/u.test(h) || /[\uD800-\uDFFF]/u.test(h)) {
