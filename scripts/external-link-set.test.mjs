@@ -1,6 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createExternalLinkSet, externalUrlLogLabel, MAX_EXTERNAL_LINKS, validateHttpLink } from './external-link-set.mjs';
+import {
+  createExternalLinkSet, externalUrlLogLabel, MAX_EXTERNAL_LINKS,
+  MAX_EXTERNAL_URL_BYTES, validateHttpLink,
+} from './external-link-set.mjs';
+
+test('external URL limits count exact raw bytes and canonical Unicode expansion', () => {
+  const prefix = 'https://docs.example.org/';
+  const limit = MAX_EXTERNAL_URL_BYTES;
+  assert.equal(limit, 8192);
+  const exact = prefix + 'x'.repeat(limit - Buffer.byteLength(prefix, 'utf8'));
+  const tooLong = exact + 'x';
+  assert.equal(Buffer.byteLength(exact, 'utf8'), limit);
+  assert.equal(Buffer.byteLength(tooLong, 'utf8'), limit + 1);
+
+  const links = createExternalLinkSet(3);
+  assert.equal(validateHttpLink(exact).href, exact);
+  assert.equal(links.add(exact), true);
+  const sensitive = tooLong + '?api_key=private-secret';
+  assert.throws(
+    () => links.add(sensitive),
+    (error) => error instanceof RangeError
+      && error.code === 'URL_TOO_LARGE'
+      && !error.message.includes('private-secret')
+      && !error.message.includes('docs.example.org'),
+  );
+  assert.equal(links.size, 1);
+
+  // URL() expands UTF-8 input into a much longer percent-encoded request.
+  const unicode = prefix + 'é'.repeat(1500);
+  assert.ok(Buffer.byteLength(unicode, 'utf8') < limit);
+  assert.ok(Buffer.byteLength(new URL(unicode).href, 'utf8') > limit);
+  assert.throws(() => validateHttpLink(unicode), (error) => error.code === 'URL_TOO_LARGE');
+  assert.throws(() => links.add(unicode), /URL byte limit/);
+  assert.equal(links.size, 1);
+  assert.equal(links.exceeded, false, 'rejected links must not consume inventory slots');
+
+  assert.equal(links.add('https://example.org/healthy'), true);
+  assert.deepEqual(links.urls, [exact, 'https://example.org/healthy']);
+});
 
 test('distinct external links are capped and truncation is reported', () => {
   const links = createExternalLinkSet(2);
