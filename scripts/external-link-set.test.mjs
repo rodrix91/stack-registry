@@ -201,3 +201,30 @@ test('outbound probes reject local hostnames and IP literals without consuming s
     'http://example.org/page',
   ]);
 });
+
+test('external link inventory refuses single-label DNS hosts without consuming capacity', () => {
+  const links = createExternalLinkSet(2);
+  for (const target of [
+    'https://intranet/',
+    'https://PRINTER.localhost:8443/admin',
+    'http://metadata/latest/',
+    'https://build-server:443/health',
+    'https://internal-host./status',
+    'HTTPS://BACKOFFICE/secret',
+  ]) {
+    assert.throws(
+      () => links.add(target),
+      (error) => error instanceof TypeError
+        && error.code === 'UNSAFE_TARGET'
+        && !error.message.includes(target),
+      target,
+    );
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.exceeded, false);
+  // Public multi-label hostnames still work, including a fully qualified
+  // domain with a trailing root dot.
+  assert.equal(links.add('https://docs.example.org/guide'), true);
+  assert.equal(links.add('https://docs.example.org./guide'), true);
+  assert.equal(links.size, 2);
+});
