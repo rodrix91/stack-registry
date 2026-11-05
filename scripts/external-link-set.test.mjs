@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createExternalLinkSet, MAX_EXTERNAL_LINKS, validateHttpLink } from './external-link-set.mjs';
+import { createExternalLinkSet, externalUrlLogLabel, MAX_EXTERNAL_LINKS, validateHttpLink } from './external-link-set.mjs';
 
 test('distinct external links are capped and truncation is reported', () => {
   const links = createExternalLinkSet(2);
@@ -227,4 +227,20 @@ test('external link inventory refuses single-label DNS hosts without consuming c
   assert.equal(links.add('https://docs.example.org/guide'), true);
   assert.equal(links.add('https://docs.example.org./guide'), true);
   assert.equal(links.size, 2);
+});
+
+
+test('healthcheck URL labels omit sensitive paths, query strings and userinfo', () => {
+  const url = 'https://docs.example.org/private/access-token?api_key=secret-value#fragment-secret';
+  const label = externalUrlLogLabel(url);
+  assert.match(label, /^https:\/\/docs\.example\.org \[link [a-f0-9]{12}\]$/);
+  assert.equal(externalUrlLogLabel(url), label, 'diagnostic ID must be stable');
+  assert.notEqual(externalUrlLogLabel(url + '-different'), label);
+  for (const secret of ['access-token', 'api_key', 'secret-value', 'fragment-secret']) {
+    assert.equal(label.includes(secret), false, secret);
+  }
+  const invalid = externalUrlLogLabel('https://user:credential-secret@docs.example.org/secret');
+  assert.match(invalid, /^\[invalid URL\] \[link [a-f0-9]{12}\]$/);
+  assert.equal(invalid.includes('credential-secret'), false);
+  assert.equal(invalid.includes('/secret'), false);
 });

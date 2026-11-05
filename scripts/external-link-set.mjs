@@ -1,4 +1,5 @@
 import { isIP } from 'node:net';
+import { createHash } from 'node:crypto';
 // Bound the number of distinct external links a live healthcheck will probe.
 // One 2 MiB page can contain thousands of unique URLs, otherwise generating
 // an unbounded series of HTTP requests even with an internal crawl limit.
@@ -52,6 +53,15 @@ export function validatePublicHttpLink(url) {
     throw error;
   }
   return parsed;
+}
+
+// CI logs must not expose arbitrary URL path segments, query tokens, or userinfo.
+// A short, stable digest still distinguishes failures on the same host.
+export function externalUrlLogLabel(url) {
+  let origin = '[invalid URL]';
+  try { origin = validateHttpLink(url).origin; } catch { /* redact invalid inputs too */ }
+  const id = createHash('sha256').update(String(url)).digest('hex').slice(0, 12);
+  return `${origin} [link ${id}]`;
 }
 
 export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
