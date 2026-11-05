@@ -55,6 +55,30 @@ test('an unclosed slash-terminated script hides subsequent fake links through en
   `), ['/before/']);
 });
 
+
+test('whitespace after an end-tag slash never terminates inert HTML content', () => {
+  for (const tag of ['script', 'style', 'textarea', 'title', 'template']) {
+    const html = `<${tag}>`
+      + `invalid marker "</ ${tag}>" and <a href="/invented/">fake</a>`
+      + `</${tag}>`
+      + '<a href="/real/">valid</a>';
+    assert.deepEqual(htmlLinkTargets(html), ['/real/'], tag);
+  }
+});
+
+test('newline after raw-text end-tag slash is inert until a valid closer', () => {
+  const html = '<script src="/real-script.js">'
+    + '"</' + String.fromCharCode(10) + 'script>"<img src="/fabricated.png">'
+    + '</script><a href="/after/">valid</a>';
+  assert.deepEqual(htmlLinkTargets(html), ['/real-script.js', '/after/']);
+});
+
+test('valid end tags can include whitespace after the tag name', () => {
+  const html = '<script>const foo = "<a href=/fake>";</script   >'
+    + '<a href="/real/">valid</a>';
+  assert.deepEqual(htmlLinkTargets(html), ['/real/']);
+});
+
 test('preserves quoted greater-than symbols and decodes HTML URL entities', () => {
   assert.deepEqual(htmlLinkTargets(`
     <a title='a > b' href='/search/?q=one&amp;sort=two'>Search</a>
