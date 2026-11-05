@@ -49,6 +49,14 @@ export async function fetchWithSafeRedirects(url, options, baseUrl, fetcher = fe
 
     let next;
     try {
+      // URL() silently trims ASCII whitespace and repairs backslashes even
+      // in relative Location values. Refuse ambiguous raw targets before
+      // resolution so a healthcheck never probes a different URL from the
+      // one supplied by the remote server. Accept encoded spaces (%20).
+      if (/[\u0000-\u0020\u007f-\u009f\\]/u.test(location)
+          || /[\uD800-\uDFFF]/u.test(location)) {
+        throw new TypeError();
+      }
       // URL() can repair malformed absolute redirect targets. Inspect the
       // original spelling first, including protocol-relative Locations.
       if (/^https?:/i.test(location)) validateHttpLink(location);
