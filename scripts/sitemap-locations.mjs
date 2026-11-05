@@ -1,5 +1,6 @@
 // Inspect sitemap location entries without network access.
 // Return diagnostics instead of throwing on malformed or foreign-origin URLs.
+import { MAX_EXTERNAL_URL_BYTES } from './external-link-set.mjs';
 
 // Sitemaps are fetched sequentially by the live healthcheck, before the
 // bounded page crawl begins. Limit the index fan-out so a broken index
@@ -190,12 +191,21 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
       problems.push('location ' + (index + 1) + ' has credentials, a query or a fragment');
       continue;
     }
+    // The live HTTP probe refuses canonical URLs above this shared limit.
+    // Reject them during sitemap inspection rather than attempting a request
+    // and potentially echoing an enormous pathname in healthcheck logs.
+    if (Buffer.byteLength(url.href, 'utf8') > MAX_EXTERNAL_URL_BYTES) {
+      problems.push('location ' + (index + 1) + ' exceeds the HTTP URL byte limit');
+      continue;
+    }
     if (rootTag === 'sitemapindex' && !url.pathname.endsWith('.xml')) {
       problems.push('location ' + (index + 1) + ' does not point to an XML sitemap');
       continue;
     }
     if (seen.has(url.pathname)) {
-      problems.push('duplicate sitemap location ' + url.pathname);
+      // Identifying the position is enough to correct the sitemap; never
+      // include arbitrary URLs or a private path in a CI diagnostic.
+      problems.push('duplicate sitemap location ' + (index + 1));
       continue;
     }
     seen.add(url.pathname);
