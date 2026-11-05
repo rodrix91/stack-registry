@@ -534,3 +534,26 @@ test('fragment links with alternate document bases remain crawlable', () => {
   assert.equal(isSameDocumentFragmentLink(links[0], page, base), false);
   assert.equal(new URL(links[0], base).pathname, '/removed-page/');
 });
+
+test('HTML reverse-solidus entity is decoded before link safety validation', () => {
+  // Browsers decode &bsol; to a literal backslash. The healthcheck must
+  // reject that character rather than probing a normalized or invented URL.
+  const links = htmlLinkTargets(`
+    <a href="https&colon;&sol;&sol;docs.example.org&bsol;private">Untrusted</a>
+    <img src="/assets&bsol;logo.png">
+    <a href="/literal&bsol">No semicolon, no decoding</a>
+    <a href="/encoded&amp;bsol;">Decode exactly once</a>
+  `);
+  assert.deepEqual(links, [
+    'https://docs.example.org\\private',
+    '/assets\\logo.png',
+    '/literal&bsol',
+    '/encoded&bsol;',
+  ]);
+  assert.ok(links[0].includes('\\'));
+  const page = htmlDocumentLinks(
+    '<base href="/docs&bsol;files/"><a href="/safe">Link</a>',
+  );
+  assert.equal(page.baseHref, '/docs\\files/');
+  assert.deepEqual(page.links, ['/safe']);
+});
