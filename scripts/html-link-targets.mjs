@@ -102,7 +102,9 @@ function scanHtmlLinkTargets(html) {
   let rawText = null;
   while (position < html.length) {
     if (rawText) {
-      const closing = new RegExp('</\\s*' + rawText + '(?=[\\s>])', 'gi');
+      // HTML requires a tag name immediately after </. Whitespace in
+      // </ script> is not a real script close; do not expose inert text as links.
+      const closing = new RegExp('</' + rawText + '(?=[\\s>])', 'gi');
       closing.lastIndex = position;
       const match = closing.exec(html);
       if (!match) break;
