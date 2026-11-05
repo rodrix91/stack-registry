@@ -16,7 +16,7 @@ const HTML_ENTITIES = {
 // These standard HTML named references can change the URL's syntax.
  // Unlike amp/quot/lt/gt legacy references, each requires a semicolon.
 const URL_ENTITIES = {
-  colon: ':', sol: '/', quest: '?', equals: '=', num: '#',
+  colon: ':', sol: '/', bsol: '\\', quest: '?', equals: '=', num: '#',
   percnt: '%', period: '.', commat: '@', semi: ';', plus: '+',
   lpar: '(', rpar: ')', NewLine: '\n', Tab: '\t',
   Lt: '≪', Gt: '≫',
@@ -66,7 +66,7 @@ function decodeAttributeEntities(text) {
   // Some legacy named references also permit it, except when the following
   // character is a letter, digit or '=' inside an attribute. Without this
   // distinction the crawler checks a different URL from the browser.
-  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt|colon|sol|quest|equals|num|percnt|period|commat|semi|plus|lpar|rpar|NewLine|Tab|Lt|Gt)(;?)/gi,
+  return text.replace(/&(#(?:x[\da-f]+|\d+)|amp|quot|apos|lt|gt|colon|sol|bsol|quest|equals|num|percnt|period|commat|semi|plus|lpar|rpar|NewLine|Tab|Lt|Gt)(;?)/gi,
     (match, entity, semicolon, offset) => {
       if (entity[0] !== '#') {
         // Only the HTML legacy set allows missing semicolons. Other named
