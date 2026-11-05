@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { htmlDocumentLinks, htmlLinkTargets, resolveHtmlDocumentBase } from './html-link-targets.mjs';
+import { htmlDocumentLinks, htmlLinkTargets, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
 
 test('finds exact href/src attributes regardless of HTML quoting or case', () => {
   assert.deepEqual(htmlLinkTargets(`
@@ -460,4 +460,28 @@ test('non-image preloads and inert imagesrcset attributes are not crawl targets'
     <link rel rel="preload" as="image" imagesrcset="/ignored-shadowed-rel.webp 1x">
     <link rel="preload" as as="image" imagesrcset="/ignored-shadowed-as.webp 1x">
   `), ['/real.css', '/real.js', '/real-image.jpg', '/chosen.webp']);
+});
+
+
+test('fragment links with alternate document bases remain crawlable', () => {
+  const page = 'https://registry.example.test/articles/intro/';
+  assert.equal(isSameDocumentFragmentLink('#toc', page, page), true);
+  assert.equal(isSameDocumentFragmentLink('#toc', page, page + '#old'), true);
+  // A base URL with a different same-site path changes the actual target.
+  assert.equal(isSameDocumentFragmentLink('#toc', page,
+    'https://registry.example.test/removed-page/'), false);
+  // Query changes may also identify different content on the same path.
+  assert.equal(isSameDocumentFragmentLink('#toc', page,
+    'https://registry.example.test/articles/intro/?view=other'), false);
+  assert.equal(isSameDocumentFragmentLink('#toc', page,
+    'https://cdn.example.test/documents/'), false);
+  // Only fragment-only hrefs qualify for the early skip.
+  assert.equal(isSameDocumentFragmentLink('/articles/intro/#toc', page, page), false);
+  assert.equal(isSameDocumentFragmentLink('index.html#toc', page, page), false);
+  const { links, baseHref } = htmlDocumentLinks(
+    '<base href="/removed-page/"><a href="#toc">Table of contents</a>',
+  );
+  const base = resolveHtmlDocumentBase(page, baseHref);
+  assert.equal(isSameDocumentFragmentLink(links[0], page, base), false);
+  assert.equal(new URL(links[0], base).pathname, '/removed-page/');
 });
