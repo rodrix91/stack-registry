@@ -230,3 +230,22 @@ test('public catalog links cannot reference local or private-network destination
     readme: 'https://github.com/acme/server#readme',
   }]), [], 'normal public HTTPS sites must remain valid');
 });
+
+test('catalog metadata rejects unqualified internal DNS names in both link fields', () => {
+  for (const field of ['homepage', 'readme']) {
+    for (const value of [
+      'https://intranet/', 'https://metadata/latest/',
+      'https://BACKOFFICE:8443/', 'https://printer./admin',
+    ]) {
+      const problems = publishedMetadataProblems([{ ...base, [field]: value }]);
+      assert.ok(problems.some((problem) =>
+        problem.includes(field + ' must be an https URL without credentials')), field + ': ' + value);
+      assert.ok(!problems.join(' ').includes(value), 'never log a rejected link');
+    }
+  }
+  assert.deepEqual(publishedMetadataProblems([{
+    ...base,
+    homepage: 'https://docs.example.org/guide',
+    readme: 'https://github.com/acme/server',
+  }]), []);
+});
