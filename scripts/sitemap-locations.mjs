@@ -1,6 +1,11 @@
 // Inspect sitemap location entries without network access.
 // Return diagnostics instead of throwing on malformed or foreign-origin URLs.
 
+// Sitemaps are fetched sequentially by the live healthcheck, before the
+// bounded page crawl begins. Limit the index fan-out so a broken index
+// cannot trigger an unbounded number of outgoing requests.
+export const MAX_SITEMAP_INDEX_FILES = 32;
+
 const XML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 // XML text is not the same as the URL that a sitemap publishes. Interpret
@@ -121,6 +126,10 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   // Include self-closing <loc/> and <loc /> in the opening count. A malformed
   // sibling must not be ignored beside an otherwise valid location element.
   const rawOpenings = [...effectiveXml.matchAll(/<loc(?=[\s/>])[^>]*>/g)].length;
+  if (rootTag === 'sitemapindex' && rawOpenings > MAX_SITEMAP_INDEX_FILES) {
+    problems.push('sitemap index exceeds ' + MAX_SITEMAP_INDEX_FILES + ' XML files');
+    return { paths, problems };
+  }
   const entries = [...effectiveXml.matchAll(/<loc(?=[\s>])[^>]*>\s*([^<]*?)\s*<\/loc>/g)];
   if (!entries.length) problems.push('sitemap has no <loc> entries');
   if (rawOpenings !== entries.length) problems.push('sitemap has an incomplete <loc> element');
