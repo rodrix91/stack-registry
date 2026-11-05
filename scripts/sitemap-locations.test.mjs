@@ -231,6 +231,42 @@ test('never substitutes the configured host for external sitemap locations', () 
   }
 });
 
+test('oversized sitemap paths are rejected before HTTP probing or diagnostics', () => {
+  const prefix = 'https://stack.example/';
+  const maximum = 8192;
+  const exact = prefix + 'a'.repeat(maximum - Buffer.byteLength(prefix, 'utf8'));
+  const oversized = exact + 'a';
+  const accepted = inspectSitemapLocations(urls([exact]), base, 'urlset');
+  assert.deepEqual(accepted.problems, []);
+  assert.equal(accepted.paths.length, 1);
+  const rejected = inspectSitemapLocations(urls([oversized]), base, 'urlset');
+  assert.deepEqual(rejected.paths, []);
+  assert.match(rejected.problems.join(' '), /location 1 exceeds the HTTP URL byte limit/);
+  assert.ok(rejected.problems.join('').length < 160);
+
+  // This applies equally to sitemap indexes, including their .xml suffix.
+  const largeIndex = 'https://stack.example/' + 'z'.repeat(12000) + '.xml';
+  const indexCheck = inspectSitemapLocations(index([largeIndex]), base, 'sitemapindex');
+  assert.deepEqual(indexCheck.paths, []);
+  assert.match(indexCheck.problems.join(' '), /HTTP URL byte limit/);
+  assert.ok(indexCheck.problems.join('').length < 160);
+});
+
+test('duplicate sitemap locations never echo private or overlong paths in logs', () => {
+  const secret = 'sensitive-path-' + 'v'.repeat(500) + '-private-tail';
+  const location = 'https://stack.example/' + secret + '/';
+  for (const [xml, kind] of [
+    [urls([location, location]), 'urlset'],
+    [index([location + 'x.xml', location + 'x.xml']), 'sitemapindex'],
+  ]) {
+    const output = inspectSitemapLocations(xml, base, kind);
+    assert.equal(output.paths.length, 1);
+    assert.match(output.problems.join(' '), /duplicate sitemap location 2/);
+    assert.ok(!output.problems.join(' ').includes(secret));
+    assert.ok(output.problems.join('').length < 160);
+  }
+});
+
 test('rejects duplicate paths, including duplicates on the sitemap index', () => {
   const loc = 'https://stack.example/sitemap-0.xml';
   assert.match(inspectSitemapLocations(index([loc, loc]), base, 'sitemapindex').problems.join(' '), /duplicate sitemap location/);
