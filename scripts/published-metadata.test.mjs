@@ -280,3 +280,30 @@ test('invalid catalog slugs cannot forge log entries or expose untrusted values'
     /listing 1 \(safe-slug\): stars must be a nonnegative safe integer/,
   );
 });
+
+test('public catalog rejects undeclared per-listing fields without exposing their names or values', () => {
+  const allowed = {
+    ...base,
+    path: '', category: 'tools', kind: 'mcp-server', auth: 'none',
+    tags: ['analytics'], description: 'Example listing', license: 'MIT',
+    owner: 'acme', homepage: 'https://example.org',
+    readme: 'https://github.com/acme/server',
+    configs: [], verification: 'Reviewed public repository',
+    url: 'https://stack.example/servers/one/',
+  };
+  assert.deepEqual(publishedMetadataProblems([allowed]), []);
+  for (const [key, value] of [
+    ['private_debug', 'private-token-do-not-echo'],
+    ['internal_notes', { contact: 'someone@example.org' }],
+    ['draft_flags', ['unverified', 'internal']],
+    ['\\n::error::injected', 'sensitive material'],
+  ]) {
+    const problems = publishedMetadataProblems([{ ...allowed, [key]: value }]);
+    const diagnostic = problems.join(' ');
+    assert.match(diagnostic, /unexpected public listing fields/);
+    assert.equal(diagnostic.includes(key), false, 'unknown field name must be redacted');
+    assert.equal(diagnostic.includes(String(value)), false, 'unknown field contents must be redacted');
+    assert.equal(diagnostic.includes('private-token-do-not-echo'), false);
+    assert.equal(diagnostic.includes('::error::'), false);
+  }
+});
