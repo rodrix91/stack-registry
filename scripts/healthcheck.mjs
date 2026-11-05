@@ -5,7 +5,7 @@ import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
 import { boundedResponseText } from './bounded-http-body.mjs';
 import { createCrawlQueue } from './crawl-queue.mjs';
-import { createExternalLinkSet, validateHttpLink } from './external-link-set.mjs';
+import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
 import { htmlDocumentLinks, resolveHtmlDocumentBase } from './html-link-targets.mjs';
@@ -100,10 +100,11 @@ try {
 } catch (e) { warn('could not read src/config.ts: ' + e.message); }
 if (!checkout.length) warn('no Whop/Gumroad checkout links found in src/config.ts');
 for (const c of checkout) {
+  const label = externalUrlLogLabel(c);
   const r = await get(c);
-  if (r.status === 200) ok(`${c} 200`);
-  else if ([404, 410].includes(r.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(r.err)) fail(`checkout ${c} -> ${r.status || r.err}`);
-  else warn(`checkout ${c} -> ${r.status || r.err} (unverified)`);
+  if (r.status === 200) ok(`checkout ${label} 200`);
+  else if ([404, 410].includes(r.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(r.err)) fail(`checkout ${label} -> ${r.status || r.err}`);
+  else warn(`checkout ${label} -> ${r.status || r.err} (unverified)`);
 }
 
 // 4. Internal link crawl
@@ -176,10 +177,10 @@ if (!skipExternal) {
   const list = external.urls; let i = 0;
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (i < list.length) {
-      const u = list[i++]; let r = await get(u, 'HEAD');
+      const u = list[i++]; const label = externalUrlLogLabel(u); let r = await get(u, 'HEAD');
       if (r.status >= 400 || r.status === 0) r = await get(u);
-      if ([404, 410].includes(r.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(r.err)) fail(`external ${u} -> ${r.status || r.err}`);
-      else if (r.status >= 400 || r.status === 0) warn(`external ${u} -> ${r.status || r.err} (unverified)`);
+      if ([404, 410].includes(r.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(r.err)) fail(`external ${label} -> ${r.status || r.err}`);
+      else if (r.status >= 400 || r.status === 0) warn(`external ${label} -> ${r.status || r.err} (unverified)`);
     }
   }));
   if (!external.exceeded) ok(`checked ${list.length} external links`);
