@@ -116,6 +116,44 @@ test('unqualified redirect targets cannot become private DNS requests', async ()
   assert.equal(directRequests, 0);
 });
 
+test('external redirects cannot inherit a private preview base exemption', async () => {
+  const publicUrl = 'https://docs.example.org/start';
+  for (const base of [
+    'http://127.0.0.1:4321',
+    'http://localhost:4321',
+    'http://preview.internal:4321',
+    'http://home.arpa:4321',
+  ]) {
+    const visited = [];
+    await assert.rejects(
+      fetchWithSafeRedirects(publicUrl, { method: 'HEAD' }, base, async (url) => {
+        visited.push(url);
+        return redirect(base + '/admin?session=private-token', 302);
+      }),
+      (error) => error.code === 'UNSAFE_TARGET'
+        && !error.message.includes('private-token')
+        && !error.message.includes(base),
+      base,
+    );
+    assert.deepEqual(visited, [publicUrl],
+      'external healthchecks must not contact a redirected private preview');
+  }
+});
+
+test('direct internal preview requests may still follow same-origin redirects', async () => {
+  const base = 'http://127.0.0.1:4321';
+  const visited = [];
+  const response = await fetchWithSafeRedirects(
+    base + '/old', { method: 'HEAD' }, base, async (url) => {
+      visited.push(url);
+      return visited.length === 1
+        ? redirect('/new', 301) : new Response(null, { status: 204 });
+    },
+  );
+  assert.equal(response.status, 204);
+  assert.deepEqual(visited, [base + '/old', base + '/new']);
+});
+
 test('unsafe redirect protocols and broken URLs fail without following', async () => {
   for (const location of [
     'file:///etc/passwd', 'javascript:alert(1)',
