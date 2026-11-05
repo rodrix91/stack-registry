@@ -16,6 +16,7 @@ export async function fetchWithSafeRedirects(url, options, baseUrl, fetcher = fe
   const baseOrigin = new URL(baseUrl).origin;
   const originallyInternal = new URL(url).origin === baseOrigin;
   let current = url;
+  let requestOptions = options;
 
   for (let redirects = 0; redirects <= MAX_PROBE_REDIRECTS; redirects++) {
     let parsed;
@@ -36,7 +37,7 @@ export async function fetchWithSafeRedirects(url, options, baseUrl, fetcher = fe
     }
     if (parsed.origin !== baseOrigin) validatePublicHttpLink(current);
 
-    const response = await fetcher(current, { ...options, redirect: 'manual' });
+    const response = await fetcher(current, { ...requestOptions, redirect: 'manual' });
     const location = response.headers.get('location');
     if (!REDIRECTS.has(response.status) || !location) return response;
 
@@ -56,6 +57,23 @@ export async function fetchWithSafeRedirects(url, options, baseUrl, fetcher = fe
       if (!['http:', 'https:'].includes(next.protocol)) throw new TypeError();
     } catch {
       throw probeError('UNSAFE_REDIRECT', 'HTTP probe encountered an invalid redirect destination');
+    }
+    if (next.origin !== parsed.origin) {
+      // A public site can redirect to a different public hostname. Never
+      // replay arbitrary request headers (Authorization, API keys, cookies,
+      // custom secrets), body data or referrer across that trust boundary.
+      // Keep only the harmless read-only method and cancellation signal.
+      // These restrictions persist even if a later hop returns to the origin.
+      const method = String(requestOptions?.method ?? 'GET').toUpperCase();
+      if (method !== 'GET' && method !== 'HEAD') {
+        throw probeError('UNSAFE_REDIRECT', 'HTTP probe refused a cross-origin redirect of a non-read-only request');
+      }
+      requestOptions = {
+        method,
+        signal: requestOptions?.signal,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      };
     }
     current = next.href;
   }
