@@ -1,7 +1,12 @@
 import { getCollection } from 'astro:content';
+import { withRegistryIds } from './registry-ids.mjs';
+
 export const listings = async () => {
   const all = (await getCollection('listings')).map(e => e.data);
-  const order = [...all].sort((a, b) => a.name.localeCompare(b.name)).map(l => l.slug);
-  return all.map(l => ({ ...l, rid: 'SR-' + String(order.indexOf(l.slug) + 1).padStart(3, '0') })).sort((a, b) => Number(a.archived) - Number(b.archived) || b.stars - a.stars);
+  // Registry IDs depend on alphabetic names, not on the featured/star order.
+  // The pure helper retains existing IDs without an O(n²) indexOf lookup.
+  return withRegistryIds(all).sort((a, b) =>
+    Number(a.archived) - Number(b.archived) || b.stars - a.stars
+  );
 };
 export type Listing = Awaited<ReturnType<typeof listings>>[number];
