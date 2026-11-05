@@ -1,6 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCrawlQueue, MAX_CRAWL_URLS } from './crawl-queue.mjs';
+import { createCrawlQueue, MAX_CRAWL_URLS, MAX_CRAWL_PATH_BYTES } from './crawl-queue.mjs';
+
+test('internal crawl bounds raw and canonical path bytes without exposing query text', () => {
+  const limit = MAX_CRAWL_PATH_BYTES;
+  assert.equal(limit, 8192);
+  const queue = createCrawlQueue([], 3);
+  const exact = '/' + 'x'.repeat(limit - 1);
+  assert.equal(Buffer.byteLength(exact), limit);
+  assert.equal(queue.add(exact), true);
+  assert.equal(queue.add(exact + 'x?token=private-value'), false);
+  assert.equal(queue.count, 1);
+  assert.equal(queue.length, 1);
+  assert.equal(queue.oversized, true);
+  assert.equal(queue.exceeded, false, 'byte limits are distinct from count limits');
+  assert.equal(queue.add('/safe'), true);
+  assert.deepEqual([queue.next(), queue.next()], [exact, '/safe']);
+});
+
+test('percent-encoded internal targets are bounded while fragments stay inert', () => {
+  const queue = createCrawlQueue();
+  // URL() sends each non-ASCII e-acute as six percent-encoded ASCII bytes.
+  const unicode = '/' + 'é'.repeat(1400);
+  assert.ok(Buffer.byteLength(unicode) < MAX_CRAWL_PATH_BYTES);
+  assert.ok(Buffer.byteLength(new URL('https://example.invalid' + unicode).pathname)
+    > MAX_CRAWL_PATH_BYTES);
+  assert.equal(queue.add(unicode), false);
+  assert.equal(queue.oversized, true);
+  assert.equal(queue.count, 0);
+
+  const short = createCrawlQueue(['/docs']);
+  assert.equal(short.add('/docs#' + 'x'.repeat(MAX_CRAWL_PATH_BYTES * 2)), true);
+  assert.equal(short.count, 1);
+  assert.equal(short.oversized, false);
+  assert.equal(short.next(), '/docs');
+});
 
 test('crawler keeps query variants but de-duplicates fragment-only links', () => {
   const queue = createCrawlQueue(['/', '/docs/', '/docs/?campaign=1', '/#top'], 5);

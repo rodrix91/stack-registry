@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
 import { boundedResponseText } from './bounded-http-body.mjs';
-import { createCrawlQueue } from './crawl-queue.mjs';
+import { createCrawlQueue, MAX_CRAWL_PATH_BYTES } from './crawl-queue.mjs';
 import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
@@ -159,6 +159,10 @@ while (crawlQueue.length) {
       }
     }
   }
+}
+if (crawlQueue.oversized) {
+  // Do not log the rejected path or its query, which may contain secrets.
+  fail(`internal crawl rejected URL paths above ${MAX_CRAWL_PATH_BYTES} bytes; verification is incomplete`);
 }
 if (crawlQueue.exceeded) {
   fail(`internal crawl exceeded ${crawlQueue.maxUrls} unique URLs; verification is incomplete`);
