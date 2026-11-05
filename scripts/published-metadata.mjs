@@ -34,6 +34,7 @@ export function publishedMetadataProblems(entries) {
     // private values into build/healthcheck diagnostics. An entry's position
     // identifies the failing record even when its slug is untrusted.
     const validSlug = typeof entry.slug === 'string'
+      && entry.slug.length <= 120
       && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug);
     const prefix = label + ' (' + (validSlug ? entry.slug : 'invalid slug') + ')';
     // The slug is part of both the public API and the per-listing URL. Reject
