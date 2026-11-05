@@ -459,3 +459,29 @@ test('single hyphens and marked-up text inside legal XML comments stay accepted'
     });
   }
 });
+
+
+test('sitemap index fan-out is bounded before any sitemap child is fetched', () => {
+  const { paths: allowed, problems: withinLimit } = inspectSitemapLocations(
+    index(Array.from({ length: 32 }, (_, number) =>
+      'https://stack.example/sitemap-' + number + '.xml')),
+    base, 'sitemapindex',
+  );
+  assert.equal(withinLimit.length, 0);
+  assert.equal(allowed.length, 32);
+
+  const oversized = inspectSitemapLocations(
+    index(Array.from({ length: 33 }, (_, number) =>
+      'https://stack.example/sitemap-' + number + '.xml')),
+    base, 'sitemapindex',
+  );
+  assert.deepEqual(oversized.paths, []);
+  assert.match(oversized.problems.join(' '), /sitemap index exceeds 32 XML files/);
+
+  // Page sitemaps keep their separate existing crawl-limit contract.
+  assert.equal(inspectSitemapLocations(
+    urls(Array.from({ length: 33 }, (_, number) =>
+      'https://stack.example/page-' + number + '/')),
+    base, 'urlset',
+  ).problems.length, 0);
+});
