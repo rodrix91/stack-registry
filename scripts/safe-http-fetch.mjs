@@ -35,7 +35,12 @@ export async function fetchWithSafeRedirects(url, options, baseUrl, fetcher = fe
     if (originallyInternal && parsed.origin !== baseOrigin) {
       throw probeError('CROSS_ORIGIN_REDIRECT', 'Internal probe redirected to another origin');
     }
-    if (parsed.origin !== baseOrigin) validatePublicHttpLink(current);
+    // A configurable local preview origin is trusted only for requests that
+    // started inside that preview. External probes must still reject private
+    // destinations even if a redirect happens to match the configured base.
+    if (!originallyInternal || parsed.origin !== baseOrigin) {
+      validatePublicHttpLink(current);
+    }
 
     const response = await fetcher(current, { ...requestOptions, redirect: 'manual' });
     const location = response.headers.get('location');
