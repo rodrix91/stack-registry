@@ -2,6 +2,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCrawlQueue, MAX_CRAWL_URLS, MAX_CRAWL_PATH_BYTES } from './crawl-queue.mjs';
 
+test('canonical browser paths consume only one crawl slot per actual request', () => {
+  const queue = createCrawlQueue(['/help/../docs', '/docs', '/caf%C3%A9', '/café'], 4);
+  assert.equal(queue.count, 2, 'normalized spellings should not inflate the inventory');
+  assert.equal(queue.add('/docs?lang=es'), true);
+  assert.equal(queue.add('/docs?lang=en'), true);
+  assert.equal(queue.count, 4, 'different query strings are distinct resources');
+  assert.equal(queue.add('/docs?lang=es#section'), true);
+  assert.equal(queue.add('/new-resource'), false);
+  assert.equal(queue.exceeded, true);
+  assert.deepEqual([queue.next(), queue.next(), queue.next(), queue.next(), queue.next()],
+    ['/docs', '/caf%C3%A9', '/docs?lang=es', '/docs?lang=en', undefined]);
+});
+
+test('unsafe raw request path characters are rejected without normalization or logging', () => {
+  const queue = createCrawlQueue(['/safe'], 2);
+  for (const bad of [
+    '/bad\\path', '/bad\npath', '/bad\rpath', '/bad\tpath',
+    '/bad\u0000path', '/bad\u007fpath', '/bad\u009fpath',
+    '/bad\uD800path', '/bad\uDC00path',
+  ]) {
+    assert.throws(() => queue.add(bad),
+      (error) => error instanceof TypeError
+        && error.message === 'Crawl path contains unsafe URL characters'
+        && !error.message.includes(bad),
+      JSON.stringify(bad));
+  }
+  assert.equal(queue.add('/safe#not-an-HTTP-request\nanchor'), true);
+  assert.equal(queue.add('/valid%20encoded%20space'), true);
+  assert.deepEqual([queue.next(), queue.next(), queue.next()],
+    ['/safe', '/valid%20encoded%20space', undefined]);
+  assert.equal(queue.count, 2);
+  assert.equal(queue.oversized, false);
+  assert.equal(queue.exceeded, false);
+});
+
 test('internal crawl bounds raw and canonical path bytes without exposing query text', () => {
   const limit = MAX_CRAWL_PATH_BYTES;
   assert.equal(limit, 8192);
