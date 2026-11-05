@@ -1,6 +1,7 @@
 // Bound the healthcheck's internal-link crawl and de-duplicate URLs at enqueue.
 // A broken site can expose an unlimited series of distinct links, while repeated
-// navigation links should never consume more than one queue slot per path.
+// navigation links should never consume more than one queue slot per URL.
+// Query parameters can select different HTTP responses; fragments cannot.
 export const MAX_CRAWL_URLS = 500;
 
 export function createCrawlQueue(initialPaths = [], maxUrls = MAX_CRAWL_URLS) {
@@ -19,7 +20,9 @@ export function createCrawlQueue(initialPaths = [], maxUrls = MAX_CRAWL_URLS) {
     if (typeof input !== 'string' || !input.startsWith('/')) {
       throw new TypeError('Crawl path must begin with /');
     }
-    const path = input.split('#', 1)[0].split('?', 1)[0] || '/';
+    // Keep the query: /?view=missing may fail even when / returns 200.
+    // Remove only the fragment, which is never part of an HTTP request.
+    const path = input.split('#', 1)[0] || '/';
     if (discovered.has(path)) return true;
     if (discovered.size >= maxUrls) {
       exceeded = true;
