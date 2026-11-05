@@ -136,6 +136,9 @@ function scanHtmlLinkTargets(html) {
     const tagLinks = [];
     let tagBaseHref = null;
     let inputType = null;
+    let preloadRel = null;
+    let preloadAs = null;
+    let preloadSrcset = null;
     // Browsers keep the first occurrence of each attribute name. Repeated
     // href/src/srcset values must not become fabricated crawl targets.
     const seenAttributes = new Set();
@@ -183,6 +186,13 @@ function scanHtmlLinkTargets(html) {
       if (tag === 'input' && key === 'type' && inputType === null) {
         inputType = decodeAttributeEntities(value).trim().toLowerCase();
       }
+      // Only <link rel=preload as=image> uses imagesrcset. Its attributes
+      // can arrive in any order, so defer extracting responsive targets.
+      if (tag === 'link') {
+        if (key === 'rel') preloadRel = decodeAttributeEntities(value).toLowerCase();
+        if (key === 'as') preloadAs = decodeAttributeEntities(value).trim().toLowerCase();
+        if (key === 'imagesrcset') preloadSrcset = decodeAttributeEntities(value);
+      }
       // HTML uses the first <base href>, even when empty. A base element
       // changes URL resolution but is not itself a resource to fetch.
       if (tag === 'base' && key === 'href' && tagBaseHref === null) {
@@ -206,6 +216,10 @@ function scanHtmlLinkTargets(html) {
     position = cursor;
     if (closed && tag === 'base' && baseHref === null && tagBaseHref !== null) {
       baseHref = tagBaseHref;
+    }
+    if (closed && tag === 'link' && preloadSrcset && preloadAs === 'image'
+      && preloadRel?.split(/[\\t\\n\\r\\f ]+/).includes('preload')) {
+      tagLinks.push(...responsiveImageSources(preloadSrcset));
     }
     if (closed && (tag !== 'input' || inputType === 'image')) links.push(...tagLinks);
     if (closed && !selfClosing && RAW_TEXT_TAGS.has(tag)) rawText = tag;
