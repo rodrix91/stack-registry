@@ -1,7 +1,7 @@
 // Offline quality gates for metadata published in dist/api/listings.json.
 // Keep this independent of Astro and external APIs so it can be unit tested.
 import { validateRepository } from './refresh-core.mjs';
-import { validateHttpLink } from './external-link-set.mjs';
+import { validatePublicHttpLink } from './external-link-set.mjs';
 
 function isRealUtcDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -54,8 +54,9 @@ export function publishedMetadataProblems(entries) {
     }
 
     // Outbound homepage/readme links must use HTTPS and must not contain
-    // embedded userinfo. A URL with a username or password would disclose
-    // credentials through the public catalog or mislead users about its host.
+    // embedded userinfo or nonpublic IP/local hosts. Publishing a private
+    // destination as an official project link is misleading and would also
+    // fail the healthcheck's existing outbound-probe safety policy.
     for (const field of ['homepage', 'readme']) {
       const value = entry[field];
       if (value === undefined || value === null || value === '') continue;
@@ -65,7 +66,7 @@ export function publishedMetadataProblems(entries) {
           // Share one strict pre-parse validator with live health checks.
           // URL() would otherwise repair malformed separators, drop control
           // characters or substitute U+FFFD for unmatched surrogates.
-          ok = validateHttpLink(value).protocol === 'https:';
+          ok = validatePublicHttpLink(value).protocol === 'https:';
         }
       } catch {}
       if (!ok) problems.push(prefix + ': ' + field + ' must be an https URL without credentials');
