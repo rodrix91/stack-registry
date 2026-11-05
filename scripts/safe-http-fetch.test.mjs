@@ -84,6 +84,38 @@ test('public URL redirecting to a local destination is rejected before a second 
   }
 });
 
+
+test('unqualified redirect targets cannot become private DNS requests', async () => {
+  for (const target of [
+    'https://intranet/admin',
+    'https://METADATA/latest/',
+    'https://printer./health',
+    '//backoffice/private',
+  ]) {
+    let calls = 0;
+    await assert.rejects(
+      fetchWithSafeRedirects('https://docs.example.org/start', {}, BASE, async () => {
+        calls++;
+        return redirect(target, 307);
+      }),
+      (error) => error.code === 'UNSAFE_TARGET'
+        && !error.message.includes(target),
+      target,
+    );
+    assert.equal(calls, 1, 'the redirected hostname must not be contacted');
+  }
+
+  let directRequests = 0;
+  await assert.rejects(
+    fetchWithSafeRedirects('https://intranet/reports', {}, BASE, async () => {
+      directRequests++;
+      return new Response('should never happen');
+    }),
+    (error) => error.code === 'UNSAFE_TARGET',
+  );
+  assert.equal(directRequests, 0);
+});
+
 test('unsafe redirect protocols and broken URLs fail without following', async () => {
   for (const location of [
     'file:///etc/passwd', 'javascript:alert(1)',
