@@ -27,6 +27,13 @@ export function createCrawlQueue(initialPaths = [], maxUrls = MAX_CRAWL_URLS) {
     // Keep the query: /?view=missing may fail even when / returns 200.
     // Remove only the fragment, which is never part of an HTTP request.
     const path = input.split('#', 1)[0] || '/';
+    // WHATWG URL parsing repairs backslashes, whitespace/control characters,
+    // and isolated surrogates. Refuse ambiguous request paths rather than
+    // silently crawling a URL different from the one supplied.
+    if (/[\\\u0000-\u0020\u007f-\u009f]/u.test(path)
+        || /[\uD800-\uDFFF]/u.test(path)) {
+      throw new TypeError('Crawl path contains unsafe URL characters');
+    }
     // Fragments are never sent in HTTP requests, so exclude them from
     // the limit. URL() expands Unicode in the request path to percent-
     // encoded bytes; check both the input and the actual request spelling.
@@ -35,17 +42,21 @@ export function createCrawlQueue(initialPaths = [], maxUrls = MAX_CRAWL_URLS) {
       return false;
     }
     const canonical = new URL('https://example.invalid' + path);
-    if (Buffer.byteLength(canonical.pathname + canonical.search, 'utf8') > MAX_CRAWL_PATH_BYTES) {
+    const requestPath = canonical.pathname + canonical.search;
+    if (Buffer.byteLength(requestPath, 'utf8') > MAX_CRAWL_PATH_BYTES) {
       oversized = true;
       return false;
     }
-    if (discovered.has(path)) return true;
+    // Different source spellings (Unicode vs percent-encoding, or dot
+    // segments) can produce the same actual HTTP request. Count and enqueue
+    // only canonical targets, preserving meaningful query variations.
+    if (discovered.has(requestPath)) return true;
     if (discovered.size >= maxUrls) {
       exceeded = true;
       return false;
     }
-    discovered.add(path);
-    paths.push(path);
+    discovered.add(requestPath);
+    paths.push(requestPath);
     return true;
   };
 
