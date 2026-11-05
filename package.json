@@ -13,7 +13,7 @@
     "test:refresh": "node --test scripts/refresh.test.mjs scripts/refresh-write.test.mjs",
     "audit:production": "npm audit --omit=dev --audit-level=moderate",
     "test:published": "node --test scripts/published-metadata.test.mjs scripts/registry-ids.test.mjs",
-    "test:healthcheck": "node --test scripts/live-catalog.test.mjs scripts/sitemap-locations.test.mjs scripts/bounded-http-body.test.mjs scripts/crawl-queue.test.mjs scripts/internal-redirect.test.mjs scripts/external-link-set.test.mjs scripts/html-link-targets.test.mjs scripts/safe-http-fetch.test.mjs",
+    "test:healthcheck": "node --test scripts/live-catalog.test.mjs scripts/sitemap-locations.test.mjs scripts/bounded-http-body.test.mjs scripts/crawl-queue.test.mjs scripts/internal-redirect.test.mjs scripts/external-link-set.test.mjs scripts/html-link-targets.test.mjs scripts/html-link-schemes.test.mjs scripts/safe-http-fetch.test.mjs",
     "test:jsonld": "node --test scripts/serialize-jsonld.test.mjs",
     "test:finder": "node --test scripts/finder-match.test.mjs",
     "test:directory": "node --test scripts/directory-search.test.mjs",

@@ -9,6 +9,7 @@ import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './
 import { internalRedirectProblem } from './internal-redirect.mjs';
 import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
 import { htmlDocumentLinks, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
+import { htmlHrefSchemePolicy } from './html-link-schemes.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
 const TIMEOUT = 15000;
@@ -126,7 +127,15 @@ while (crawlQueue.length) {
   try { documentBase = resolveHtmlDocumentBase(BASE + p, documentLinks.baseHref); }
   catch { fail(`unsafe document base URL on ${label}`); continue; }
   for (const h of documentLinks.links) {
-    if (/^(mailto|tel|javascript|data):/i.test(h)) continue;
+    const schemePolicy = htmlHrefSchemePolicy(h);
+    // Mail and phone links are intentional browser integrations, not HTTP
+    // resources. Dangerous and unsupported URI schemes must be counted as
+    // broken/unsafe links, never silently ignored by the healthcheck.
+    if (schemePolicy === 'ignore') continue;
+    if (schemePolicy === 'unsafe') {
+      unsafeExternalLinks++;
+      continue;
+    }
     // Skip only fragments of the current page: a different <base href> can
     // make even a '#section' link point to a distinct or missing document.
     if (isSameDocumentFragmentLink(h, BASE + p, documentBase)) continue;
@@ -177,7 +186,7 @@ if (external.exceeded) {
   fail(`external link inventory exceeded ${external.maxLinks} unique URLs; verification is incomplete`);
 }
 if (unsafeExternalLinks) {
-  fail(`${unsafeExternalLinks} unsafe HTTP(S) link(s) rejected (redacted; not fetched)`);
+  fail(`${unsafeExternalLinks} unsafe or unsupported HTML link(s) rejected (redacted; not fetched)`);
 }
 if (!skipExternal) {
   console.log('[external]');
