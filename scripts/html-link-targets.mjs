@@ -132,7 +132,6 @@ function scanHtmlLinkTargets(html) {
     const tag = opening[1].toLowerCase();
     let cursor = start + opening[0].length;
     let closed = false;
-    let selfClosing = false;
     const tagLinks = [];
     let tagBaseHref = null;
     let inputType = null;
@@ -148,7 +147,6 @@ function scanHtmlLinkTargets(html) {
       if (html[cursor] === '/' && html[cursor + 1] === '>') {
         cursor += 2;
         closed = true;
-        selfClosing = true;
         break;
       }
       const keyStart = cursor;
@@ -222,7 +220,10 @@ function scanHtmlLinkTargets(html) {
       tagLinks.push(...responsiveImageSources(preloadSrcset));
     }
     if (closed && (tag !== 'input' || inputType === 'image')) links.push(...tagLinks);
-    if (closed && !selfClosing && RAW_TEXT_TAGS.has(tag)) rawText = tag;
+    // HTML ignores the trailing slash on non-void elements such as <script />.
+    // Their content remains inert until the matching closing tag. Treating
+    // the slash as a real close would invent links inside JS, CSS, or templates.
+    if (closed && RAW_TEXT_TAGS.has(tag)) rawText = tag;
   }
   return { links, baseHref };
 }

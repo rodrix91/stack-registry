@@ -30,6 +30,31 @@ test('ignores tags inside script, style, textarea, template, and title content',
   `), ['/real-script.js', '/real/']);
 });
 
+
+test('a trailing slash does not self-close HTML raw-text or template elements', () => {
+  const html = `
+    <script SRC="/live-script.js" />
+      const example = '<a href="/fake-script/">broken</a>';
+    </script>
+    <style />.x::after { content: '<img src="/fake-style.svg">'; }</style>
+    <textarea /><a href="/fake-textarea/">example</a></textarea>
+    <title /><img src="/fake-title.svg"></title>
+    <template /><a href="/fake-template/">example</a></template>
+    <a href="/real-page/">Valid</a><img src="/real-image.svg">
+  `;
+  assert.deepEqual(htmlLinkTargets(html), [
+    '/live-script.js', '/real-page/', '/real-image.svg',
+  ]);
+});
+
+test('an unclosed slash-terminated script hides subsequent fake links through end-of-file', () => {
+  assert.deepEqual(htmlLinkTargets(`
+    <a href="/before/">Before</a>
+    <script />const snippet = '<a href="/invented/">Not navigable</a>';
+    <a href="/also-inert/">Still script content</a>
+  `), ['/before/']);
+});
+
 test('preserves quoted greater-than symbols and decodes HTML URL entities', () => {
   assert.deepEqual(htmlLinkTargets(`
     <a title='a > b' href='/search/?q=one&amp;sort=two'>Search</a>
