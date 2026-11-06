@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validate generated artifacts without calling a live website or external APIs.
-import { existsSync, readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { publishedMetadataProblems } from './published-metadata.mjs';
 import { liveCatalogProblems } from './live-catalog.mjs';
@@ -13,6 +13,31 @@ const check = (condition, message) => {
   if (!condition) failures.push(message);
 };
 const output = (path) => join(root, path);
+// Reject linked or non-regular output: existsSync() would follow files
+// outside dist and could mistakenly certify an external catalog as published.
+function safeGeneratedFile(relativePath) {
+  if (typeof relativePath !== 'string' || relativePath.includes('\\')) return false;
+  const parts = relativePath.split('/');
+  if (parts.some((part) => !part || part === '.' || part === '..')) return false;
+  try {
+    const directory = lstatSync(root);
+    if (!directory.isDirectory() || directory.isSymbolicLink()) return false;
+    let path = root;
+    for (const [index, part] of parts.entries()) {
+      path = join(path, part);
+      const details = lstatSync(path);
+      if (details.isSymbolicLink()) return false;
+      if (index < parts.length - 1) {
+        if (!details.isDirectory()) return false;
+      } else if (!details.isFile() || details.nlink !== 1) {
+        return false;
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 const required = [
   'index.html',
   'directory/index.html',
@@ -25,14 +50,14 @@ const required = [
   '_headers',
 ];
 
-for (const path of required) check(existsSync(output(path)), `generated ${path}`);
+for (const path of required) check(safeGeneratedFile(path), `generated ${path}`);
 
-if (existsSync(output('index.html'))) {
+if (safeGeneratedFile('index.html')) {
   const home = readFileSync(output('index.html'), 'utf8');
   check(/<html\b/i.test(home) && /<title\b/i.test(home), 'homepage has HTML and a title');
 }
 
-if (existsSync(output('api/listings.json'))) {
+if (safeGeneratedFile('api/listings.json')) {
   try {
     const data = JSON.parse(readFileSync(output('api/listings.json'), 'utf8'));
     // Apply the same integrity rules to generated artifacts that the live
@@ -59,7 +84,7 @@ if (existsSync(output('api/listings.json'))) {
       );
       // Cross-check the generated homepage against the exact published API.
       // A stale hard-coded date or a missing sample must fail the build.
-      if (existsSync(output('index.html'))) {
+      if (safeGeneratedFile('index.html')) {
         const home = readFileSync(output('index.html'), 'utf8');
         const summary = homepageCatalogSummary(entries);
         check(
@@ -81,7 +106,7 @@ if (existsSync(output('api/listings.json'))) {
       const firstArchived = entries.findIndex((entry) => entry.archived);
       check(firstArchived === -1 || entries.slice(firstArchived).every((entry) => entry.archived), 'archived listings sort after all active listings');
       for (const slug of slugs.filter((x) => typeof x === 'string')) {
-        check(existsSync(output(`servers/${slug}/index.html`)), `listing page generated: ${slug}`);
+        check(safeGeneratedFile(`servers/${slug}/index.html`), `listing page generated: ${slug}`);
       }
     }
   } catch (error) {
@@ -89,17 +114,17 @@ if (existsSync(output('api/listings.json'))) {
   }
 }
 
-if (existsSync(output('llms.txt'))) {
+if (safeGeneratedFile('llms.txt')) {
   const llms = readFileSync(output('llms.txt'), 'utf8');
   check(llms.startsWith('# ') && llms.includes('/api/listings.json'), 'LLM index names the directory API');
 }
-if (existsSync(output('sitemap-index.xml'))) {
+if (safeGeneratedFile('sitemap-index.xml')) {
   check(/<sitemapindex\b/.test(readFileSync(output('sitemap-index.xml'), 'utf8')), 'sitemap index contains sitemapindex XML');
 }
-if (existsSync(output('robots.txt'))) {
+if (safeGeneratedFile('robots.txt')) {
   check(readFileSync(output('robots.txt'), 'utf8').includes('/sitemap-index.xml'), 'robots.txt advertises the sitemap');
 }
-if (existsSync(output('rss.xml'))) {
+if (safeGeneratedFile('rss.xml')) {
   check(/<rss\b/.test(readFileSync(output('rss.xml'), 'utf8')), 'RSS feed contains an rss element');
 }
 
