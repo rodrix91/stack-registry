@@ -253,7 +253,7 @@ function scanHtmlLinkTargets(html) {
     // Only form submission controls have an effective formaction attribute.
     // method=dialog never submits to a network destination.
     const activeSubmission = tag === 'form' && formMethod !== 'dialog'
-      || tag === 'button' && (buttonType === null || buttonType === 'submit')
+      || tag === 'button' && buttonType !== 'button' && buttonType !== 'reset'
         && submitMethod !== 'dialog'
       || tag === 'input' && (inputType === 'submit' || inputType === 'image')
         && submitMethod !== 'dialog';
