@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { auditLogLabel, summarizeAuditReport } from './audit-report-core.mjs';
+import { auditLogLabel, describeAuditFix, describeAuditScope, summarizeAuditReport } from './audit-report-core.mjs';
 
 const counts = { info: 0, low: 0, moderate: 1, high: 1, critical: 0, total: 2 };
 const report = () => ({
@@ -157,6 +157,51 @@ test('audit log labels remain one line, bounded, and resistant to fake annotatio
   assert.ok(label.includes('[truncated]'));
   assert.equal(auditLogLabel('@scope/normal-pkg'), '"@scope/normal-pkg"');
   assert.equal(auditLogLabel('\u2028\u2029'), '"\\u2028\\u2029"');
+});
+
+
+test('scope reports only boolean values as direct or transitive', () => {
+  assert.equal(describeAuditScope(true), 'direct');
+  assert.equal(describeAuditScope(false), 'transitive');
+  for (const invalid of [undefined, null, 0, 1, '', 'false', 'true', [], {}]) {
+    assert.equal(describeAuditScope(invalid), 'scope unknown');
+  }
+});
+
+test('fix hints require a complete npm package/version object', () => {
+  assert.equal(describeAuditFix(true), 'fix suggested');
+  assert.equal(describeAuditFix(false), 'no suggested fix');
+  assert.equal(describeAuditFix({
+    name: '@scope/example', version: '2.3.0', isSemVerMajor: false,
+  }), 'fix: "@scope/example"@"2.3.0"');
+  assert.equal(describeAuditFix({
+    name: 'example', version: '3.0.0', isSemVerMajor: true,
+  }), 'fix: "example"@"3.0.0" (major)');
+
+  for (const invalid of [
+    undefined, null, 1, 0, '', 'update', [], {},
+    { name: 'example', version: '3.0.0' },
+    { name: 'example', version: '3.0.0', isSemVerMajor: 'false' },
+    { name: 'example', version: 3, isSemVerMajor: false },
+    { name: ' ', version: '3.0.0', isSemVerMajor: false },
+    { name: 'example', version: ' ', isSemVerMajor: false },
+  ]) {
+    assert.equal(describeAuditFix(invalid), 'fix status unknown');
+  }
+});
+
+test('fix package and version strings are bounded and log safe', () => {
+  const tail = 'PRIVATE-TAIL';
+  const fix = describeAuditFix({
+    name: 'package\n::error::fake\u001b' + 'A'.repeat(300) + tail,
+    version: '2.0.0\u202e\n' + 'B'.repeat(300) + tail,
+    isSemVerMajor: true,
+  });
+  assert.ok(fix.length < 500);
+  assert.ok(!/[\u0000-\u001f\u007f-\u009f\u202e]/u.test(fix));
+  assert.ok(!fix.includes(tail));
+  assert.ok(fix.includes('[truncated]'));
+  assert.ok(fix.includes('(major)'));
 });
 
 test('invalid npm audit package names are escaped even in failure messages', () => {
