@@ -177,16 +177,17 @@ test('lexical aliases of the same destination are rejected as duplicates', () =>
   try {
     // The secondary spelling reaches the same inode without a symlink.
     // A string-only duplicate check would incorrectly accept both changes.
-    const alias = f.first.replace(/one\\.json$/, './one.json');
+    const alias = f.first.slice(0, -'one.json'.length) + './one.json';
+    const before = f.contents();
     assert.notEqual(alias, f.first);
     assert.throws(
       () => commitListingChanges([
         f.changes[0],
-        { filePath: alias, content: '{"stars":999}\\n' },
+        { filePath: alias, content: '{"stars":999}' + String.fromCharCode(10) },
       ], { suffix: 'alias' }),
       /duplicate listing destination/,
     );
-    assert.deepEqual(f.contents(), ['{"stars":1}\\n', '{"stars":2}\\n']);
+    assert.deepEqual(f.contents(), before);
     assert.deepEqual(f.names(), ['one.json', 'two.json']);
   } finally { f.cleanup(); }
 });
