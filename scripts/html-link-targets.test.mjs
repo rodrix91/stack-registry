@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { htmlDocumentLinks, htmlLinkTargets, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
+import { htmlDocumentLinks, htmlLinkTargets, htmlValidatedTargets, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
 
 test('finds exact href/src attributes regardless of HTML quoting or case', () => {
   assert.deepEqual(htmlLinkTargets(`
@@ -584,4 +584,49 @@ test('plaintext treats the remainder as inert including apparent closing tags', 
     + '<a href="/also-fake/"></a>';
   assert.deepEqual(htmlLinkTargets(html), ['/before/']);
   assert.deepEqual(htmlLinkTargets('<plaintext><img src="/fake.png">'), []);
+});
+
+
+test('form actions are inspected separately from fetchable links', () => {
+  const html = [
+    '<a href="/guide/">Guide</a>',
+    '<form method="post" action="/subscribe"><button>Subscribe</button></form>',
+    '<form action="https&colon;&sol;&sol;forms.example.org&sol;receive" method="POST"></form>',
+    '<form method="dialog" action="javascript:inert()"><button>Close</button></form>',
+    '<form action=""><input name="empty"></form>',
+    '<form><input name="missing"></form>',
+    '<input type="submit" formaction="/override">',
+    '<input type="image" src="/image.png" formaction="/image-target">',
+    '<button formaction="jav&#97;script:alert(1)">Submit override</button>',
+    '<button type="button" formaction="javascript:inert()">Not submitting</button>',
+    '<input type="text" formaction="javascript:inert()">Inert text input</input>',
+    '<input type="submit" formmethod="dialog" formaction="javascript:inert()">',
+    '<button formmethod="dialog" formaction="javascript:inert()">Dialog</button>',
+    '<div action="javascript:inert()" formaction="javascript:inert()"></div>',
+  ].join('');
+  const { links, baseHref, formActions } = htmlValidatedTargets(html);
+  assert.deepEqual(links, ['/guide/', '/image.png']);
+  assert.equal(baseHref, null);
+  assert.deepEqual(formActions, [
+    '/subscribe', 'https://forms.example.org/receive',
+    '/override', '/image-target', 'javascript:alert(1)',
+  ]);
+  // Existing public helpers stay backward-compatible.
+  assert.deepEqual(htmlDocumentLinks(html), { links, baseHref });
+  assert.deepEqual(htmlLinkTargets(html), links);
+});
+
+test('duplicate and valueless form action attributes retain first-attribute precedence', () => {
+  const html = [
+    '<form action="/first" ACTION="javascript:shadowed()"></form>',
+    '<form action action="javascript:shadowed()"></form>',
+    '<button formaction="/submit" FORMACTION="javascript:shadowed()">Go</button>',
+    '<input type="image" formaction="/submit-image" FORMACTION="javascript:shadowed()">',
+    '<form action="https://post.example.org/submit" METHOD="post"></form>',
+    '<template><form action="javascript:inert()"></form></template>',
+    '<script>const html = \'<form action="javascript:inert()"></form>\';</script>',
+  ].join('');
+  assert.deepEqual(htmlValidatedTargets(html).formActions, [
+    '/first', '/submit', '/submit-image', 'https://post.example.org/submit',
+  ]);
 });
