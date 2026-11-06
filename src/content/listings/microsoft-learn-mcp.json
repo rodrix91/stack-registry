@@ -1,0 +1,42 @@
+{
+ "repo": "MicrosoftDocs/mcp",
+ "path": "",
+ "name": "Microsoft Learn MCP",
+ "category": "docs",
+ "auth": "none",
+ "tags": [
+  "microsoft",
+  "docs",
+  "learn",
+  "remote",
+  "azure"
+ ],
+ "description": "Official Microsoft Learn MCP Server — remote Streamable HTTP endpoint with real-time trusted Microsoft docs and code samples for AI assistants. Free, no API key.",
+ "stars": 1976,
+ "pushed": "2026-10-30",
+ "license": "CC-BY-4.0",
+ "owner": "MicrosoftDocs",
+ "homepage": "https://learn.microsoft.com",
+ "readme": "https://github.com/MicrosoftDocs/mcp",
+ "slug": "microsoft-learn-mcp",
+ "configs": [
+  {
+   "client": "Standard config (most clients)",
+   "language": "json",
+   "code": "{\n  \"servers\": {\n    \"microsoft-learn\": {\n      \"type\": \"http\",\n      \"url\": \"https://learn.microsoft.com/api/mcp\"\n    }\n  }\n}"
+  },
+  {
+   "client": "Codex",
+   "language": "bash",
+   "code": "codex mcp add \"microsoft-learn\" --url \"https://learn.microsoft.com/api/mcp\""
+  },
+  {
+   "client": "Claude Code (plugin, includes MCP + skills)",
+   "language": "bash",
+   "code": "/plugin install microsoft-docs@claude-plugins-official"
+  }
+ ],
+ "verified": "2026-11-06",
+ "verification": "Config snippets copied verbatim from the official README on 2026-11-06. Remote endpoint https://learn.microsoft.com/api/mcp. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

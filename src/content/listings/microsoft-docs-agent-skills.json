@@ -1,0 +1,41 @@
+{
+ "repo": "MicrosoftDocs/Agent-Skills",
+ "path": "",
+ "name": "Microsoft Docs Agent Skills",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "microsoft",
+  "azure",
+  "skills",
+  "docs"
+ ],
+ "description": "Curated Agent Skills for Microsoft and Azure — structured, production-ready skills from Microsoft Learn docs for Claude Code, Cursor, Copilot, Codex and other agents that follow the Agent Skills open standard.",
+ "stars": 807,
+ "pushed": "2026-11-02",
+ "license": "CC-BY-4.0",
+ "owner": "MicrosoftDocs",
+ "homepage": "https://learn.microsoft.com/",
+ "readme": "https://github.com/MicrosoftDocs/Agent-Skills",
+ "slug": "microsoft-docs-agent-skills",
+ "configs": [
+  {
+   "client": "Claude Code (plugin)",
+   "language": "bash",
+   "code": "/plugin marketplace add MicrosoftDocs/agent-skills\n/plugin install azure-agent-skills@microsoft-agent-skills"
+  },
+  {
+   "client": "VS Code (Install Plugin From Source)",
+   "language": "bash",
+   "code": "https://github.com/MicrosoftDocs/agent-skills"
+  },
+  {
+   "client": "Manual clone",
+   "language": "bash",
+   "code": "git clone https://github.com/MicrosoftDocs/agent-skills.git"
+  }
+ ],
+ "verified": "2026-11-06",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-06. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

@@ -1,0 +1,41 @@
+{
+ "repo": "yamadashy/repomix",
+ "path": "",
+ "name": "Repomix",
+ "category": "dev-tools",
+ "auth": "none",
+ "tags": [
+  "repo",
+  "pack",
+  "mcp",
+  "codebase"
+ ],
+ "description": "Packs your entire repository into a single AI-friendly file for LLMs. Also runs as an MCP server (`repomix --mcp`) so assistants can pack local or remote repos without manual prep. README recommends `--sandbox` for untrusted clients.",
+ "stars": 29168,
+ "pushed": "2026-11-05",
+ "license": "MIT",
+ "owner": "yamadashy",
+ "homepage": "https://repomix.com",
+ "readme": "https://github.com/yamadashy/repomix",
+ "slug": "repomix",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor / Cline (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"repomix\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"repomix\",\n        \"--mcp\"\n      ]\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add repomix -- npx -y repomix --mcp"
+  },
+  {
+   "client": "Sandbox mode (README-recommended for untrusted clients)",
+   "language": "bash",
+   "code": "npx -y repomix --mcp --sandbox"
+  }
+ ],
+ "verified": "2026-11-06",
+ "verification": "Config snippets copied verbatim from the official README on 2026-11-06. Sandbox note from README MCP Server Integration section. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}
