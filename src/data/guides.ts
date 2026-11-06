@@ -1,5 +1,5 @@
 // Editorial "how to choose" guides for category pages (Vela, 2026-10-31).
-// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web) and 2026-11-02 (dev-tools/docs).
+// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web), 2026-11-02 (dev-tools/docs), 2026-11-06 (Repomix + Microsoft Learn MCP picks).
 // /category/database/ intentionally has no guide: it is the control in the FAQ/comparison indexation experiment.
 export interface Guide { answer: string; picks: { need: string; slug: string; why: string }[]; faq: { q: string; a: string }[]; checked: string }
 export const GUIDES: Record<string, Guide> = {
@@ -49,33 +49,36 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   'dev-tools': {
-    checked: '2026-11-02',
-    answer: 'For most coding agents, start with GitHub MCP Server for issues, pull requests and repos, and add Serena when the agent works in a large codebase and needs symbol-level navigation and editing. Use the official Git server for local repositories only, and Docker MCP Gateway when you want to run many MCP servers as containers behind one entry point.',
+    checked: '2026-11-06',
+    answer: 'For most coding agents, start with GitHub MCP Server for issues, pull requests and repos, and add Serena when the agent works in a large codebase and needs symbol-level navigation and editing. Use Repomix when you need to pack a whole repository into one AI-friendly file (or as an MCP server so the agent packs local or remote repos itself). Use the official Git server for local repositories only, and Docker MCP Gateway when you want to run many MCP servers as containers behind one entry point.',
     picks: [
       { need: 'Issues, pull requests and repositories on GitHub', slug: 'github-mcp-server', why: 'GitHub\'s official server. The remote version is hosted by GitHub at api.githubcopilot.com/mcp/; a local Docker version takes a personal access token.' },
       { need: 'Semantic code navigation and editing in big codebases', slug: 'serena', why: 'Symbol-level retrieval, editing and refactoring tools, like an IDE for the agent, instead of line numbers and plain text search. No API key.' },
+      { need: 'Pack a whole repo into one AI-friendly file (or via MCP)', slug: 'repomix', why: 'Packs an entire repository into a single file for LLMs, and also runs as an MCP server (`repomix --mcp` / `npx -y repomix --mcp`) so assistants can pack local or remote repos. MIT; README recommends `--sandbox` for untrusted clients.' },
       { need: 'Local Git: status, diff, log, commit', slug: 'git', why: 'Official reference server from the MCP project; points at one local repository and needs no account.' },
       { need: 'Run many MCP servers as containers', slug: 'docker-mcp-gateway', why: 'Docker CLI plugin that puts one gateway in front of containerised servers from the Docker MCP Catalog, with profiles, secrets and OAuth. MIT.' },
       { need: 'Testing your own MCP client', slug: 'everything-reference', why: 'Official test server that exercises every protocol feature (tools, resources, prompts). Meant for client builders, not daily use.' },
     ],
     faq: [
-      { q: 'What is the best MCP server for coding?', a: 'There is no single one: most setups pair GitHub MCP Server, for work on GitHub itself, with a code-understanding server such as Serena for the local codebase. Add the Git reference server if you only need local repository history.' },
+      { q: 'What is the best MCP server for coding?', a: 'There is no single one: most setups pair GitHub MCP Server, for work on GitHub itself, with a code-understanding server such as Serena for the local codebase. Add Repomix when you need the whole repo packed for an LLM, or the Git reference server if you only need local repository history.' },
       { q: 'GitHub MCP Server or the Git MCP server?', a: 'GitHub MCP Server talks to github.com (issues, pull requests, repositories) and needs GitHub authentication. The Git reference server only reads and changes a local repository, so it needs no account and works offline.' },
+      { q: 'When should I use Repomix instead of Serena?', a: 'Use Repomix to pack a repository into one AI-friendly file (CLI or MCP mode) for context dumping or remote repos. Use Serena when the agent needs symbol-level navigation and editing inside a large local codebase. They solve different jobs and many setups use both.' },
       { q: 'Is the E2B MCP server still maintained?', a: 'No. Its README marks the project as deprecated and no longer actively maintained, and our listing is flagged as archived. Check E2B\'s current docs before relying on it.' },
       { q: 'Do I need Docker to use MCP servers?', a: 'No. Most servers run with npx or uvx. Docker MCP Gateway and the local GitHub MCP Server use Docker, which isolates each server in a container, but it is optional for the rest.' },
     ],
   },
   docs: {
-    checked: '2026-11-02',
-    answer: 'Use Context7 when your agent needs current, version-specific docs and code examples for popular libraries. Use GitMCP when the documentation you need lives in a specific GitHub repository: it is free, needs no key and works with any public repo.',
+    checked: '2026-11-06',
+    answer: 'Use Context7 when your agent needs current, version-specific docs and code examples for popular libraries. Use Microsoft Learn MCP for real-time Microsoft and Azure docs (remote, free, no API key). Use GitMCP when the documentation you need lives in a specific GitHub repository: it is free, needs no key and works with any public repo.',
     picks: [
       { need: 'Up-to-date library docs and code examples', slug: 'context7', why: 'Pulls version-specific documentation into the agent\'s context, as an MCP server or as CLI plus skills. Works without a key; a free API key gives higher rate limits.' },
+      { need: 'Microsoft Learn and Azure docs in real time', slug: 'microsoft-learn-mcp', why: 'Official Microsoft Learn MCP Server: remote Streamable HTTP at learn.microsoft.com/api/mcp with trusted Microsoft docs and code samples. Free, no API key (CC-BY-4.0).' },
       { need: 'Docs for any public GitHub project', slug: 'gitmcp', why: 'Free, open-source remote server at gitmcp.io/{owner}/{repo}. Reads the repo\'s llms.txt first and falls back to the README. No key, can be self-hosted.' },
     ],
     faq: [
-      { q: 'How do I stop my coding agent from hallucinating APIs?', a: 'Give it a documentation server so it reads current docs instead of relying on training data. Context7 covers popular libraries with version-specific examples; GitMCP reads the docs of any public GitHub repository you point it at.' },
-      { q: 'Context7 or GitMCP?', a: 'Context7 is the better default for well-known frameworks and packages, with curated, versioned snippets. GitMCP is better for a niche or internal-style public repo that Context7 may not cover, because it works directly from the repository.' },
-      { q: 'Are documentation MCP servers free?', a: 'Both servers we list are free to start. GitMCP needs no account at all. Context7 works without a key, and its README recommends a free API key for higher rate limits.' },
+      { q: 'How do I stop my coding agent from hallucinating APIs?', a: 'Give it a documentation server so it reads current docs instead of relying on training data. Context7 covers popular libraries with version-specific examples; Microsoft Learn MCP covers Microsoft and Azure docs; GitMCP reads the docs of any public GitHub repository you point it at.' },
+      { q: 'Context7, Microsoft Learn MCP or GitMCP?', a: 'Context7 is the better default for well-known frameworks and packages, with curated, versioned snippets. Microsoft Learn MCP is the official remote server for Microsoft Learn and Azure documentation. GitMCP is better for a niche or public repo that neither covers, because it works directly from the repository.' },
+      { q: 'Are documentation MCP servers free?', a: 'The servers we list are free to start. GitMCP and Microsoft Learn MCP need no account or API key. Context7 works without a key, and its README recommends a free API key for higher rate limits.' },
     ],
   },
 };
