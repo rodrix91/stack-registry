@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { htmlValidatedTargets } from './html-link-targets.mjs';
 import { validateFormActionTarget } from './form-action-policy.mjs';
+import { htmlHrefSchemePolicy } from './html-link-schemes.mjs';
 
 const site = 'https://stack-registry.example.org';
 const page = site + '/docs/guide/';
@@ -14,9 +15,14 @@ test('form targets resolve against document base without making HTTP requests', 
     ['https://public.example.org/inbox', 'https://public.example.org/inbox'],
     ['//public.example.org/form', 'https://public.example.org/form'],
   ]) assert.equal(validateFormActionTarget(raw, page, site), expected, raw);
-  // External delegated handlers are not HTTP and are not probed.
-  assert.equal(validateFormActionTarget('mailto:team@example.org', page, site), null);
-  assert.equal(validateFormActionTarget('tel:+123456789', page, site), null);
+  // Delegated mail/telephone navigation is intentionally allowed for links,
+  // but a form submission must not silently send values to these handlers.
+  assert.equal(htmlHrefSchemePolicy('mailto:team@example.org'), 'ignore');
+  assert.equal(htmlHrefSchemePolicy('tel:+123456789'), 'ignore');
+  for (const target of ['mailto:team@example.org', 'tel:+123456789']) {
+    assert.throws(() => validateFormActionTarget(target, page, site),
+      /unsupported scheme/, target);
+  }
 });
 
 test('form submission targets fail closed on executable and unsupported schemes', () => {
@@ -26,11 +32,26 @@ test('form submission targets fail closed on executable and unsupported schemes'
     '<button formaction="vbscript:msgbox(1)">Send</button>',
     '<form action="file:///etc/passwd"></form>',
     '<form action="ftp://example.org/"></form>',
+    '<form action="mail&#116;o:private@example.org" method="post"></form>',
+    '<button formaction="tel&colon;+123456789">Send</button>',
+    '<form action="MAILTO:records@example.org"></form>',
   ].join('')).formActions;
-  assert.equal(actions.length, 5);
+  assert.equal(actions.length, 8);
   for (const action of actions) {
     assert.throws(() => validateFormActionTarget(action, page, site),
       /unsupported scheme/, action);
+  }
+});
+
+test('delegated form actions reject redaction-sensitive recipient addresses', () => {
+  const privateAddress = 'private-recipient@example.org';
+  for (const target of ['mailto:' + privateAddress, 'tel:+123456789']) {
+    assert.throws(
+      () => validateFormActionTarget(target, page, site),
+      error => /unsupported scheme/.test(String(error))
+        && !String(error).includes(privateAddress)
+        && !String(error).includes('123456789'),
+    );
   }
 });
 
