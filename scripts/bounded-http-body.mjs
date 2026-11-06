@@ -1,5 +1,27 @@
 // Cap responses from the live site and arbitrary linked pages before decoding.
 // A timeout alone does not bound memory consumed by Response.text().
+
+/** True when a Content-Type is expected to be UTF-8 text the healthcheck can parse. */
+export function isTextualHttpBody(contentType) {
+  const type = String(contentType || '').split(';', 1)[0].trim().toLowerCase();
+  if (!type) return true; // missing type: keep prior decode behaviour
+  if (type.startsWith('text/')) return true;
+  if (
+    type.includes('html')
+    || type.includes('json')
+    || type.includes('xml')
+    || type.includes('javascript')
+    || type.includes('ecmascript')
+    || type.includes('svg')
+  ) {
+    return true;
+  }
+  if (type.startsWith('application/') && (type.endsWith('+json') || type.endsWith('+xml'))) {
+    return true;
+  }
+  return false;
+}
+
 export const MAX_HTTP_BODY_BYTES = 2 * 1024 * 1024;
 
 export async function boundedResponseText(response, maxBytes = MAX_HTTP_BODY_BYTES) {

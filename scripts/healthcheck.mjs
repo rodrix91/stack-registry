@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
-import { boundedResponseText } from './bounded-http-body.mjs';
+import { boundedResponseText, isTextualHttpBody } from './bounded-http-body.mjs';
 import { createCrawlQueue, MAX_CRAWL_PATH_BYTES } from './crawl-queue.mjs';
 import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
@@ -28,8 +28,15 @@ async function get(url, method = 'GET') {
       await r.body?.cancel().catch(() => {});
       return { status: 0, err: 'CROSS_ORIGIN_REDIRECT', body: '', ms: Date.now() - t0 };
     }
-    const body = method === 'GET' ? await boundedResponseText(r) : '';
-    return { status: r.status, body, ms: Date.now() - t0, type: r.headers.get('content-type') || '' };
+    const type = r.headers.get('content-type') || '';
+    let body = '';
+    if (method === 'GET') {
+      // Binary assets (fonts, images, …) are still verified by status; do not
+      // force UTF-8 decode or the crawl reports false ERR_ENCODING failures.
+      if (isTextualHttpBody(type)) body = await boundedResponseText(r);
+      else await r.body?.cancel().catch(() => {});
+    }
+    return { status: r.status, body, ms: Date.now() - t0, type };
   } catch (e) { return { status: 0, err: e.cause?.code || e.code || e.name, body: '', ms: Date.now() - t0 }; }
 }
 // 1. Core endpoints

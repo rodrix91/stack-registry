@@ -87,3 +87,37 @@ test('bounded HTTP reader handles empty bodies and rejects invalid limits', asyn
     );
   }
 });
+
+import { isTextualHttpBody } from './bounded-http-body.mjs';
+
+test('textual content types are decoded as UTF-8 bodies', () => {
+  for (const type of [
+    'text/html; charset=utf-8',
+    'text/css',
+    'text/plain',
+    'application/json',
+    'application/ld+json',
+    'application/xml',
+    'image/svg+xml',
+    'application/javascript',
+    '',
+  ]) {
+    assert.equal(isTextualHttpBody(type), true, type);
+  }
+});
+
+test('binary content types skip UTF-8 body decoding', () => {
+  for (const type of [
+    'font/woff2',
+    'font/woff',
+    'application/font-woff2',
+    'image/png',
+    'image/jpeg',
+    'application/octet-stream',
+    'application/wasm',
+    'audio/mpeg',
+    'video/mp4',
+  ]) {
+    assert.equal(isTextualHttpBody(type), false, type);
+  }
+});
