@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, linkSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -66,6 +66,67 @@ test('offline build check applies live catalog envelope rules before publishing'
       assert.ok(!result.stdout.includes('not-for-publication'), label);
       assert.ok(!result.stdout.includes('listings API is parseable JSON'), label);
     }
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('build checker refuses linked catalog files instead of trusting external bytes', (t) => {
+  const checker = fileURLToPath(new URL('./check-build.mjs', import.meta.url));
+  for (const linkType of ['symlink', 'hardlink']) {
+    const workspace = mkdtempSync(join(tmpdir(), 'stack-build-link-'));
+    try {
+      const catalog = join(workspace, 'dist', 'api', 'listings.json');
+      const external = join(workspace, 'private-source.json');
+      mkdirSync(join(workspace, 'dist', 'api'), { recursive: true });
+      writeFileSync(external, JSON.stringify(valid()), 'utf8');
+      try {
+        if (linkType === 'symlink') symlinkSync(external, catalog, 'file');
+        else linkSync(external, catalog);
+      } catch (error) {
+        if (['EPERM', 'EOPNOTSUPP', 'ENOSYS'].includes(error?.code)) {
+          t.diagnostic(linkType + ' unavailable on this runner');
+          continue;
+        }
+        throw error;
+      }
+      const result = spawnSync(process.execPath, [checker], {
+        cwd: workspace, encoding: 'utf8',
+      });
+      assert.equal(result.status, 1, result.stderr);
+      assert.ok(result.stdout.includes('FAIL generated api/listings.json'));
+      assert.ok(!result.stdout.includes('PASS listings API envelope'));
+      assert.ok(!result.stdout.includes('PASS listings API has entries'));
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  }
+});
+
+test('build checker refuses linked parent directories before parsing catalog', (t) => {
+  const checker = fileURLToPath(new URL('./check-build.mjs', import.meta.url));
+  const workspace = mkdtempSync(join(tmpdir(), 'stack-build-dir-link-'));
+  try {
+    const dist = join(workspace, 'dist');
+    const externalDirectory = join(workspace, 'external-api');
+    mkdirSync(dist);
+    mkdirSync(externalDirectory);
+    writeFileSync(join(externalDirectory, 'listings.json'), JSON.stringify(valid()), 'utf8');
+    try {
+      symlinkSync(externalDirectory, join(dist, 'api'), 'dir');
+    } catch (error) {
+      if (['EPERM', 'EOPNOTSUPP', 'ENOSYS'].includes(error?.code)) {
+        t.skip('Directory symlinks unavailable on this runner');
+        return;
+      }
+      throw error;
+    }
+    const result = spawnSync(process.execPath, [checker], {
+      cwd: workspace, encoding: 'utf8',
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.ok(result.stdout.includes('FAIL generated api/listings.json'));
+    assert.ok(!result.stdout.includes('PASS listings API envelope'));
   } finally {
     rmSync(workspace, { recursive: true, force: true });
   }
