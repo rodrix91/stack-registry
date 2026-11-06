@@ -104,6 +104,7 @@ function decodeAttributeEntities(text) {
 function scanHtmlLinkTargets(html) {
   if (typeof html !== 'string') throw new TypeError('HTML document must be a string');
   const links = [];
+  const formActions = [];
   let baseHref = null;
   let position = 0;
   let rawText = null;
@@ -144,6 +145,10 @@ function scanHtmlLinkTargets(html) {
     const tagLinks = [];
     let tagBaseHref = null;
     let inputType = null;
+    let buttonType = null;
+    let formAction = null;
+    let formMethod = null;
+    let submitMethod = null;
     let preloadRel = null;
     let preloadAs = null;
     let preloadSrcset = null;
@@ -193,6 +198,22 @@ function scanHtmlLinkTargets(html) {
       if (tag === 'input' && key === 'type' && inputType === null) {
         inputType = decodeAttributeEntities(value).trim().toLowerCase();
       }
+      if (tag === 'button' && key === 'type' && buttonType === null) {
+        buttonType = decodeAttributeEntities(value).trim().toLowerCase();
+      }
+      // Form submissions are not ordinary fetchable page links: POST-only
+      // endpoints may reject GET/HEAD. Collect their destinations separately
+      // so the healthcheck can validate URL safety without probing them.
+      if (tag === 'form' && key === 'action') formAction = decodeAttributeEntities(value);
+      if ((tag === 'input' || tag === 'button') && key === 'formaction') {
+        formAction = decodeAttributeEntities(value);
+      }
+      if (tag === 'form' && key === 'method') {
+        formMethod = decodeAttributeEntities(value).trim().toLowerCase();
+      }
+      if ((tag === 'input' || tag === 'button') && key === 'formmethod') {
+        submitMethod = decodeAttributeEntities(value).trim().toLowerCase();
+      }
       // Only <link rel=preload as=image> uses imagesrcset. Its attributes
       // can arrive in any order, so defer extracting responsive targets.
       if (tag === 'link') {
@@ -229,13 +250,21 @@ function scanHtmlLinkTargets(html) {
       tagLinks.push(...responsiveImageSources(preloadSrcset));
     }
     if (closed && (tag !== 'input' || inputType === 'image')) links.push(...tagLinks);
+    // Only form submission controls have an effective formaction attribute.
+    // method=dialog never submits to a network destination.
+    const activeSubmission = tag === 'form' && formMethod !== 'dialog'
+      || tag === 'button' && buttonType !== 'button' && buttonType !== 'reset'
+        && submitMethod !== 'dialog'
+      || tag === 'input' && (inputType === 'submit' || inputType === 'image')
+        && submitMethod !== 'dialog';
+    if (closed && activeSubmission && formAction) formActions.push(formAction);
     // HTML ignores the trailing slash on non-void elements such as <script />.
     // Their content remains inert until the matching closing tag. Treating
     // the slash as a real close would invent links inside JS, CSS, or templates.
     if (closed && tag === 'plaintext') break;
     if (closed && RAW_TEXT_TAGS.has(tag)) rawText = tag;
   }
-  return { links, baseHref };
+  return { links, baseHref, formActions };
 }
 
 export function htmlLinkTargets(html) {
@@ -243,6 +272,13 @@ export function htmlLinkTargets(html) {
 }
 
 export function htmlDocumentLinks(html) {
+  const { links, baseHref } = scanHtmlLinkTargets(html);
+  return { links, baseHref };
+}
+
+export function htmlValidatedTargets(html) {
+  // Preserve the original public htmlDocumentLinks shape for callers while
+  // exposing form actions to the live safety audit in one parse pass.
   return scanHtmlLinkTargets(html);
 }
 
