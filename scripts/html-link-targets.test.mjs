@@ -633,3 +633,23 @@ test('duplicate and valueless form action attributes retain first-attribute prec
     '/first', '/submit', '/submit-image', 'https://post.example.org/submit',
   ]);
 });
+
+test('malformed same-document fragments cannot bypass unsafe link validation', () => {
+  const page = 'https://registry.example.test/docs/';
+  const invalid = [
+    '#bad' + String.fromCharCode(10) + 'line',
+    '#bad' + String.fromCharCode(13) + 'line',
+    '#bad' + String.fromCharCode(9) + 'line',
+    '#bad' + String.fromCharCode(0) + 'nul',
+    '#back' + String.fromCharCode(92) + 'slash',
+    '#bad' + String.fromCharCode(0xd800) + 'surrogate',
+    '#bad' + String.fromCharCode(0xdc00) + 'surrogate',
+    '#bad' + String.fromCharCode(127) + 'delete',
+  ];
+  for (const href of invalid) {
+    assert.equal(isSameDocumentFragmentLink(href, page, page), false, JSON.stringify(href));
+  }
+  assert.equal(isSameDocumentFragmentLink('#safe-section', page, page), true);
+  assert.equal(isSameDocumentFragmentLink('#titulo-ñ', page, page), true);
+  assert.equal(isSameDocumentFragmentLink('#section%20two', page, page), true);
+});
