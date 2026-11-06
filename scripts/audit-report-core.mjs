@@ -14,6 +14,29 @@ export function auditLogLabel(value) {
   );
 }
 
+// Avoid using truthiness for npm advisory scope. An omitted or malformed
+// isDirect property must not be misreported as a transitive dependency.
+export function describeAuditScope(value) {
+  if (value === true) return 'direct';
+  if (value === false) return 'transitive';
+  return 'scope unknown';
+}
+
+// Only advertise an exact upgrade when npm supplies complete metadata.
+// Otherwise report uncertainty instead of printing undefined package data.
+export function describeAuditFix(value) {
+  if (value === false) return 'no suggested fix';
+  if (value === true) return 'fix suggested';
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+      || typeof value.name !== 'string' || !value.name.trim()
+      || typeof value.version !== 'string' || !value.version.trim()
+      || typeof value.isSemVerMajor !== 'boolean') {
+    return 'fix status unknown';
+  }
+  return 'fix: ' + auditLogLabel(value.name) + '@' + auditLogLabel(value.version)
+    + (value.isSemVerMajor ? ' (major)' : '');
+}
+
 export function summarizeAuditReport(report) {
   if (!report || typeof report !== 'object' || Array.isArray(report)) {
     throw new Error('npm audit did not return a JSON object');
