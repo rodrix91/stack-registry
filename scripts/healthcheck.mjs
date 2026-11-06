@@ -165,7 +165,10 @@ while (crawlQueue.length) {
       try { validateHttpLink(rawAbsolute); }
       catch { unsafeExternalLinks++; continue; }
     }
-    let u; try { u = new URL(h, documentBase); } catch { continue; }
+    // An unresolvable link is broken, not absent. Count it without
+    // echoing the untrusted attribute into CI logs.
+    let u; try { u = new URL(h, documentBase); }
+    catch { unsafeExternalLinks++; continue; }
     if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname + u.search);
     else if (!skipExternal && /^https?:$/.test(u.protocol)) {
       try {
