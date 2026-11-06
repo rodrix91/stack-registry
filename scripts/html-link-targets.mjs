@@ -305,7 +305,12 @@ export function resolveHtmlDocumentBase(documentUrl, baseHref) {
 // the page defines <base href="/another-path/">. Skipping all fragment links
 // would conceal missing pages behind that alternate base.
 export function isSameDocumentFragmentLink(href, pageUrl, documentBaseUrl) {
-  if (typeof href !== 'string' || !href.startsWith('#')) return false;
+  // Reject malformed raw fragment characters before URL() can normalize
+  // them. Otherwise the crawler may skip a bad same-page link as harmless
+  // before its general unsafe-link validation gets a chance to inspect it.
+  if (typeof href !== 'string' || !href.startsWith('#')
+      || /[\u0000-\u0020\u007f-\u009f\\]/u.test(href)
+      || /[\uD800-\uDFFF]/u.test(href)) return false;
   const requestedPage = new URL(pageUrl);
   const target = new URL(href, documentBaseUrl);
   return target.origin === requestedPage.origin
