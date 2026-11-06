@@ -8,7 +8,8 @@ import { createCrawlQueue, MAX_CRAWL_PATH_BYTES } from './crawl-queue.mjs';
 import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
-import { htmlDocumentLinks, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
+import { htmlValidatedTargets, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
+import { validateFormActionTarget } from './form-action-policy.mjs';
 import { htmlHrefSchemePolicy } from './html-link-schemes.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
@@ -122,10 +123,16 @@ while (crawlQueue.length) {
   const r = await get(BASE + p); crawled++;
   if (r.status !== 200) { fail(`internal ${label} -> ${r.status || r.err}`); continue; }
   if (!r.type.includes('html')) continue;
-  const documentLinks = htmlDocumentLinks(r.body);
+  const documentLinks = htmlValidatedTargets(r.body);
   let documentBase;
   try { documentBase = resolveHtmlDocumentBase(BASE + p, documentLinks.baseHref); }
   catch { fail(`unsafe document base URL on ${label}`); continue; }
+  // Validate each form submission target, including submit-button overrides,
+  // without issuing GET/HEAD to POST-only webhooks or uploading any data.
+  for (const action of documentLinks.formActions) {
+    try { validateFormActionTarget(action, documentBase, BASE); }
+    catch { unsafeExternalLinks++; }
+  }
   for (const h of documentLinks.links) {
     const schemePolicy = htmlHrefSchemePolicy(h);
     // Mail and phone links are intentional browser integrations, not HTTP
@@ -186,7 +193,7 @@ if (external.exceeded) {
   fail(`external link inventory exceeded ${external.maxLinks} unique URLs; verification is incomplete`);
 }
 if (unsafeExternalLinks) {
-  fail(`${unsafeExternalLinks} unsafe or unsupported HTML link(s) rejected (redacted; not fetched)`);
+  fail(`${unsafeExternalLinks} unsafe or unsupported HTML link/form target(s) rejected (redacted; not fetched)`);
 }
 if (!skipExternal) {
   console.log('[external]');
