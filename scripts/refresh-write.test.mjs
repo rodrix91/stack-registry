@@ -172,6 +172,25 @@ test('duplicate target paths are rejected and prior stages are cleaned', () => {
   } finally { f.cleanup(); }
 });
 
+test('lexical aliases of the same destination are rejected as duplicates', () => {
+  const f = fixture();
+  try {
+    // The secondary spelling reaches the same inode without a symlink.
+    // A string-only duplicate check would incorrectly accept both changes.
+    const alias = f.first.replace(/one\\.json$/, './one.json');
+    assert.notEqual(alias, f.first);
+    assert.throws(
+      () => commitListingChanges([
+        f.changes[0],
+        { filePath: alias, content: '{"stars":999}\\n' },
+      ], { suffix: 'alias' }),
+      /duplicate listing destination/,
+    );
+    assert.deepEqual(f.contents(), ['{"stars":1}\\n', '{"stars":2}\\n']);
+    assert.deepEqual(f.names(), ['one.json', 'two.json']);
+  } finally { f.cleanup(); }
+});
+
 test('failed rollback reports recovery backup instead of deleting it', () => {
   const f = fixture();
   try {
