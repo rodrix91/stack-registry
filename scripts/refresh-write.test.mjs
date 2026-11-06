@@ -315,3 +315,21 @@ test('backup reservation is owner-only before original bytes are copied', {
     assert.deepEqual(f.contents(), ['{"stars":10}\n', '{"stars":20}\n']);
   } finally { f.cleanup(); }
 });
+
+test('invalid staging suffixes fail before any filesystem changes', () => {
+  const f = fixture();
+  try {
+    for (const suffix of [
+      '', '../outside', 'nested/child', 'nested\\child', '.',
+      'file.name', 'line\nfeed', 'x'.repeat(81), null, 123,
+    ]) {
+      assert.throws(
+        () => commitListingChanges(f.changes, { suffix }),
+        /catalog staging suffix must be a safe filename component/,
+        String(suffix),
+      );
+      assert.deepEqual(f.contents(), ['{"stars":1}\n', '{"stars":2}\n']);
+      assert.deepEqual(f.names(), ['one.json', 'two.json']);
+    }
+  } finally { f.cleanup(); }
+});
