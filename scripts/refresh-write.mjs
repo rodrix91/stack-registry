@@ -20,6 +20,12 @@ export function commitListingChanges(
   { ops = defaultOps, suffix = process.pid + '-' + Date.now(), warn = console.warn } = {},
 ) {
   if (!changes.length) return 0;
+  // The suffix is appended to sibling staging/backup filenames. Reject path
+  // separators, traversal, control characters and unbounded caller-supplied
+  // values before creating or replacing any filesystem objects.
+  if (typeof suffix !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(suffix)) {
+    throw new TypeError('catalog staging suffix must be a safe filename component');
+  }
   const entries = [];
   const seen = new Set();
 
