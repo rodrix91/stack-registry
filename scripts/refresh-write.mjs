@@ -4,6 +4,7 @@
 import {
   closeSync, copyFileSync, fchmodSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync,
 } from 'node:fs';
+import { resolve } from 'node:path';
 
 const defaultOps = { closeSync, copyFileSync, fchmodSync, lstatSync, openSync, renameSync, unlinkSync, writeFileSync };
 
@@ -32,8 +33,12 @@ export function commitListingChanges(
   try {
     // Stage ALL replacements and capture ALL originals before touching them.
     for (const { filePath, content } of changes) {
-      if (seen.has(filePath)) throw new Error('duplicate listing destination: ' + filePath);
-      seen.add(filePath);
+      // Distinct spellings such as catalog/./item.json refer to the same
+      // destination. Reject them before installing either replacement.
+      // Keep the original path spelling for existing diagnostics and files.
+      const destination = resolve(filePath);
+      if (seen.has(destination)) throw new Error('duplicate listing destination: ' + filePath);
+      seen.add(destination);
       // Never replace symlinks or other nonregular destinations through the
       // lower-level writer, even when it is called without the refresh CLI.
       const original = ops.lstatSync(filePath);
