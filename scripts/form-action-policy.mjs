@@ -1,7 +1,8 @@
 // Static validation for form submission targets. A POST-only endpoint may
 // legitimately return 404 or 405 to GET/HEAD, so never probe it as a link.
-// Reject malformed, credentialed, internal/private external and executable
-// URL targets before a user enters data into the form.
+// Reject malformed, credentialed, internal/private external and non-HTTP(S)
+// URL targets before a user enters data into the form. Mail and telephone
+// schemes may be valid link handlers, but must not silently pass as forms.
 import {
   MAX_EXTERNAL_URL_BYTES, validateHttpLink, validatePublicHttpLink,
 } from './external-link-set.mjs';
@@ -10,10 +11,10 @@ import { htmlHrefSchemePolicy } from './html-link-schemes.mjs';
 export function validateFormActionTarget(action, documentBase, siteUrl) {
   if (typeof action !== 'string') throw new TypeError('Form destination must be a string');
   const policy = htmlHrefSchemePolicy(action);
-  // The browser delegates mail and telephone schemes to external handlers;
-  // these are intentionally not HTTP submission destinations.
-  if (policy === 'ignore') return null;
-  if (policy === 'unsafe') throw new TypeError('Form destination uses an unsupported scheme');
+  // A form sends user-entered values rather than merely navigating a link.
+  // Unlike ordinary mailto:/tel: links, delegated handlers are not safe
+  // HTTP(S) submission destinations and must be reported by the audit.
+  if (policy !== 'check') throw new TypeError('Form destination uses an unsupported scheme');
   if (Buffer.byteLength(action, 'utf8') > MAX_EXTERNAL_URL_BYTES
       || /[\u0000-\u0020\u007f-\u009f\\]/u.test(action)
       || /[\uD800-\uDFFF]/u.test(action)) {
