@@ -598,6 +598,8 @@ test('form actions are inspected separately from fetchable links', () => {
     '<input type="submit" formaction="/override">',
     '<input type="image" src="/image.png" formaction="/image-target">',
     '<button formaction="jav&#97;script:alert(1)">Submit override</button>',
+    '<button type="not-a-real-type" formaction="/invalid-button-type-default">Default submit</button>',
+    '<button type="" formaction="/empty-button-type-default">Default submit</button>',
     '<button type="button" formaction="javascript:inert()">Not submitting</button>',
     '<input type="text" formaction="javascript:inert()">Inert text input</input>',
     '<input type="submit" formmethod="dialog" formaction="javascript:inert()">',
@@ -610,6 +612,7 @@ test('form actions are inspected separately from fetchable links', () => {
   assert.deepEqual(formActions, [
     '/subscribe', 'https://forms.example.org/receive',
     '/override', '/image-target', 'javascript:alert(1)',
+    '/invalid-button-type-default', '/empty-button-type-default',
   ]);
   // Existing public helpers stay backward-compatible.
   assert.deepEqual(htmlDocumentLinks(html), { links, baseHref });
