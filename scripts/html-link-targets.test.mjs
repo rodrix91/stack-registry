@@ -637,9 +637,14 @@ test('duplicate and valueless form action attributes retain first-attribute prec
 test('malformed same-document fragments cannot bypass unsafe link validation', () => {
   const page = 'https://registry.example.test/docs/';
   const invalid = [
-    '#bad\\nline', '#bad\\rline', '#bad\\tline', '#bad\\u0000nul',
-    '#back\\\\slash', '#bad\\uD800surrogate', '#bad\\uDC00surrogate',
-    '#bad\\u007Fdelete',
+    '#bad' + String.fromCharCode(10) + 'line',
+    '#bad' + String.fromCharCode(13) + 'line',
+    '#bad' + String.fromCharCode(9) + 'line',
+    '#bad' + String.fromCharCode(0) + 'nul',
+    '#back' + String.fromCharCode(92) + 'slash',
+    '#bad' + String.fromCharCode(0xd800) + 'surrogate',
+    '#bad' + String.fromCharCode(0xdc00) + 'surrogate',
+    '#bad' + String.fromCharCode(127) + 'delete',
   ];
   for (const href of invalid) {
     assert.equal(isSameDocumentFragmentLink(href, page, page), false, JSON.stringify(href));
