@@ -1,5 +1,5 @@
 // Editorial "how to choose" guides for category pages (Vela, 2026-10-31).
-// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web), 2026-11-02 (dev-tools/docs), 2026-11-06 (Repomix + Microsoft Learn MCP picks).
+// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web), 2026-11-02 (dev-tools/docs), 2026-11-06 (Repomix + Microsoft Learn MCP picks), 2026-11-07 (skills category guide).
 // /category/database/ intentionally has no guide: it is the control in the FAQ/comparison indexation experiment.
 export interface Guide { answer: string; picks: { need: string; slug: string; why: string }[]; faq: { q: string; a: string }[]; checked: string }
 export const GUIDES: Record<string, Guide> = {
@@ -79,6 +79,24 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'How do I stop my coding agent from hallucinating APIs?', a: 'Give it a documentation server so it reads current docs instead of relying on training data. Context7 covers popular libraries with version-specific examples; Microsoft Learn MCP covers Microsoft and Azure docs; GitMCP reads the docs of any public GitHub repository you point it at.' },
       { q: 'Context7, Microsoft Learn MCP or GitMCP?', a: 'Context7 is the better default for well-known frameworks and packages, with curated, versioned snippets. Microsoft Learn MCP is the official remote server for Microsoft Learn and Azure documentation. GitMCP is better for a niche or public repo that neither covers, because it works directly from the repository.' },
       { q: 'Are documentation MCP servers free?', a: 'The servers we list are free to start. GitMCP and Microsoft Learn MCP need no account or API key. Context7 works without a key, and its README recommends a free API key for higher rate limits.' },
+    ],
+  },
+  skills: {
+    checked: '2026-11-07',
+    answer: 'Start with Skills CLI (`npx skills`) to find and install packs, then add Matt Pocock\'s Skills or Superpowers for day-to-day engineering workflows. Layer Vercel or Supabase packs when you work in those stacks, and Hallmark when you need anti-slop design quality in UI work.',
+    picks: [
+      { need: 'Find, add and update skills across harnesses', slug: 'skills-cli', why: 'Official CLI for the open agent skills ecosystem (`npx skills add …`). Works with Claude Code, Copilot, Cursor and others; MIT.' },
+      { need: 'Small, composable engineering skills', slug: 'mattpocock-skills', why: 'Matt Pocock\'s .agents skills for real engineering work: planning, verification and shipping. Install via npx skills or as a Claude Code / Copilot plugin.' },
+      { need: 'A full methodology (brainstorm → TDD → ship)', slug: 'superpowers', why: 'Agentic skills framework covering brainstorming, planning, TDD and subagent-driven development as installable skills.' },
+      { need: 'Official Vercel / Next.js agent skills', slug: 'vercel-agent-skills', why: 'Vercel\'s official collection, installable with the skills CLI and used automatically by Vercel Agent when relevant.' },
+      { need: 'Supabase-aware agent skills', slug: 'supabase-agent-skills', why: 'Agent Skills for developers using AI agents with Supabase, in the Agent Skills format. MIT.' },
+      { need: 'Anti-AI-slop design quality', slug: 'hallmark', why: 'Nutlope\'s Hallmark design skill for Claude Code, Cursor and Codex. Install: `npx skills add nutlope/hallmark -g` (MIT).' },
+    ],
+    faq: [
+      { q: 'What are agent skills?', a: 'Agent skills are reusable instruction packs (usually SKILL.md files) that teach a coding agent a workflow, such as planning, verifying fixes or designing UI. Unlike MCP servers, they do not expose tools over a protocol; they shape how the agent works inside Claude Code, Cursor, Copilot and similar harnesses.' },
+      { q: 'How do I install agent skills?', a: 'The usual path is Skills CLI: `npx skills add owner/repo`. Some packs also ship as Claude Code or Copilot plugins, or as git clones into a skills folder. Each Stack Registry listing copies the install command from the upstream README.' },
+      { q: 'Skills or MCP servers?', a: 'Use skills when you want reusable workflows and prompting patterns. Use MCP servers when the agent needs live tools or data (browser control, search APIs, databases). Many setups combine both: skills for how to work, MCP for what the agent can call.' },
+      { q: 'Which skill pack should I start with?', a: 'Install Skills CLI first, then Matt Pocock\'s Skills or Superpowers for general engineering. Add Vercel Agent Skills or Supabase Agent Skills when you work in those products, and Hallmark when UI polish matters.' },
     ],
   },
 };
