@@ -302,7 +302,7 @@ test('symlinked listing is rejected before reading outside the catalog or writin
 test('refresh redacts malformed JSON content and dangerous filenames from job logs', () => {
   const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
   try {
-    const unsafeName = 'forged\\nnotice\\u202e' + '.json';
+    const unsafeName = 'forged\nnotice\u202e' + '.json';
     const original = f.file('one');
     const renamed = join(f.cwd, 'src/content/listings', unsafeName);
     renameSync(original, renamed);
@@ -313,9 +313,9 @@ test('refresh redacts malformed JSON content and dangerous filenames from job lo
     assert.match(result.stderr, /invalid listing JSON/);
     assert.match(result.stderr, /No files changed/);
     assert.doesNotMatch(result.stderr, /private-credential-token/);
-    assert.doesNotMatch(result.stderr, /forged\\nnotice/);
-    assert.doesNotMatch(result.stderr, /\\u202e/u);
-    assert.match(result.stderr, /forged\\\\nnotice\\\\u202E/);
+    assert.doesNotMatch(result.stderr, /forged\nnotice/);
+    assert.doesNotMatch(result.stderr, /\u202e/u);
+    assert.match(result.stderr, /forged\\nnotice\\u202E/);
     assert.equal(readFileSync(f.file('two'), 'utf8'), beforeTwo);
   } finally { f.cleanup(); }
 });
