@@ -329,7 +329,7 @@ test('refresh bounds untrusted filename diagnostics instead of flooding job logs
     writeFileSync(renamed, '{"malformed":true, extra');
     const result = f.run();
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stderr, /\\[truncated\\]/);
+    assert.match(result.stderr, /\[truncated\]/);
     assert.doesNotMatch(result.stderr, new RegExp('x{120}'));
   } finally { f.cleanup(); }
 });
