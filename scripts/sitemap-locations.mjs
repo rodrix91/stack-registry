@@ -49,6 +49,18 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
   const problems = [];
   const paths = [];
   if (typeof xml !== 'string') return { paths, problems: ['sitemap is not XML text'] };
+  // A misconfigured site is a validation problem, not an uncaught URL error.
+  // Non-HTTP origins (notably blob: URLs) must never define sitemap scope.
+  let configuredSite;
+  try {
+    configuredSite = new URL(baseUrl);
+  } catch {
+    return { paths, problems: ['configured sitemap site must be an absolute HTTP(S) URL'] };
+  }
+  if (!['http:', 'https:'].includes(configuredSite.protocol)
+      || configuredSite.username || configuredSite.password) {
+    return { paths, problems: ['configured sitemap site must be an absolute HTTP(S) URL'] };
+  }
   // XML 1.0 forbids most control characters, lone UTF-16 surrogates and
   // U+FFFE/U+FFFF even when they occur outside <loc> (e.g. metadata,
   // comments or text nodes). A regex-only location scan would miss them.
@@ -158,7 +170,7 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
     problems.push('sitemap locations must belong to exactly one ' + entryTag + ' entry');
   }
 
-  const origin = new URL(baseUrl).origin;
+  const origin = configuredSite.origin;
   const seen = new Set();
   for (const [index, match] of entries.entries()) {
     let raw;
@@ -174,6 +186,12 @@ export function inspectSitemapLocations(xml, baseUrl, rootTag) {
       url = new URL(raw);
     } catch {
       problems.push('location ' + (index + 1) + ' is not an absolute URL');
+      continue;
+    }
+    // blob:https://example/... can inherit the *same origin* as HTTPS while
+    // still being an invalid sitemap location rather than a network URL.
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      problems.push('location ' + (index + 1) + ' does not use HTTP(S)');
       continue;
     }
     if (url.origin !== origin) {
