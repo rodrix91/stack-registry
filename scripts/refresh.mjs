@@ -32,6 +32,7 @@ function safeListingLabel(name) {
 // URL tokens or JSON parser excerpts into GitHub Actions logs.
 const SAFE_REASONS = new Set([
   'listing path is not a regular file',
+  'listing path has multiple hard links',
   'listing repo must be a GitHub owner/repository pair',
   'listing must be a JSON object',
   'GitHub response is not an object',
@@ -75,8 +76,14 @@ for (const filename of files) {
   try {
     // A .json directory entry can be a symlink to a file outside the
     // catalog. Refuse it before opening or parsing any external contents.
-    if (!lstatSync(filePath).isFile()) {
+    const details = lstatSync(filePath);
+    if (!details.isFile()) {
       throw new Error('listing path is not a regular file');
+    }
+    // A hardlink inside the catalog can read a private file outside it.
+    // Unlike symlinks, hardlinks pass realpath/path-containment checks.
+    if (details.nlink !== 1) {
+      throw new Error('listing path has multiple hard links');
     }
     let listing;
     try {
