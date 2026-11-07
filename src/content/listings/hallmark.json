@@ -1,0 +1,41 @@
+{
+ "repo": "Nutlope/hallmark",
+ "path": "",
+ "name": "Hallmark",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "design",
+  "frontend",
+  "skills",
+  "lint"
+ ],
+ "description": "Anti-AI-slop design skill for Claude Code, Cursor, and Codex.",
+ "stars": 49897,
+ "pushed": "2026-11-05",
+ "license": "MIT",
+ "owner": "Nutlope",
+ "homepage": "https://github.com/Nutlope/hallmark",
+ "readme": "https://github.com/Nutlope/hallmark",
+ "slug": "hallmark",
+ "configs": [
+  {
+   "client": "skills CLI (all projects)",
+   "language": "bash",
+   "code": "npx skills add nutlope/hallmark -g"
+  },
+  {
+   "client": "skills CLI (one harness only)",
+   "language": "bash",
+   "code": "npx skills add nutlope/hallmark -g --agent claude-code"
+  },
+  {
+   "client": "Claude Code (plugin)",
+   "language": "bash",
+   "code": "/plugin marketplace add nutlope/hallmark\n/plugin install hallmark@hallmark"
+  }
+ ],
+ "verified": "2026-11-07",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-07. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

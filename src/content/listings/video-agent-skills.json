@@ -1,0 +1,36 @@
+{
+ "repo": "Melvynx/video-agent-skills",
+ "path": "",
+ "name": "Video Agent Skills",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "video",
+  "content",
+  "claude-code",
+  "skills"
+ ],
+ "description": "Free Claude Code skills to script, research and edit short-form videos. Markdown only.",
+ "stars": 120,
+ "pushed": "2026-11-06",
+ "license": "MIT",
+ "owner": "Melvynx",
+ "homepage": "https://github.com/Melvynx/video-agent-skills",
+ "readme": "https://github.com/Melvynx/video-agent-skills",
+ "slug": "video-agent-skills",
+ "configs": [
+  {
+   "client": "skills CLI (Claude Code)",
+   "language": "bash",
+   "code": "npx skills add Melvynx/video-agent-skills -a claude-code"
+  },
+  {
+   "client": "Manual copy (macOS/Linux)",
+   "language": "bash",
+   "code": "git clone https://github.com/Melvynx/video-agent-skills.git\nmkdir -p .claude/skills\ncp -r video-agent-skills/skills/* .claude/skills/"
+  }
+ ],
+ "verified": "2026-11-07",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-07. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

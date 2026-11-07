@@ -1,0 +1,41 @@
+{
+ "repo": "ConardLi/garden-skills",
+ "path": "",
+ "name": "Garden Skills",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "web-design",
+  "knowledge-retrieval",
+  "image-generation",
+  "skills"
+ ],
+ "description": "ConardLi's open-source Skills collection, featuring web design, knowledge retrieval, image generation, and more.",
+ "stars": 14571,
+ "pushed": "2026-10-25",
+ "license": "MIT",
+ "owner": "ConardLi",
+ "homepage": "https://github.com/ConardLi/garden-skills",
+ "readme": "https://github.com/ConardLi/garden-skills",
+ "slug": "garden-skills",
+ "configs": [
+  {
+   "client": "skills CLI (every skill)",
+   "language": "bash",
+   "code": "npx skills add ConardLi/garden-skills"
+  },
+  {
+   "client": "skills CLI (one skill)",
+   "language": "bash",
+   "code": "npx skills add ConardLi/garden-skills -s web-design-engineer"
+  },
+  {
+   "client": "skills CLI (specific agent)",
+   "language": "bash",
+   "code": "npx skills add ConardLi/garden-skills -s kb-retriever -a claude-code"
+  }
+ ],
+ "verified": "2026-11-07",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-07. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}
