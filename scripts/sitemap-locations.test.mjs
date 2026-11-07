@@ -521,3 +521,29 @@ test('sitemap index fan-out is bounded before any sitemap child is fetched', () 
     base, 'urlset',
   ).problems.length, 0);
 });
+
+test('same-origin blob locations are not valid HTTP sitemap destinations', () => {
+  for (const [kind, document] of [
+    ['urlset', urls(['blob:https://stack.example/hidden-page'])],
+    ['sitemapindex', index(['blob:https://stack.example/sitemap-0.xml'])],
+  ]) {
+    const report = inspectSitemapLocations(document, base, kind);
+    assert.deepEqual(report.paths, [], kind);
+    assert.match(report.problems.join(' '), /does not use HTTP\(S\)/, kind);
+  }
+});
+
+test('invalid or non-HTTP configured sitemap sites fail with diagnostics', () => {
+  const valid = urls(['https://stack.example/']);
+  for (const invalidBase of [
+    '', '/relative', 'not a URL', 'blob:https://stack.example/root',
+    'file:///tmp/preview', 'https://user:password@stack.example/',
+  ]) {
+    const report = inspectSitemapLocations(valid, invalidBase, 'urlset');
+    assert.deepEqual(report.paths, []);
+    assert.match(report.problems.join(' '), /configured sitemap site must be an absolute HTTP\(S\) URL/);
+  }
+  assert.deepEqual(inspectSitemapLocations(
+    urls(['http://stack.example/']), 'http://stack.example/', 'urlset',
+  ), { paths: ['/'], problems: [] });
+});
