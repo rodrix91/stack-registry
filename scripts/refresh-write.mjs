@@ -127,6 +127,15 @@ export function commitListingChanges(
         'Catalog write failed and rollback/cleanup was incomplete. Inspect .bak-* files before retrying.',
       );
     }
+    // Native filesystem errors include the entire supplied path (and may
+    // embed newlines/bidi controls in its name). Do not surface those bytes
+    // through direct writer callers or CI logs. Preserve a safe OS error
+    // code so callers can still distinguish collisions and permissions.
+    if (typeof error?.code === 'string' && /^E[A-Z0-9_]{1,31}$/.test(error.code)) {
+      const safeError = new Error('catalog filesystem operation failed');
+      safeError.code = error.code;
+      throw safeError;
+    }
     throw error;
   }
 
