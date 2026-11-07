@@ -49,21 +49,20 @@ test('no user-controlled HTML link is echoed into classification errors', () => 
 });
 
 test('browser-normalized schemes hidden behind C0 whitespace never classify as relative', () => {
-  const dangerous = [
-    'java\\tscript:alert(1)',
-    'jav\\nascript:alert(1)',
-    'ja\\rvascript:alert(1)',
-    ' \\tjavascript:alert(1)',
-    '\\u0000javascript:alert(1)',
-    '\\tdata:text/html,hello',
-    '\\nmailto:private@example.org',
-    '\\rhttps://example.org/resource',
-    'ht\\tps://example.org/',
+  const disguised = [
+    ['java\tscript:alert(1)', 'javascript:'],
+    ['jav\nascript:alert(1)', 'javascript:'],
+    ['ja\rvascript:alert(1)', 'javascript:'],
+    [' \tjavascript:alert(1)', 'javascript:'],
+    ['\u0000javascript:alert(1)', 'javascript:'],
+    ['\tdata:text/html,hello', 'data:'],
+    ['\nmailto:private@example.org', 'mailto:'],
+    ['\rhttps://example.org/resource', 'https:'],
+    ['ht\tps://example.org/', 'htps:'],
   ];
-  for (const href of dangerous) {
+  for (const [href, browserScheme] of disguised) {
     assert.equal(htmlHrefSchemePolicy(href), 'unsafe', JSON.stringify(href));
-    const browser = new URL(href, 'https://example.org/page');
-    assert.notEqual(browser.protocol, 'https:', 'browser must interpret an explicit scheme');
+    assert.equal(new URL(href, 'https://example.org/page').protocol, browserScheme);
   }
   assert.equal(htmlHrefSchemePolicy('https://example.org/path'), 'check');
   assert.equal(htmlHrefSchemePolicy('mailto:support@example.org'), 'ignore');
