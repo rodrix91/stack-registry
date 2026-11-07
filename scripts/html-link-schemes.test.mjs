@@ -47,3 +47,40 @@ test('no user-controlled HTML link is echoed into classification errors', () => 
   assert.equal(htmlHrefSchemePolicy('javascript:secret-token?key=private'), 'unsafe');
   assert.equal(htmlHrefSchemePolicy('secret-phrase-in-path'), 'check');
 });
+
+test('browser-normalized schemes hidden behind C0 whitespace never classify as relative', () => {
+  const dangerous = [
+    'java\\tscript:alert(1)',
+    'jav\\nascript:alert(1)',
+    'ja\\rvascript:alert(1)',
+    ' \\tjavascript:alert(1)',
+    '\\u0000javascript:alert(1)',
+    '\\tdata:text/html,hello',
+    '\\nmailto:private@example.org',
+    '\\rhttps://example.org/resource',
+    'ht\\tps://example.org/',
+  ];
+  for (const href of dangerous) {
+    assert.equal(htmlHrefSchemePolicy(href), 'unsafe', JSON.stringify(href));
+    const browser = new URL(href, 'https://example.org/page');
+    assert.notEqual(browser.protocol, 'https:', 'browser must interpret an explicit scheme');
+  }
+  assert.equal(htmlHrefSchemePolicy('https://example.org/path'), 'check');
+  assert.equal(htmlHrefSchemePolicy('mailto:support@example.org'), 'ignore');
+  assert.equal(htmlHrefSchemePolicy('/relative/path'), 'check');
+});
+
+test('HTML entity encoded newlines or tabs cannot conceal executable link schemes', () => {
+  const targets = htmlLinkTargets([
+    '<a href="java&#9;script:alert(1)">X</a>',
+    '<a href="jav&#10;ascript:alert(1)">X</a>',
+    '<a href="ja&#13;vascript:alert(1)">X</a>',
+    '<a href="&#9;data:text/html,hello">X</a>',
+    '<a href="mail&#10;to:support@example.org">X</a>',
+    '<a href="/safe">Safe</a>',
+  ].join(''));
+  assert.equal(targets.length, 6);
+  assert.deepEqual(targets.map(htmlHrefSchemePolicy), [
+    'unsafe', 'unsafe', 'unsafe', 'unsafe', 'unsafe', 'check',
+  ]);
+});
