@@ -368,3 +368,41 @@ test('refresh refuses hardlinked listings without reading or modifying external 
     assert.equal(lstatSync(f.file('two')).nlink, 2);
   } finally { f.cleanup(); }
 });
+
+
+test('refresh redacts raw OS filenames when commit staging collides', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    const token = 'PRIVATE-NOT-FOR-CI-LOGS';
+    const unsafe = process.platform === 'win32'
+      ? 'z-' + token + '.json'
+      : 'z-forged\n::error::' + token + '\u202e.json';
+    const listingPath = join(f.cwd, 'src/content/listings', unsafe);
+    renameSync(f.file('one'), listingPath);
+    const before = readFileSync(listingPath, 'utf8');
+    const second = readFileSync(f.file('two'), 'utf8');
+    const stagePrefix = join('src/content/listings', unsafe);
+    const preloader = join(f.cwd, 'fake-api.mjs');
+    // The writer chooses process.pid + Date.now() as its staging suffix.
+    // Fix the child clock after preloading so a pre-existing foreign stage
+    // deterministically triggers EEXIST after earlier entries were staged.
+    writeFileSync(preloader, readFileSync(preloader, 'utf8') + [
+      '\nimport { writeFileSync as reserveStage } from "node:fs";',
+      'Date.now = () => Date.parse("2026-11-07T12:00:00Z");',
+      'reserveStage(' + JSON.stringify(stagePrefix) +
+        ' + ".tmp-" + process.pid + "-" + Date.now(), "foreign-sentinel");',
+    ].join('\n'));
+    const result = f.run();
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /Could not commit listing updates: a catalog staging or backup file already exists/);
+    assert.doesNotMatch(result.stderr + result.stdout, /PRIVATE-NOT-FOR-CI-LOGS/);
+    assert.doesNotMatch(result.stderr + result.stdout, /::error::|[\u202e\u001b]/u);
+    assert.equal(readFileSync(listingPath, 'utf8'), before);
+    assert.equal(readFileSync(f.file('two'), 'utf8'), second);
+    const names = readdirSync(join(f.cwd, 'src/content/listings'));
+    const stages = names.filter(name => name.includes('.tmp-'));
+    assert.equal(stages.length, 1, 'only the foreign pre-existing stage should survive');
+    assert.equal(readFileSync(join(f.cwd, 'src/content/listings', stages[0]), 'utf8'), 'foreign-sentinel');
+    assert.equal(names.filter(name => name.includes('.bak-')).length, 0);
+  } finally { f.cleanup(); }
+});
