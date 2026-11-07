@@ -324,7 +324,9 @@ test('refresh bounds untrusted filename diagnostics instead of flooding job logs
   const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
   try {
     const label = 'x'.repeat(190);
-    renameSync(f.file('one'), join(f.cwd, 'src/content/listings', label + '.json'));
+    const renamed = join(f.cwd, 'src/content/listings', label + '.json');
+    renameSync(f.file('one'), renamed);
+    writeFileSync(renamed, '{"malformed":true, extra');
     const result = f.run();
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /\\[truncated\\]/);
