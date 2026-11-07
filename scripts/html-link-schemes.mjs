@@ -7,15 +7,13 @@ export function htmlHrefSchemePolicy(href) {
   if (typeof href !== 'string') throw new TypeError('HTML link must be a string');
   const match = SCHEME_PREFIX.exec(href);
   if (!match) {
-    // The browser's URL parser strips leading C0/space and embedded TAB,
-    // CR and LF before identifying a scheme. A raw attribute such as
-    // "java\\tscript:" is therefore executable, not a relative link.
-    // Flag all such disguised schemes, including delegated mail handlers,
-    // instead of letting future consumers mistake them for safe links.
-    if (/[\\u0000-\\u0020]/u.test(href)) {
+    // Browsers remove leading C0/space and embedded TAB, CR and LF before
+    // recognizing URL schemes. "java\t script:" with controls inside the
+    // scheme must not be mistaken for a harmless relative URL.
+    if (/[\u0000-\u0020]/u.test(href)) {
       const browserCandidate = href
-        .replace(/[\\t\\n\\r]/g, '')
-        .replace(/^[\\u0000-\\u0020]+/u, '');
+        .replace(/[\t\n\r]/g, '')
+        .replace(/^[\u0000-\u0020]+/u, '');
       if (SCHEME_PREFIX.test(browserCandidate)) return 'unsafe';
     }
     return 'check'; // ordinary relative, query-only, fragment or //host URL
