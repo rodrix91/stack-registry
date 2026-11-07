@@ -45,6 +45,12 @@ export function commitListingChanges(
       if (!original.isFile()) {
         throw new Error('listing destination is not a regular file: ' + filePath);
       }
+      // The refresh CLI checks this before reading, but standalone writer
+      // callers must not copy or replace files sharing inodes with locations
+      // outside the catalog.
+      if (original.nlink !== 1) {
+        throw new Error('listing destination has multiple hard links');
+      }
       const entry = {
         filePath,
         temporary: filePath + '.tmp-' + suffix,
