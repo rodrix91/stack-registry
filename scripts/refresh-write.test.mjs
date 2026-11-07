@@ -389,7 +389,7 @@ test('direct writer errors and cleanup warnings never echo sensitive paths or OS
   try {
     const token = 'PRIVATE-BACKUP-ERROR-TOKEN';
     const dangerous = f.first + '/forged\n::error::' + token;
-    const duplicate = [f.changes[0], { filePath: f.first + '/./../one.json', content: 'x' }];
+    const duplicate = [f.changes[0], { filePath: f.first, content: 'x' }];
     // Simulated backend errors can contain untrusted paths or private text.
     const warnings = [];
     const ops = {
@@ -410,6 +410,9 @@ test('direct writer errors and cleanup warnings never echo sensitive paths or OS
       error => !error.message.includes(token) && !error.message.includes('::error::'),
     );
     // Duplicates now give fixed messages rather than echoing paths.
-    assert.ok(Array.isArray(duplicate));
+    assert.throws(
+      () => commitListingChanges(duplicate, { suffix: 'redactduplicate' }),
+      error => error.message === 'duplicate listing destination',
+    );
   } finally { f.cleanup(); }
 });
