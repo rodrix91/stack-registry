@@ -118,7 +118,25 @@ if (failures.length) {
     const written = commitListingChanges(changes);
     console.log(`Updated ${written} of ${files.length} listings.`);
   } catch (error) {
-    console.error(`Could not commit listing updates: ${error.message}`);
+    // Filesystem errors include raw paths and may contain terminal controls,
+    // bidi overrides or secrets placed in attacker-controlled filenames.
+    // Keep actionable fixed categories, never raw OS exception messages.
+    const known = new Set([
+      'duplicate listing destination',
+      'listing destination is not a regular file',
+      'listing destination has multiple hard links',
+    ]);
+    let reason = 'inspect local filesystem and staging/backup files';
+    if (error instanceof AggregateError) {
+      reason = 'rollback/cleanup was incomplete; inspect .bak-* files before retrying';
+    } else if (error?.code === 'EEXIST') {
+      reason = 'a catalog staging or backup file already exists';
+    } else if (error?.code === 'EACCES' || error?.code === 'EPERM') {
+      reason = 'catalog filesystem access denied';
+    } else if (known.has(error?.message)) {
+      reason = error.message;
+    }
+    console.error(`Could not commit listing updates: ${reason}`);
     process.exitCode = 1;
   }
 }
