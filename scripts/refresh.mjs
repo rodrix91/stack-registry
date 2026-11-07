@@ -15,6 +15,40 @@ const directory = 'src/content/listings';
 const headers = { 'User-Agent': 'stack-registry-refresh', Accept: 'application/vnd.github+json' };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
+// Listing filenames and parse diagnostics can contain untrusted data. Keep
+// filenames recognizable, but prevent control/bidi spoofing and log flooding.
+function safeListingLabel(name) {
+  const source = String(name);
+  const prefix = source.slice(0, 100);
+  const escaped = JSON.stringify(prefix).replace(
+    /[\u00ad\u034f\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2028\u2029\u2060-\u206f\ufeff]/gu,
+    (character) => '\\u' + character.codePointAt(0).toString(16).padStart(4, '0').toUpperCase(),
+  );
+  const bounded = escaped.length > 180 ? escaped.slice(0, 177) + '...' : escaped;
+  return bounded + (source.length > 100 ? ' [truncated]' : '');
+}
+
+// Preserve actionable, fixed validation reasons without dumping input data,
+// URL tokens or JSON parser excerpts into GitHub Actions logs.
+const SAFE_REASONS = new Set([
+  'listing path is not a regular file',
+  'listing repo must be a GitHub owner/repository pair',
+  'listing must be a JSON object',
+  'GitHub response is not an object',
+  'GitHub response is missing a valid archived flag',
+  'GitHub response has an invalid star count',
+  'GitHub response has no valid pushed_at timestamp',
+  'GitHub response has a future pushed_at timestamp',
+  'invalid listing JSON',
+]);
+function safeRefreshReason(error) {
+  const message = error?.message;
+  if (SAFE_REASONS.has(message) || /^GitHub API HTTP [1-5][0-9]{2}$/.test(message || '')) {
+    return message;
+  }
+  return 'listing could not be refreshed; inspect input and network configuration';
+}
+
 const changes = [];
 const failures = [];
 let files = [];
@@ -44,19 +78,25 @@ for (const filename of files) {
     if (!lstatSync(filePath).isFile()) {
       throw new Error('listing path is not a regular file');
     }
-    const listing = JSON.parse(readFileSync(filePath, 'utf8'));
+    let listing;
+    try {
+      listing = JSON.parse(readFileSync(filePath, 'utf8'));
+    } catch (error) {
+      if (error instanceof SyntaxError) throw new Error('invalid listing JSON');
+      throw error;
+    }
     const repository = validateRepository(listing.repo);
     const response = await fetch(`https://api.github.com/repos/${repository}`, {
       headers, signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error(`GitHub API HTTP ${response.status}`);
     const next = updatedListing(listing, await response.json());
-    if (next.archived && !listing.archived) console.log(`${filename}: archived upstream -> archived: true`);
+    if (next.archived && !listing.archived) console.log(`${safeListingLabel(filename)}: archived upstream -> archived: true`);
     if (JSON.stringify(listing) !== JSON.stringify(next)) {
       changes.push({ filePath, content: JSON.stringify(next, null, 1) });
     }
   } catch (error) {
-    failures.push(`${filename}: ${error.message}`);
+    failures.push(`${safeListingLabel(filename)}: ${safeRefreshReason(error)}`);
   }
 }
 
@@ -65,7 +105,7 @@ if (failures.length) {
   process.exitCode = 1;
 } else if (dryRun) {
   console.log(`Dry run: ${changes.length} of ${files.length} listing(s) would change. No files written.`);
-  for (const change of changes) console.log(`  ${change.filePath}`);
+  for (const change of changes) console.log(`  ${safeListingLabel(change.filePath)}`);
 } else {
   try {
     const written = commitListingChanges(changes);
