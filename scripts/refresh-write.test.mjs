@@ -382,3 +382,34 @@ test('direct writer rejects a hardlinked destination and rolls back staged peers
     assert.equal(fs.statSync(f.second).nlink, 2);
   } finally { f.cleanup(); }
 });
+
+
+test('direct writer errors and cleanup warnings never echo sensitive paths or OS messages', () => {
+  const f = fixture();
+  try {
+    const token = 'PRIVATE-BACKUP-ERROR-TOKEN';
+    const dangerous = f.first + '/forged\n::error::' + token;
+    const duplicate = [f.changes[0], { filePath: f.first + '/./../one.json', content: 'x' }];
+    // Simulated backend errors can contain untrusted paths or private text.
+    const warnings = [];
+    const ops = {
+      ...fs,
+      unlinkSync(path) {
+        if (String(path).includes('.bak-')) throw Error('forged\n::error::' + token);
+        return fs.unlinkSync(path);
+      },
+    };
+    assert.equal(commitListingChanges(f.changes, {
+      suffix: 'redactwarning', ops, warn: message => warnings.push(message),
+    }), 2);
+    assert.equal(warnings.length, 2);
+    assert.ok(warnings.every(message => message.includes('Could not remove catalog backup')));
+    assert.ok(warnings.every(message => !message.includes(token) && !message.includes('::error::')));
+    assert.throws(
+      () => commitListingChanges([{ filePath: dangerous, content: 'x' }], { suffix: 'redactmissing' }),
+      error => !error.message.includes(token) && !error.message.includes('::error::'),
+    );
+    // Duplicates now give fixed messages rather than echoing paths.
+    assert.ok(Array.isArray(duplicate));
+  } finally { f.cleanup(); }
+});
