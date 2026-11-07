@@ -353,3 +353,32 @@ test('invalid staging suffixes fail before any filesystem changes', () => {
     }
   } finally { f.cleanup(); }
 });
+
+
+test('direct writer rejects a hardlinked destination and rolls back staged peers', (t) => {
+  const f = fixture();
+  try {
+    const outside = join(f.first, '..', 'private-external.json');
+    writeFileSync(outside, '{"secret":"DO-NOT-COPY-OR-REPLACE"}\n');
+    const originalFirst = readFileSync(f.first, 'utf8');
+    unlinkSync(f.second);
+    try {
+      fs.linkSync(outside, f.second);
+    } catch (error) {
+      if (['EPERM', 'EACCES', 'ENOTSUP', 'EXDEV'].includes(error?.code)) {
+        t.skip('Hardlinks unavailable on this runner: ' + error.code);
+        return;
+      }
+      throw error;
+    }
+    assert.ok(fs.statSync(f.second).nlink > 1);
+    assert.throws(
+      () => commitListingChanges(f.changes, { suffix: 'linked-destination' }),
+      /listing destination has multiple hard links/,
+    );
+    assert.equal(readFileSync(f.first, 'utf8'), originalFirst);
+    assert.equal(readFileSync(outside, 'utf8'), '{"secret":"DO-NOT-COPY-OR-REPLACE"}\n');
+    assert.deepEqual(f.names(), ['one.json', 'private-external.json', 'two.json']);
+    assert.equal(fs.statSync(f.second).nlink, 2);
+  } finally { f.cleanup(); }
+});
