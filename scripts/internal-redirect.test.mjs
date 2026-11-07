@@ -41,3 +41,16 @@ test('external newsletter, checkout and link requests may redirect normally', ()
     BASE,
   ), null);
 });
+
+test('invalid request and configured base URLs are controlled validation failures', () => {
+  for (const bad of ['', '/relative', 'not a URL']) {
+    assert.match(internalRedirectProblem(bad, BASE + '/new', BASE), /valid URL or configured origin/);
+    assert.match(internalRedirectProblem(BASE + '/old', BASE + '/new', bad), /valid URL or configured origin/);
+  }
+});
+
+test('a blob URL inherits its creator origin but is not an HTTP redirect target', () => {
+  assert.match(internalRedirectProblem(
+    BASE + '/old', 'blob:https://registry.example.test/resource', BASE,
+  ), /redirected outside/);
+});
