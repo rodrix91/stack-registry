@@ -298,3 +298,38 @@ test('symlinked listing is rejected before reading outside the catalog or writin
     assert.equal(lstatSync(f.file('two')).isSymbolicLink(), true);
   } finally { f.cleanup(); }
 });
+
+test('refresh redacts malformed JSON content and dangerous filenames from job logs', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    const unsafeName = 'forged\nnotice\u202e' + '.json';
+    const original = f.file('one');
+    const renamed = join(f.cwd, 'src/content/listings', unsafeName);
+    renameSync(original, renamed);
+    writeFileSync(renamed, '{"secret":"private-credential-token", broken');
+    const beforeTwo = readFileSync(f.file('two'), 'utf8');
+    const result = f.run();
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /invalid listing JSON/);
+    assert.match(result.stderr, /No files changed/);
+    assert.doesNotMatch(result.stderr, /private-credential-token/);
+    assert.doesNotMatch(result.stderr, /forged\nnotice/);
+    assert.doesNotMatch(result.stderr, /\u202e/u);
+    assert.match(result.stderr, /forged\\nnotice\\u202E/);
+    assert.equal(readFileSync(f.file('two'), 'utf8'), beforeTwo);
+  } finally { f.cleanup(); }
+});
+
+test('refresh bounds untrusted filename diagnostics instead of flooding job logs', () => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    const label = 'x'.repeat(190);
+    const renamed = join(f.cwd, 'src/content/listings', label + '.json');
+    renameSync(f.file('one'), renamed);
+    writeFileSync(renamed, '{"malformed":true, extra');
+    const result = f.run();
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /\[truncated\]/);
+    assert.doesNotMatch(result.stderr, new RegExp('x{120}'));
+  } finally { f.cleanup(); }
+});
