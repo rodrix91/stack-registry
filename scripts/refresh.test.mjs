@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { linkSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -331,5 +331,40 @@ test('refresh bounds untrusted filename diagnostics instead of flooding job logs
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /\[truncated\]/);
     assert.doesNotMatch(result.stderr, new RegExp('x{120}'));
+  } finally { f.cleanup(); }
+});
+
+
+test('refresh refuses hardlinked listings without reading or modifying external data', (t) => {
+  const f = fixture({ 'acme/one': { data: updated }, 'acme/two': { data: updated } });
+  try {
+    const outside = join(f.cwd, 'external-private-listing.json');
+    const confidential = JSON.stringify({
+      ...listing, repo: 'acme/two', slug: 'two', privateNote: 'DO-NOT-EXPOSE-PRIVATE-NOTE',
+    });
+    writeFileSync(outside, confidential);
+    const originalOne = readFileSync(f.file('one'), 'utf8');
+    unlinkSync(f.file('two'));
+    try {
+      linkSync(outside, f.file('two'));
+    } catch (error) {
+      if (['EPERM', 'EACCES', 'ENOTSUP', 'EXDEV'].includes(error?.code)) {
+        t.skip('Hardlinks unavailable on this runner: ' + error.code);
+        return;
+      }
+      throw error;
+    }
+    assert.ok(lstatSync(f.file('two')).nlink > 1);
+    for (const args of [[], ['--dry-run']]) {
+      const result = f.run(...args);
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /listing path has multiple hard links/);
+      assert.match(result.stderr, /No files changed/);
+      assert.doesNotMatch(result.stderr + result.stdout, /DO-NOT-EXPOSE-PRIVATE-NOTE/);
+      assert.doesNotMatch(result.stdout, /Updated |Dry run:/);
+      assert.equal(readFileSync(f.file('one'), 'utf8'), originalOne);
+      assert.equal(readFileSync(outside, 'utf8'), confidential);
+    }
+    assert.equal(lstatSync(f.file('two')).nlink, 2);
   } finally { f.cleanup(); }
 });
