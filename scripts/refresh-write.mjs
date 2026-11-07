@@ -37,13 +37,13 @@ export function commitListingChanges(
       // destination. Reject them before installing either replacement.
       // Keep the original path spelling for existing diagnostics and files.
       const destination = resolve(filePath);
-      if (seen.has(destination)) throw new Error('duplicate listing destination: ' + filePath);
+      if (seen.has(destination)) throw new Error('duplicate listing destination');
       seen.add(destination);
       // Never replace symlinks or other nonregular destinations through the
       // lower-level writer, even when it is called without the refresh CLI.
       const original = ops.lstatSync(filePath);
       if (!original.isFile()) {
-        throw new Error('listing destination is not a regular file: ' + filePath);
+        throw new Error('listing destination is not a regular file');
       }
       // The refresh CLI checks this before reading, but standalone writer
       // callers must not copy or replace files sharing inodes with locations
@@ -105,7 +105,7 @@ export function commitListingChanges(
         entry.installed = false;
       } catch (restoreError) {
         rollbackErrors.push(new Error(
-          'restore ' + entry.filePath + ' from ' + entry.backup + ': ' + restoreError.message,
+          'catalog backup restore failed; inspect .bak-* files before retrying',
           { cause: restoreError },
         ));
       }
@@ -134,7 +134,7 @@ export function commitListingChanges(
   // is reported but does not undo a complete batch or delete user files.
   for (const entry of entries) {
     try { removeIfPresent(ops, entry.backup); }
-    catch (error) { warn('Could not remove catalog backup ' + entry.backup + ': ' + error.message); }
+    catch { warn('Could not remove catalog backup; inspect .bak-* files before retrying'); }
   }
   return entries.length;
 }
