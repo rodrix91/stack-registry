@@ -1,0 +1,37 @@
+{
+ "repo": "Alignbase/sunpeak",
+ "path": "",
+ "name": "Sunpeak",
+ "category": "frameworks",
+ "auth": "none",
+ "tags": [
+  "mcp-apps",
+  "chatgpt-apps",
+  "claude-connectors",
+  "testing",
+  "framework"
+ ],
+ "description": "Server-agnostic MCP testing framework and full-stack MCP App framework for ChatGPT Apps, Claude Connectors, and more.",
+ "stars": 219,
+ "pushed": "2026-11-06",
+ "license": "MIT",
+ "owner": "Alignbase",
+ "homepage": "https://sunpeak.ai",
+ "readme": "https://github.com/Alignbase/sunpeak",
+ "slug": "sunpeak",
+ "configs": [
+  {
+   "client": "New project",
+   "language": "bash",
+   "code": "npx sunpeak new"
+  },
+  {
+   "client": "Test an existing MCP server",
+   "language": "bash",
+   "code": "npx sunpeak test init --server http://localhost:8000/mcp\nnpx sunpeak test"
+  }
+ ],
+ "verified": "2026-11-08",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-08. Not run by Stack Registry.",
+ "kind": "framework"
+}

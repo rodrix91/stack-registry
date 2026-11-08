@@ -1,0 +1,36 @@
+{
+ "repo": "aicodeking/deepseek-stack",
+ "path": "",
+ "name": "DeepSeek Stack",
+ "category": "skills",
+ "auth": "none",
+ "tags": [
+  "deepseek",
+  "skills",
+  "planning",
+  "verification"
+ ],
+ "description": "Agent skills that make DeepSeek models plan, verify and ship like frontier models.",
+ "stars": 229,
+ "pushed": "2026-10-28",
+ "license": "MIT",
+ "owner": "aicodeking",
+ "homepage": "https://github.com/aicodeking/deepseek-stack",
+ "readme": "https://github.com/aicodeking/deepseek-stack",
+ "slug": "deepseek-stack",
+ "configs": [
+  {
+   "client": "skills CLI (add -g for every project)",
+   "language": "bash",
+   "code": "npx skills add aicodeking/deepseek-stack"
+  },
+  {
+   "client": "skills CLI (one skill only)",
+   "language": "bash",
+   "code": "npx skills add aicodeking/deepseek-stack --skill ds-verify-loop"
+  }
+ ],
+ "verified": "2026-11-08",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-08. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

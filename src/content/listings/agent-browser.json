@@ -1,0 +1,42 @@
+{
+ "repo": "vercel-labs/agent-browser",
+ "path": "",
+ "name": "Agent Browser",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "browser",
+  "automation",
+  "cli",
+  "mcp",
+  "skills"
+ ],
+ "description": "Browser automation CLI for AI agents from Vercel Labs. Ships an agent skill and an MCP server over stdio (`agent-browser mcp`). First run downloads Chrome for Testing.",
+ "stars": 47194,
+ "pushed": "2026-11-08",
+ "license": "Apache-2.0",
+ "owner": "vercel-labs",
+ "homepage": "https://agent-browser.dev",
+ "readme": "https://github.com/vercel-labs/agent-browser",
+ "slug": "agent-browser",
+ "configs": [
+  {
+   "client": "CLI (npm)",
+   "language": "bash",
+   "code": "npm install -g agent-browser\nagent-browser install"
+  },
+  {
+   "client": "skills CLI",
+   "language": "bash",
+   "code": "npx skills add vercel-labs/agent-browser"
+  },
+  {
+   "client": "MCP server (stdio)",
+   "language": "bash",
+   "code": "agent-browser mcp"
+  }
+ ],
+ "verified": "2026-11-08",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-08. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}
