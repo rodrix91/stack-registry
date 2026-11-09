@@ -1,0 +1,42 @@
+{
+ "repo": "anomalyco/browse",
+ "path": "",
+ "name": "OpenCode Browse",
+ "category": "browser",
+ "auth": "none",
+ "tags": [
+  "browser",
+  "mcp",
+  "chromium",
+  "playwright",
+  "automation"
+ ],
+ "description": "MCP server plus Chromium extension that lets agents drive the user's real, signed-in browser (Playwright, screenshots, HAR, recording, human handoff for login/2FA/payments). Security note: it acts inside your real browser sessions, so agents can reach any account you are signed in to; review what you grant it. Install via npx needs Node.js 22.19+.",
+ "stars": 292,
+ "pushed": "2026-11-08",
+ "license": "MIT",
+ "owner": "anomalyco",
+ "homepage": "https://opencode.ai/product/browse",
+ "readme": "https://github.com/anomalyco/browse",
+ "slug": "opencode-browse",
+ "configs": [
+  {
+   "client": "Install script (macOS/Linux)",
+   "language": "bash",
+   "code": "curl -fsSL https://opencode.ai/browse/install | bash"
+  },
+  {
+   "client": "Windows (PowerShell)",
+   "language": "powershell",
+   "code": "irm https://opencode.ai/browse/install.ps1 | iex"
+  },
+  {
+   "client": "npx (Node.js 22.19+)",
+   "language": "bash",
+   "code": "npx @opencode/browse install"
+  }
+ ],
+ "verified": "2026-11-09",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-09. Not run by Stack Registry. Security note on real signed-in browser sessions added by Stack Registry editors.",
+ "kind": "mcp-server"
+}

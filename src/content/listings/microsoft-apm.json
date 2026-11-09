@@ -1,0 +1,47 @@
+{
+ "repo": "microsoft/apm",
+ "path": "",
+ "name": "APM (Agent Package Manager)",
+ "category": "dev-tools",
+ "auth": "none",
+ "tags": [
+  "dependency-manager",
+  "skills",
+  "mcp",
+  "prompts",
+  "plugins"
+ ],
+ "description": "Dependency manager for AI agent context from Microsoft: one apm.yml describes skills, prompts, plugins and MCP servers, and `apm install` configures them across Copilot, Claude, Cursor, Codex and other clients. README positions it as a drop-in for `npx skills add`.",
+ "stars": 4287,
+ "pushed": "2026-11-06",
+ "license": "MIT",
+ "owner": "microsoft",
+ "homepage": "https://microsoft.github.io/apm/",
+ "readme": "https://github.com/microsoft/apm",
+ "slug": "microsoft-apm",
+ "configs": [
+  {
+   "client": "Homebrew (macOS/Linux)",
+   "language": "bash",
+   "code": "brew install apm"
+  },
+  {
+   "client": "Linux / macOS without Homebrew",
+   "language": "bash",
+   "code": "curl -sSL https://aka.ms/apm-unix | sh"
+  },
+  {
+   "client": "Windows (PowerShell)",
+   "language": "powershell",
+   "code": "irm https://aka.ms/apm-windows | iex"
+  },
+  {
+   "client": "Install project dependencies",
+   "language": "bash",
+   "code": "apm install"
+  }
+ ],
+ "verified": "2026-11-09",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-09. Not run by Stack Registry.",
+ "kind": "framework"
+}
