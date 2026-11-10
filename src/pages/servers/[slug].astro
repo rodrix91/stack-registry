@@ -1,5 +1,6 @@
 ---
 import SubscribeLink from '../../components/SubscribeLink.astro';
+import MakerCta from '../../components/MakerCta.astro';
 import Base from '../../layouts/Base.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import Row from '../../components/Row.astro';
@@ -42,7 +43,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', 
     </div>
   </article>
   <div class="sheet" style="margin-top:28px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;box-shadow:6px 6px 0 var(--cobalt)"><p style="margin:0;max-width:560px"><span class="label">The Weekly Index · free</span><br />New and updated MCP servers like this one, once a week.</p><SubscribeLink /></div>
-  <p class="dim" style="font-size:.9rem;margin-top:24px">Maintain this project? <a href="/submit/">Request a correction</a> or <a href="/makers/">feature it</a>.</p>
+  <MakerCta context="listing" />
   {related.length > 0 && <div style="margin-top:48px"><div class="head"><h2 style="font-size:1.5rem">Same drawer: {cat.name}</h2></div><div class="ledger">{related.map(r => <Row l={r} />)}</div></div>}
 </div></section>
 <style>@media (max-width:900px){.entryhead{grid-template-columns:1fr!important;padding:22px!important}.entrybody{grid-template-columns:minmax(0,1fr)!important}.entrybody>div{border-right:0!important;border-bottom:1.5px solid var(--ink);padding:22px!important}}</style>

@@ -1,0 +1,48 @@
+---
+import { PRICING, CHECKOUT, CHECKOUT_GUMROAD } from '../config';
+
+interface Props { context?: 'listing' | 'submit' }
+const { context = 'listing' } = Astro.props;
+
+const checkout = CHECKOUT as Record<string, string>;
+const gumroad = CHECKOUT_GUMROAD as Record<string, string>;
+const gumNote = (id: string) => id === 'sponsorship' ? ' (one-time, 1 week)' : id === 'featured' ? ' ($149/month membership)' : '';
+---
+<div class="sheet maker-cta" id="maker-cta">
+  <span class="label">For makers</span>
+  <h2>Is this your tool?</h2>
+  <p class="muted">Get it featured or fast-tracked. Paid placements are always labelled.</p>
+  <div class="maker-plans">
+    {PRICING.map(p => {
+      const hl = 'highlight' in p && p.highlight;
+      const whop = checkout[p.id];
+      const gum = gumroad[p.id];
+      return (
+        <div class:list={['maker-plan', hl && 'hl']}>
+          <span class="label">{p.name}</span>
+          <p class="maker-price">{p.price} <span>{p.cadence}</span></p>
+          {whop ? <a class={`btn sm ${hl ? 'primary' : ''}`} href={whop} rel="noopener">Get {p.name.toLowerCase()}</a> : <span class="dim">Checkout opening soon</span>}
+          {gum && <a class="gumroad" href={gum} rel="noopener">Also on Gumroad{gumNote(p.id)}</a>}
+        </div>
+      );
+    })}
+  </div>
+  <p class="dim maker-foot">
+    <a href="/makers/">See the full rate card</a>
+    {context === 'listing' && <> · <a href="/submit/">Request a correction</a></>}
+  </p>
+</div>
+<style>
+.maker-cta{margin-top:28px;padding:22px 24px;box-shadow:6px 6px 0 var(--ink)}
+.maker-cta h2{font-size:1.6rem;margin:8px 0 6px}
+.maker-cta > .muted{margin:0;max-width:640px}
+.maker-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.maker-plan{display:flex;flex-direction:column;gap:10px;padding:16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper)}
+.maker-plan.hl{background:var(--sky)}
+.maker-price{font:700 1.7rem/1 var(--display);letter-spacing:-.03em;margin:0;color:var(--ink)}
+.maker-price span{font:500 .85rem/1 var(--mono);letter-spacing:.04em;color:var(--ink3);text-transform:none}
+.maker-plan .btn{justify-content:center;width:100%;box-sizing:border-box}
+.maker-plan .gumroad{font-size:.85rem;text-align:center}
+.maker-foot{margin:14px 0 0;font-size:.9rem}
+@media (max-width:800px){.maker-plans{grid-template-columns:1fr}}
+</style>
