@@ -1,5 +1,5 @@
 // Editorial "how to choose" guides for category pages (Vela, 2026-10-31).
-// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web), 2026-11-02 (dev-tools/docs), 2026-11-06 (Repomix + Microsoft Learn MCP picks), 2026-11-07 (skills category guide).
+// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web), 2026-11-02 (dev-tools/docs), 2026-11-06 (Repomix + Microsoft Learn MCP picks), 2026-11-07 (skills category guide), 2026-11-09 (DeepSeek Stack, Agentic Stack, APM additions).
 // /category/database/ intentionally has no guide: it is the control in the FAQ/comparison indexation experiment.
 export interface Guide { answer: string; picks: { need: string; slug: string; why: string }[]; faq: { q: string; a: string }[]; checked: string }
 export const GUIDES: Record<string, Guide> = {
@@ -82,7 +82,7 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   skills: {
-    checked: '2026-11-07',
+    checked: '2026-11-09',
     answer: 'Start with Skills CLI (`npx skills`) to find and install packs, then add Matt Pocock\'s Skills or Superpowers for day-to-day engineering workflows. Layer Vercel or Supabase packs when you work in those stacks, and Hallmark when you need anti-slop design quality in UI work.',
     picks: [
       { need: 'Find, add and update skills across harnesses', slug: 'skills-cli', why: 'Official CLI for the open agent skills ecosystem (`npx skills add …`). Works with Claude Code, Copilot, Cursor and others; MIT.' },
@@ -91,12 +91,15 @@ export const GUIDES: Record<string, Guide> = {
       { need: 'Official Vercel / Next.js agent skills', slug: 'vercel-agent-skills', why: 'Vercel\'s official collection, installable with the skills CLI and used automatically by Vercel Agent when relevant.' },
       { need: 'Supabase-aware agent skills', slug: 'supabase-agent-skills', why: 'Agent Skills for developers using AI agents with Supabase, in the Agent Skills format. MIT.' },
       { need: 'Anti-AI-slop design quality', slug: 'hallmark', why: 'Nutlope\'s Hallmark design skill for Claude Code, Cursor and Codex. Install: `npx skills add nutlope/hallmark -g` (MIT).' },
+      { need: 'Better planning and verification on DeepSeek models', slug: 'deepseek-stack', why: 'Skills that make DeepSeek models plan, verify and ship like frontier models. Install: `npx skills add aicodeking/deepseek-stack`, or one skill with `--skill ds-verify-loop` (MIT).' },
+      { need: 'Portable memory and skills across harnesses', slug: 'agentic-stack', why: 'A portable `.agent/` layer of memory, skills and protocols that works across Claude Code, Cursor, Windsurf, OpenCode and others. Install with Homebrew or a git clone (Apache-2.0).' },
     ],
     faq: [
       { q: 'What are agent skills?', a: 'Agent skills are reusable instruction packs (usually SKILL.md files) that teach a coding agent a workflow, such as planning, verifying fixes or designing UI. Unlike MCP servers, they do not expose tools over a protocol; they shape how the agent works inside Claude Code, Cursor, Copilot and similar harnesses.' },
       { q: 'How do I install agent skills?', a: 'The usual path is Skills CLI: `npx skills add owner/repo`. Some packs also ship as Claude Code or Copilot plugins, or as git clones into a skills folder. Each Stack Registry listing copies the install command from the upstream README.' },
       { q: 'Skills or MCP servers?', a: 'Use skills when you want reusable workflows and prompting patterns. Use MCP servers when the agent needs live tools or data (browser control, search APIs, databases). Many setups combine both: skills for how to work, MCP for what the agent can call.' },
       { q: 'Which skill pack should I start with?', a: 'Install Skills CLI first, then Matt Pocock\'s Skills or Superpowers for general engineering. Add Vercel Agent Skills or Supabase Agent Skills when you work in those products, and Hallmark when UI polish matters.' },
+      { q: 'How do I keep the same skills in Claude Code, Cursor and Copilot?', a: 'Use one tool that installs into several harnesses. Skills CLI adds packs for Claude Code, Copilot, Cursor and others. Microsoft APM (Agent Package Manager) goes further: one apm.yml lists skills, prompts, plugins and MCP servers, and `apm install` configures them across clients. Agentic Stack keeps a portable `.agent/` folder of memory and skills that several harnesses can read.' },
     ],
   },
 };
