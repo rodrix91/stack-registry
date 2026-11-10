@@ -1,0 +1,37 @@
+{
+ "repo": "sentient-agi/EvoSkill",
+ "name": "EvoSkill",
+ "category": "skills",
+ "tags": [
+  "skills",
+  "agents",
+  "benchmark",
+  "claude-code",
+  "opencode"
+ ],
+ "description": "Open-source framework that discovers and synthesizes reusable agent skills from failed trajectories to improve coding agents. Bring your own model provider key. Last push 2026-10-26.",
+ "stars": 1297,
+ "pushed": "2026-10-26",
+ "license": "Apache-2.0",
+ "owner": "sentient-agi",
+ "readme": "https://github.com/sentient-agi/EvoSkill",
+ "configs": [
+  {
+   "client": "One command",
+   "language": "bash",
+   "code": "curl -fsSL https://raw.githubusercontent.com/sentient-agi/EvoSkill/main/install.sh | bash"
+  },
+  {
+   "client": "From a clone",
+   "language": "bash",
+   "code": "./install.sh"
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README on 2026-11-10. Not run by Stack Registry.",
+ "kind": "skill-pack",
+ "slug": "evoskill",
+ "path": "",
+ "auth": "none",
+ "homepage": "",
+ "verified": "2026-11-10"
+}

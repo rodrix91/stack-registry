@@ -1,0 +1,36 @@
+{
+ "repo": "meta/astryx",
+ "name": "Astryx",
+ "category": "frameworks",
+ "tags": [
+  "design-system",
+  "react",
+  "stylex",
+  "cli"
+ ],
+ "description": "Meta's open source, customizable design system built on React 19 and StyleX; its CLI is meant to make coding agents aware of Astryx. Currently in beta.",
+ "stars": 21357,
+ "pushed": "2026-11-10",
+ "license": "MIT",
+ "owner": "meta",
+ "homepage": "https://astryx.atmeta.com",
+ "readme": "https://github.com/meta/astryx",
+ "configs": [
+  {
+   "client": "npm",
+   "language": "bash",
+   "code": "npm install @astryxdesign/core @astryxdesign/theme-neutral @stylexjs/stylex\nnpm install -D @astryxdesign/cli"
+  },
+  {
+   "client": "Global CLI",
+   "language": "bash",
+   "code": "npm i -g @astryxdesign/cli"
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README on 2026-11-10. Not run by Stack Registry.",
+ "kind": "framework",
+ "slug": "astryx",
+ "path": "",
+ "auth": "none",
+ "verified": "2026-11-10"
+}

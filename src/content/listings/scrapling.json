@@ -1,0 +1,42 @@
+{
+ "repo": "D4Vinci/Scrapling",
+ "name": "Scrapling",
+ "category": "web",
+ "tags": [
+  "scraping",
+  "web",
+  "mcp",
+  "python",
+  "skills"
+ ],
+ "description": "Python web scraping framework with fast HTTP, stealth browsers, parsing and crawling, plus an MCP server and an Agent Skill. Responsible use: its README advertises Cloudflare and CAPTCHA handling, so respect each site's terms of service and robots.txt.",
+ "stars": 100861,
+ "pushed": "2026-11-09",
+ "license": "BSD-3-Clause",
+ "owner": "D4Vinci",
+ "homepage": "https://scrapling.readthedocs.io/en/latest/ai/mcp-server.html",
+ "readme": "https://github.com/D4Vinci/Scrapling",
+ "configs": [
+  {
+   "client": "Install (Python 3.10+)",
+   "language": "bash",
+   "code": "pip install scrapling"
+  },
+  {
+   "client": "Fetchers and browsers",
+   "language": "bash",
+   "code": "pip install \"scrapling[fetchers]\"\n\nscrapling install           # normal install"
+  },
+  {
+   "client": "MCP server feature",
+   "language": "bash",
+   "code": "pip install \"scrapling[ai]\""
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README on 2026-11-10. MCP client config is in the project docs (linked as homepage). Not run by Stack Registry.",
+ "kind": "mcp-server",
+ "slug": "scrapling",
+ "path": "",
+ "auth": "none",
+ "verified": "2026-11-10"
+}
