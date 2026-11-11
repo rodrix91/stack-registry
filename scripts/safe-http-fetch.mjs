@@ -71,16 +71,21 @@ export async function fetchWithSafeRedirects(url, options, baseUrl, fetcher = fe
     } catch {
       throw probeError('UNSAFE_REDIRECT', 'HTTP probe encountered an invalid redirect destination');
     }
+    // This function probes pages, it is not a general-purpose redirecting
+    // write client. Replaying POST/PUT/PATCH/DELETE on any redirect, even
+    // within the same origin, could duplicate a side effect or send a request
+    // payload to an unintended endpoint. Restrict follow-ups to read-only
+    // methods; the initial response is still returned if it did not redirect.
+    const method = String(requestOptions?.method ?? 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      throw probeError('UNSAFE_REDIRECT', 'HTTP probe refused to replay a non-read-only request');
+    }
     if (next.origin !== parsed.origin) {
       // A public site can redirect to a different public hostname. Never
       // replay arbitrary request headers (Authorization, API keys, cookies,
       // custom secrets), body data or referrer across that trust boundary.
       // Keep only the harmless read-only method and cancellation signal.
       // These restrictions persist even if a later hop returns to the origin.
-      const method = String(requestOptions?.method ?? 'GET').toUpperCase();
-      if (method !== 'GET' && method !== 'HEAD') {
-        throw probeError('UNSAFE_REDIRECT', 'HTTP probe refused a cross-origin redirect of a non-read-only request');
-      }
       requestOptions = {
         method,
         signal: requestOptions?.signal,

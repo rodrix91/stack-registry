@@ -365,3 +365,47 @@ test('a cross-origin redirect never forwards a writable method or request payloa
   );
   assert.equal(calls, 1, 'the cross-origin destination must not be contacted');
 });
+
+test('same-origin redirects never repeat non-read-only requests or their payloads', async () => {
+  // A server can redirect a POST to an internal administrative endpoint.
+  // The URL is still same-origin, but following it must not replay a write.
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    for (const status of [301, 302, 303, 307, 308]) {
+      let calls = 0;
+      const original = {
+        method, body: 'do-not-replay-private-request-payload',
+        headers: { authorization: 'Bearer do-not-leak' },
+      };
+      await assert.rejects(
+        fetchWithSafeRedirects('https://docs.example.org/submit', original, BASE,
+          async () => {
+            calls++;
+            return redirect('/admin/update', status);
+          }),
+        (error) => error.code === 'UNSAFE_REDIRECT'
+          && !error.message.includes('private')
+          && !error.message.includes('authorization')
+          && !error.message.includes('/admin'),
+        `${method} with HTTP ${status} must never be replayed`,
+      );
+      assert.equal(calls, 1, `${method} with HTTP ${status} sent a second request`);
+      assert.equal(original.method, method, 'caller options remain unchanged');
+      assert.equal(original.body, 'do-not-replay-private-request-payload');
+    }
+  }
+});
+
+test('a non-redirect response does not change a caller-supplied method', async () => {
+  let calls = 0;
+  const response = await fetchWithSafeRedirects('https://docs.example.org/submit', {
+    method: 'POST', body: 'payload',
+  }, BASE, async (_url, init) => {
+    calls++;
+    assert.equal(init.method, 'POST');
+    assert.equal(init.body, 'payload');
+    assert.equal(init.redirect, 'manual');
+    return new Response(null, { status: 204 });
+  });
+  assert.equal(response.status, 204);
+  assert.equal(calls, 1);
+});
