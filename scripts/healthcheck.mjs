@@ -5,7 +5,7 @@ import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
 import { boundedResponseText, isTextualHttpBody } from './bounded-http-body.mjs';
 import { createCrawlQueue, MAX_CRAWL_PATH_BYTES } from './crawl-queue.mjs';
-import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
+import { considerExternalHttpLink, createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
 import { htmlValidatedTargets, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
@@ -170,15 +170,15 @@ while (crawlQueue.length) {
     let u; try { u = new URL(h, documentBase); }
     catch { unsafeExternalLinks++; continue; }
     if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname + u.search);
-    else if (!skipExternal && /^https?:$/.test(u.protocol)) {
+    else if (/^https?:$/.test(u.protocol)) {
       try {
-        // An external attribute's unmodified URL, not normalized u.href,
-        // must pass validation. Fragment identifiers are not HTTP requests.
-        // Relative links under a cross-origin <base> become real external
-        // requests. Inspect the original text above, then use its resolved URL.
+        // Skipping external network requests must not skip their URL safety
+        // checks. Private or credentialed destinations remain failures.
+        // Inspect explicit targets before normalization, and keep relative
+        // links under cross-origin <base> resolved to their actual origin.
         const resolvedAbsolute = h.startsWith('//') || /^https?:/i.test(h)
           ? rawAbsolute : u.href;
-        external.add(resolvedAbsolute.split('#')[0]);
+        considerExternalHttpLink(external, resolvedAbsolute.split('#')[0], skipExternal);
       } catch {
         // Never fetch or log the rejected URL. Keep only the aggregate count.
         unsafeExternalLinks++;
