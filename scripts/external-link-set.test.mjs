@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createExternalLinkSet, externalUrlLogLabel, MAX_EXTERNAL_LINKS,
+  considerExternalHttpLink, createExternalLinkSet, externalUrlLogLabel, MAX_EXTERNAL_LINKS,
   MAX_EXTERNAL_URL_BYTES, validateHttpLink,
 } from './external-link-set.mjs';
 
@@ -284,4 +284,57 @@ test('healthcheck URL labels omit sensitive paths, query strings and userinfo', 
   assert.match(invalid, /^\[invalid URL\] \[link [a-f0-9]{12}\]$/);
   assert.equal(invalid.includes('credential-secret'), false);
   assert.equal(invalid.includes('/secret'), false);
+});
+
+test('skipping external probes still validates every HTTP target without queueing it', () => {
+  const links = createExternalLinkSet(1);
+  assert.equal(considerExternalHttpLink(links, 'https://docs.example.org/guide', true), true);
+  assert.equal(considerExternalHttpLink(links, 'https://example.org/path?q=1', true), true);
+  assert.equal(links.size, 0, 'skip mode must not schedule external probes');
+  assert.equal(links.exceeded, false, 'skipped links must not consume the bounded inventory');
+
+  // A validation-only check must not call add(), which schedules future probes.
+  const uncallableInventory = { add: () => { throw Error('external link was scheduled'); } };
+  assert.equal(considerExternalHttpLink(uncallableInventory, 'https://docs.example.org/', true), true);
+});
+
+test('skipped external links still reject private hosts, credentials and malformed URLs', () => {
+  const links = createExternalLinkSet(2);
+  const unsafe = [
+    'http://127.0.0.1:8080/admin',
+    'http://169.254.169.254/latest/meta-data/',
+    'https://metadata.google.internal/private',
+    'https://printer.local/private',
+    'https://intranet/settings',
+    'https://user:private-secret@docs.example.org/private',
+    'https:////docs.example.org/ambiguous',
+    'https://docs.example.org/path\\escape',
+    'https://docs.example.org/invalid\\nheader',
+  ];
+  for (const url of unsafe) {
+    assert.throws(
+      () => considerExternalHttpLink(links, url, true),
+      (error) => error instanceof Error
+        && !error.message.includes('private-secret')
+        && !error.message.includes('meta-data')
+        && !error.message.includes('docs.example.org'),
+      'must reject without logging target or queueing: ' + JSON.stringify(url),
+    );
+  }
+  assert.equal(links.size, 0);
+  assert.equal(links.exceeded, false);
+});
+
+test('normal external probes keep canonical de-duplication and capacity checks', () => {
+  const links = createExternalLinkSet(1);
+  assert.equal(considerExternalHttpLink(links, 'HTTPS://EXAMPLE.ORG:443/guide#part'), true);
+  assert.equal(considerExternalHttpLink(links, 'https://example.org/guide#new', false), true);
+  assert.deepEqual(links.urls, ['https://example.org/guide']);
+  assert.equal(considerExternalHttpLink(links, 'https://docs.example.org/other', false), false);
+  assert.equal(links.exceeded, true);
+  assert.equal(links.size, 1);
+  for (const badFlag of [null, 0, 1, 'false']) {
+    assert.throws(() => considerExternalHttpLink(links, 'https://example.org/', badFlag),
+      /skipExternal must be a boolean/);
+  }
 });
