@@ -26,6 +26,8 @@ The [directory](/directory/) search also matches accented and unaccented words, 
 
 The outbound-link healthcheck rejects URLs above 8 KiB of UTF-8 bytes, checked both before and after percent-encoding. This complements the 500-link inventory limit and prevents excessively long discovered links from consuming unnecessary memory. Rejected URLs are not fetched or copied into diagnostics.
 
+For an internal-page check without contacting external newsletters, checkout providers or discovered external sites, run `npm run healthcheck -- --skip-external`. This mode still rejects external URLs with private/local hosts, embedded credentials or malformed targets, and flags unsafe links in the report. It intentionally does **not** claim that skipped public links are available; checking external availability requires a normal live healthcheck.
+
 The live sitemap probe validates that both the sitemap index and its page sitemaps have at least one `<loc>` entry, that each location is an absolute URL on the configured site, and that canonical URLs do not contain credentials, queries or fragments. It reports malformed or duplicated locations as failures rather than crashing or silently substituting an off-site hostname. These checks are tested offline through `npm run test:healthcheck` and are not part of live CI requests.
 
 ## Safe catalog metadata refresh

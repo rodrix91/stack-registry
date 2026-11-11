@@ -5,7 +5,7 @@ import { liveCatalogProblems } from './live-catalog.mjs';
 import { inspectSitemapLocations } from './sitemap-locations.mjs';
 import { boundedResponseText, isTextualHttpBody } from './bounded-http-body.mjs';
 import { createCrawlQueue, MAX_CRAWL_PATH_BYTES } from './crawl-queue.mjs';
-import { createExternalLinkSet, externalUrlLogLabel, validateHttpLink } from './external-link-set.mjs';
+import { considerExternalHttpLink, createExternalLinkSet, externalUrlLogLabel, validateHttpLink, validatePublicHttpLink } from './external-link-set.mjs';
 import { internalRedirectProblem } from './internal-redirect.mjs';
 import { fetchWithSafeRedirects } from './safe-http-fetch.mjs';
 import { htmlValidatedTargets, isSameDocumentFragmentLink, resolveHtmlDocumentBase } from './html-link-targets.mjs';
@@ -13,6 +13,7 @@ import { validateFormActionTarget } from './form-action-policy.mjs';
 import { htmlHrefSchemePolicy } from './html-link-schemes.mjs';
 const arg = process.argv.find(a => a.startsWith('--base='));
 const BASE = (arg ? arg.slice(7) : process.env.HC_BASE || 'https://stack-registry-2u7.pages.dev').replace(/\/$/, '');
+const skipExternal = process.argv.includes('--skip-external');
 const TIMEOUT = 15000;
 const fails = [], warns = [];
 const ok = (m) => console.log('  ok   ' + m);
@@ -67,8 +68,15 @@ for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss
   if (h.body.includes(GSV)) ok('home has google-site-verification meta'); else fail('home missing google-site-verification meta');
   const SUB = 'https://stackregistry.beehiiv.com/subscribe';
   if (h.body.includes(`href="${SUB}"`)) ok('home has newsletter subscribe link'); else fail('home missing newsletter subscribe link');
-  const sr = await get(SUB);
-  if (sr.status === 200) ok(`${SUB} 200`); else if ([404, 410].includes(sr.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(sr.err)) fail(`${SUB} -> ${sr.status || sr.err}`); else warn(`${SUB} -> ${sr.status || sr.err} (unverified)`);
+  if (skipExternal) {
+    // Do not contact the external newsletter service in offline mode,
+    // but continue to reject unsafe, local or credential-bearing targets.
+    try { validatePublicHttpLink(SUB); }
+    catch { fail('newsletter subscribe URL is unsafe (not fetched)'); }
+  } else {
+    const sr = await get(SUB);
+    if (sr.status === 200) ok(`${SUB} 200`); else if ([404, 410].includes(sr.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(sr.err)) fail(`${SUB} -> ${sr.status || sr.err}`); else warn(`${SUB} -> ${sr.status || sr.err} (unverified)`);
+  }
 }
 
 // 2. Sitemaps
@@ -110,6 +118,13 @@ try {
 if (!checkout.length) warn('no Whop/Gumroad checkout links found in src/config.ts');
 for (const c of checkout) {
   const label = externalUrlLogLabel(c);
+  if (skipExternal) {
+    // Checkout URLs are embedded in config, not HTML crawl results.
+    // They also need safety checks when network probes are disabled.
+    try { validatePublicHttpLink(c); }
+    catch { fail(`checkout ${label} is unsafe (not fetched)`); }
+    continue;
+  }
   const r = await get(c);
   if (r.status === 200) ok(`checkout ${label} 200`);
   else if ([404, 410].includes(r.status) || ['ENOTFOUND', 'UNSAFE_TARGET', 'UNSAFE_REDIRECT', 'TOO_MANY_REDIRECTS'].includes(r.err)) fail(`checkout ${label} -> ${r.status || r.err}`);
@@ -119,7 +134,6 @@ for (const c of checkout) {
 // 4. Internal link crawl
 console.log('[crawl]');
 const crawlQueue = createCrawlQueue(['/', ...pages]);
-const skipExternal = process.argv.includes('--skip-external');
 const external = createExternalLinkSet();
 let unsafeExternalLinks = 0;
 let crawled = 0;
@@ -170,15 +184,15 @@ while (crawlQueue.length) {
     let u; try { u = new URL(h, documentBase); }
     catch { unsafeExternalLinks++; continue; }
     if (u.origin === new URL(BASE).origin) crawlQueue.add(u.pathname + u.search);
-    else if (!skipExternal && /^https?:$/.test(u.protocol)) {
+    else if (/^https?:$/.test(u.protocol)) {
       try {
-        // An external attribute's unmodified URL, not normalized u.href,
-        // must pass validation. Fragment identifiers are not HTTP requests.
-        // Relative links under a cross-origin <base> become real external
-        // requests. Inspect the original text above, then use its resolved URL.
+        // Skipping external network requests must not skip their URL safety
+        // checks. Private or credentialed destinations remain failures.
+        // Inspect explicit targets before normalization, and keep relative
+        // links under cross-origin <base> resolved to their actual origin.
         const resolvedAbsolute = h.startsWith('//') || /^https?:/i.test(h)
           ? rawAbsolute : u.href;
-        external.add(resolvedAbsolute.split('#')[0]);
+        considerExternalHttpLink(external, resolvedAbsolute.split('#')[0], skipExternal);
       } catch {
         // Never fetch or log the rejected URL. Keep only the aggregate count.
         unsafeExternalLinks++;

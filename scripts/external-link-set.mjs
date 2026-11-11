@@ -113,3 +113,20 @@ export function createExternalLinkSet(maxLinks = MAX_EXTERNAL_LINKS) {
     maxLinks,
   };
 }
+
+/**
+ * Skip probing external links without skipping their safety checks.
+ * --skip-external must never turn private, credential-bearing or malformed
+ * HTTP destinations into a falsely clean healthcheck. Keep the inventory
+ * empty in skip mode, so no external request is scheduled.
+ */
+export function considerExternalHttpLink(links, url, skipExternal = false) {
+  if (typeof skipExternal !== 'boolean') {
+    throw new TypeError('skipExternal must be a boolean');
+  }
+  if (skipExternal) {
+    validatePublicHttpLink(url);
+    return true;
+  }
+  return links.add(url);
+}
