@@ -1,0 +1,36 @@
+{
+ "repo": "apisec-inc/mcp-audit",
+ "name": "mcp-audit",
+ "category": "dev-tools",
+ "tags": [
+  "security",
+  "audit",
+  "mcp",
+  "python"
+ ],
+ "description": "APIsec's scanner for MCP configurations: finds exposed secrets and risky access across the MCP servers on your machine. A no-install web app is also available.",
+ "stars": 166,
+ "pushed": "2026-08-18",
+ "license": "MIT",
+ "owner": "apisec-inc",
+ "homepage": "https://apisec-inc.github.io/mcp-audit/",
+ "readme": "https://github.com/apisec-inc/mcp-audit",
+ "configs": [
+  {
+   "client": "Install from a clone (Python 3.9+)",
+   "language": "bash",
+   "code": "git clone https://github.com/apisec-inc/mcp-audit.git\ncd mcp-audit\npip install -e .\n\n# Verify\nmcp-audit --help"
+  },
+  {
+   "client": "Scan your machine",
+   "language": "bash",
+   "code": "mcp-audit scan"
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README on 2026-11-11. Not run by Stack Registry.",
+ "kind": "framework",
+ "slug": "mcp-audit",
+ "path": "",
+ "auth": "none",
+ "verified": "2026-11-11"
+}
