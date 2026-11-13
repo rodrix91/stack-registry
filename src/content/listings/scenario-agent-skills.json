@@ -1,0 +1,42 @@
+{
+ "repo": "scenario-labs/skills",
+ "path": "",
+ "name": "Scenario Agent Skills",
+ "category": "skills",
+ "auth": "oauth",
+ "tags": [
+  "skills",
+  "image",
+  "video",
+  "3d",
+  "mcp"
+ ],
+ "description": "Skills for AI agents to create images, video, audio and 3D through the Scenario MCP server, plus expert skill teams that drive Blender, Maya, Unreal and Unity locally. Needs a Scenario account for the MCP part.",
+ "stars": 3747,
+ "pushed": "2026-11-12",
+ "license": "MIT",
+ "owner": "scenario-labs",
+ "homepage": "https://www.skills.sh/scenario-labs/skills",
+ "readme": "https://github.com/scenario-labs/skills",
+ "slug": "scenario-agent-skills",
+ "configs": [
+  {
+   "client": "Skills CLI (pick skills)",
+   "language": "bash",
+   "code": "npx skills add scenario-labs/skills"
+  },
+  {
+   "client": "Single skill",
+   "language": "bash",
+   "code": "npx skills add scenario-labs/skills --skill scenario"
+  },
+  {
+   "client": "Scenario MCP (Claude Code)",
+   "language": "bash",
+   "code": "claude mcp add --transport http scenario https://mcp.scenario.com/mcp"
+  }
+ ],
+ "verified": "2026-11-13",
+ "verification": "Install commands copied verbatim from the official README on 2026-11-13. Not run by Stack Registry.",
+ "kind": "skill-pack"
+}

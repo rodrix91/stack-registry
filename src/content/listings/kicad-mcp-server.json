@@ -1,0 +1,36 @@
+{
+ "repo": "mixelpixx/KiCAD-MCP-Server",
+ "name": "KiCAD MCP Server",
+ "category": "dev-tools",
+ "tags": [
+  "kicad",
+  "pcb",
+  "hardware",
+  "mcp"
+ ],
+ "description": "MCP server that lets LLMs such as Claude drive KiCAD for printed circuit board design. Requires a local KiCAD install.",
+ "stars": 3307,
+ "pushed": "2026-11-12",
+ "license": "MIT",
+ "owner": "mixelpixx",
+ "homepage": "https://github.com/mixelpixx/KiCAD-MCP-Server",
+ "readme": "https://github.com/mixelpixx/KiCAD-MCP-Server",
+ "configs": [
+  {
+   "client": "Claude Desktop",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"kicad\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"/path/to/KiCAD-MCP-Server/dist/index.js\"\n      ],\n      \"env\": {\n        \"PYTHONPATH\": \"/path/to/kicad/python\",\n        \"LOG_LEVEL\": \"info\"\n      }\n    }\n  }\n}"
+  },
+  {
+   "client": "Windows setup",
+   "language": "powershell",
+   "code": "git clone --branch stable https://github.com/mixelpixx/KiCAD-MCP-Server.git\ncd KiCAD-MCP-Server\n.\\setup-windows.ps1"
+  }
+ ],
+ "verification": "Config copied verbatim from the official README on 2026-11-13. Not run by Stack Registry.",
+ "kind": "mcp-server",
+ "slug": "kicad-mcp-server",
+ "path": "",
+ "auth": "none",
+ "verified": "2026-11-13"
+}
