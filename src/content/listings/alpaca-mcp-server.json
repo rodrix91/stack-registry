@@ -1,0 +1,32 @@
+{
+ "repo": "alpacahq/alpaca-mcp-server",
+ "name": "Alpaca MCP Server",
+ "category": "payments",
+ "auth": "api-key",
+ "kind": "mcp-server",
+ "tags": [
+  "finance",
+  "trading",
+  "stocks",
+  "options",
+  "mcp"
+ ],
+ "description": "Official Alpaca MCP server: market data, option chains and order placement for stocks, ETFs, crypto and options. It can place real trades, so start with a paper trading account.",
+ "stars": 1082,
+ "pushed": "2026-11-13",
+ "license": "MIT",
+ "owner": "alpacahq",
+ "homepage": "https://github.com/alpacahq/alpaca-mcp-server",
+ "readme": "https://github.com/alpacahq/alpaca-mcp-server",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"alpaca\": {\n      \"command\": \"uvx\",\n      \"args\": [\"alpaca-mcp-server\"],\n      \"env\": {\n        \"ALPACA_API_KEY\": \"your_alpaca_api_key\",\n        \"ALPACA_SECRET_KEY\": \"your_alpaca_secret_key\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verification": "Config copied verbatim from the official README on 2026-11-14. Not run by Stack Registry.",
+ "slug": "alpaca-mcp-server",
+ "path": "",
+ "verified": "2026-11-14"
+}

@@ -1,0 +1,41 @@
+{
+ "repo": "addyosmani/agent-skills",
+ "name": "Agent Skills (Addy Osmani)",
+ "category": "skills",
+ "auth": "none",
+ "kind": "skill-pack",
+ "tags": [
+  "skills",
+  "engineering",
+  "testing",
+  "code-review"
+ ],
+ "description": "25 production-grade engineering workflow skills for AI coding agents: spec, build, test, review and ship. Installs into 70+ agents via the skills CLI.",
+ "stars": 117332,
+ "pushed": "2026-11-14",
+ "license": "MIT",
+ "owner": "addyosmani",
+ "homepage": "https://github.com/addyosmani/agent-skills",
+ "readme": "https://github.com/addyosmani/agent-skills",
+ "configs": [
+  {
+   "client": "Skills CLI (all 25 skills)",
+   "language": "bash",
+   "code": "npx skills add addyosmani/agent-skills"
+  },
+  {
+   "client": "Skills CLI (browse first)",
+   "language": "bash",
+   "code": "npx skills add addyosmani/agent-skills --list"
+  },
+  {
+   "client": "Claude Code plugin",
+   "language": "text",
+   "code": "/plugin marketplace add addyosmani/agent-skills\n/plugin install agent-skills@addy-agent-skills"
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README on 2026-11-14. Not run by Stack Registry.",
+ "slug": "addyosmani-agent-skills",
+ "path": "",
+ "verified": "2026-11-14"
+}

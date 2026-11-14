@@ -1,0 +1,36 @@
+{
+ "repo": "NVIDIA/SkillSpector",
+ "name": "NVIDIA SkillSpector",
+ "category": "dev-tools",
+ "auth": "none",
+ "kind": "framework",
+ "tags": [
+  "security",
+  "skills",
+  "scanner",
+  "prompt-injection"
+ ],
+ "description": "Security scanner for AI agent skills: detects prompt injection, data exfiltration and supply-chain risks in Claude Code, Codex and MCP skills before you install them.",
+ "stars": 25963,
+ "pushed": "2026-11-14",
+ "license": "Apache-2.0",
+ "owner": "NVIDIA",
+ "homepage": "https://docs.nvidia.com/skills/scanning-agent-skills",
+ "readme": "https://github.com/NVIDIA/SkillSpector",
+ "configs": [
+  {
+   "client": "uv (CLI)",
+   "language": "bash",
+   "code": "uv tool install git+https://github.com/NVIDIA/skillspector.git"
+  },
+  {
+   "client": "uv (with MCP extra)",
+   "language": "bash",
+   "code": "uv tool install 'skillspector[mcp] @ git+https://github.com/NVIDIA/skillspector.git'"
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README on 2026-11-14. Not run by Stack Registry.",
+ "slug": "nvidia-skillspector",
+ "path": "",
+ "verified": "2026-11-14"
+}
