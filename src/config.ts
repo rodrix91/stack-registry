@@ -21,9 +21,9 @@ export const CHECKOUT_GUMROAD = {
   sponsorship: 'https://rodrix91.gumroad.com/l/oizzdi', // $99 sponsor, one-time (1 week)
 };
 export const NEWSLETTER = {
-  // Hosted beehiiv subscribe page (plain link; no embed/script).
-  subscribeUrl: 'https://stackregistry.beehiiv.com/subscribe',
-  // TODO(rodrigo): provider form action (e.g. Buttondown/beehiiv/Kit embed URL). Empty => mailto fallback.
+  // Hosted Substack subscribe page (plain link; no embed/script).
+  subscribeUrl: 'https://stackregistry.substack.com/subscribe',
+  // TODO(rodrigo): provider form action (e.g. Substack/Buttondown/Kit embed URL). Empty => mailto fallback.
   action: '',
   method: 'post',
   emailField: 'email',

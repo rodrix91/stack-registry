@@ -66,7 +66,7 @@ for (const p of ['/', '/llms.txt', '/llms-full.txt', '/api/listings.json', '/rss
   const GSV = '<meta name="google-site-verification" content="JAC6HnFJKS9AK7ligZgx1ZbeZGZWmVEsYp6LdNs8ibg"';
   const h = await get(BASE + '/');
   if (h.body.includes(GSV)) ok('home has google-site-verification meta'); else fail('home missing google-site-verification meta');
-  const SUB = 'https://stackregistry.beehiiv.com/subscribe';
+  const SUB = 'https://stackregistry.substack.com/subscribe';
   if (h.body.includes(`href="${SUB}"`)) ok('home has newsletter subscribe link'); else fail('home missing newsletter subscribe link');
   if (skipExternal) {
     // Do not contact the external newsletter service in offline mode,

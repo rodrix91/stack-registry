@@ -18,7 +18,7 @@ test('skip-external checks unsafe links but makes no outbound service requests',
       }
       const home = '<html><head><meta name="google-site-verification" ' +
         'content="JAC6HnFJKS9AK7ligZgx1ZbeZGZWmVEsYp6LdNs8ibg"></head>' +
-        '<body><a href="https://stackregistry.beehiiv.com/subscribe">Newsletter</a>' +
+        '<body><a href="https://stackregistry.substack.com/subscribe">Newsletter</a>' +
         '<a href="http://127.0.0.1:8080/admin">Unsafe link</a></body></html>';
       const path = url.pathname;
       const body = path === '/' ? home
