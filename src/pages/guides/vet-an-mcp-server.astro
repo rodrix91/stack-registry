@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { SITE } from '../../config';
+import { VET_GUIDE, plainText } from '../../data/vet-guide';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: VET_GUIDE.faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+const howToLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: VET_GUIDE.title,
+  description: VET_GUIDE.description,
+  url: `${SITE.url}${VET_GUIDE.route}`,
+  step: VET_GUIDE.steps.map((step, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: step.title,
+    text: plainText(step.parts),
+    url: `${SITE.url}${VET_GUIDE.route}#step-${i + 1}`,
+  })),
+};
+---
+<Base title={VET_GUIDE.title} description={VET_GUIDE.description} jsonld={[howToLd, faqLd]}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · checked {VET_GUIDE.checked}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{VET_GUIDE.title}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <p style="margin-top:8px;font-size:1.05rem;margin-bottom:0">{VET_GUIDE.answer}</p>
+    </div>
+    <h2>The checklist</h2>
+    <ol class="vet-steps">
+      {VET_GUIDE.steps.map((step, i) => (
+        <li id={`step-${i + 1}`}>
+          <h3>{i + 1}. {step.title}</h3>
+          <p>{step.parts.map((part) => typeof part === 'string' ? part : <a href={part.href}>{part.label}</a>)}</p>
+        </li>
+      ))}
+    </ol>
+    <h2>Questions</h2>
+    {VET_GUIDE.faq.map((f) => (
+      <details class="faq">
+        <summary>{f.q}</summary>
+        <p class="muted">{f.a}</p>
+      </details>
+    ))}
+    <p class="muted" style="margin-top:28px">This is the long-form version of the “check before you install” theme in <a href="/newsletter/">Stack Registry #3</a>.</p>
+    <div style="margin-top:36px"><Newsletter /></div>
+  </div>
+</section>
+<style>
+.vet-steps{list-style:none;padding:0;margin:0}
+.vet-steps li{margin:0;padding:18px 0;border-bottom:1px solid var(--rule)}
+.vet-steps h3{margin:0 0 8px;font-size:1.15rem}
+.vet-steps p{margin:0}
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin-top:8px}
+</style>
+</Base>

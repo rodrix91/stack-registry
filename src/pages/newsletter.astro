@@ -14,7 +14,8 @@ const fmt = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('en-
       <span class="label">Issue #{issue.number} · {fmt(issue.date)}</span>
       <h3 style="margin:10px 0 8px;font-size:1.25rem">{issue.title}</h3>
       <p class="muted" style="margin:0 0 14px">{issue.summary}</p>
-      <a href={issue.url} rel="noopener">Read issue #{issue.number} on Substack →</a>
+      <p style="margin:0 0 10px"><a href={issue.url} rel="noopener">Read issue #{issue.number} on Substack →</a></p>
+      {'related' in issue && issue.related && <a href={issue.related.href}>{issue.related.label} →</a>}
     </article>
   ))}</div>}
 </div></section>
