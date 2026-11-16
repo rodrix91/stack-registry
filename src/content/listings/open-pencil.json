@@ -1,0 +1,36 @@
+{
+ "repo": "open-pencil/open-pencil",
+ "name": "OpenPencil MCP",
+ "category": "design",
+ "auth": "none",
+ "kind": "mcp-server",
+ "tags": [
+  "design",
+  "figma",
+  "mcp",
+  "headless"
+ ],
+ "description": "Open-source (MIT), local-first Figma alternative whose MCP server lets agents inspect, modify and export design documents headlessly. Reads .fig files natively.",
+ "stars": 9874,
+ "pushed": "2026-11-16",
+ "license": "MIT",
+ "owner": "open-pencil",
+ "homepage": "https://openpencil.dev/programmable/mcp-server",
+ "readme": "https://github.com/open-pencil/open-pencil",
+ "configs": [
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "npm install -g @open-pencil/mcp\nclaude mcp add --scope user open-pencil -- openpencil-mcp"
+  },
+  {
+   "client": "Other MCP clients (Cursor, Windsurf)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"open-pencil\": {\n      \"command\": \"openpencil-mcp\"\n    }\n  }\n}"
+  }
+ ],
+ "verification": "Install commands and config copied verbatim from the official README (MCP server) on 2026-11-16. Not run by Stack Registry.",
+ "slug": "open-pencil",
+ "path": "",
+ "verified": "2026-11-16"
+}

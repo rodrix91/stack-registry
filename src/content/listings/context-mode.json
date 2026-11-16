@@ -1,0 +1,31 @@
+{
+ "repo": "mksglu/context-mode",
+ "name": "Context Mode",
+ "category": "dev-tools",
+ "auth": "none",
+ "kind": "mcp-server",
+ "tags": [
+  "context",
+  "tokens",
+  "plugin",
+  "mcp"
+ ],
+ "description": "Plugin and MCP server (9 tools) that keeps coding-agent tool output out of the context window; works across 10+ agents. License is Elastic License 2.0: source-available, not OSI open source. Needs Node 24.15.0 or later.",
+ "stars": 34165,
+ "pushed": "2026-11-16",
+ "license": "Elastic-2.0 (source-available)",
+ "owner": "mksglu",
+ "homepage": "https://contextmode.ai",
+ "readme": "https://github.com/mksglu/context-mode",
+ "configs": [
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude plugin marketplace add mksglu/context-mode\nclaude plugin install context-mode@context-mode"
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README (Install > Claude Code) on 2026-11-16. Other agents have their own blocks in the README. Not run by Stack Registry.",
+ "slug": "context-mode",
+ "path": "",
+ "verified": "2026-11-16"
+}
