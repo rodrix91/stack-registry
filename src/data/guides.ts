@@ -1,20 +1,25 @@
 // Editorial "how to choose" guides for category pages (Vela, 2026-10-31).
-// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web), 2026-11-02 (dev-tools/docs), 2026-11-06 (Repomix + Microsoft Learn MCP picks), 2026-11-07 (skills category guide), 2026-11-09 (DeepSeek Stack, Agentic Stack, APM additions).
+// Every claim is grounded in the upstream README or our listing data; checked 2026-10-31 (browser/search/web), 2026-11-02 (dev-tools/docs), 2026-11-06 (Repomix + Microsoft Learn MCP picks), 2026-11-07 (skills category guide), 2026-11-09 (DeepSeek Stack, Agentic Stack, APM additions), 2026-11-16 (browser: Playwright CLI, Agent Browser, OpenCode Browse picks).
 // /category/database/ intentionally has no guide: it is the control in the FAQ/comparison indexation experiment.
 export interface Guide { answer: string; picks: { need: string; slug: string; why: string }[]; faq: { q: string; a: string }[]; checked: string }
 export const GUIDES: Record<string, Guide> = {
   browser: {
-    checked: '2026-10-31',
-    answer: 'For most coding agents, start with Playwright MCP (Microsoft) for automation or Chrome DevTools MCP (Google) for debugging and performance work. Pick Browser MCP or the Chrome MCP extension only when the agent must use your own signed-in Chrome profile.',
+    checked: '2026-11-16',
+    answer: 'For most coding agents, start with Playwright MCP (Microsoft) for automation or Chrome DevTools MCP (Google) for debugging and performance work. If token cost matters, use the Playwright CLI or Vercel Labs\' Agent Browser, which ship as CLIs with agent skills. Pick Browser MCP, the Chrome MCP extension or OpenCode Browse only when the agent must use your own signed-in browser.',
     picks: [
       { need: 'Reliable automation and end-to-end tests', slug: 'playwright-mcp', why: 'Uses Playwright\'s accessibility tree instead of screenshots, so no vision model is needed. No auth, Apache-2.0.' },
       { need: 'Debugging, network and performance traces', slug: 'chrome-devtools-mcp', why: 'Exposes Chrome DevTools: console messages with source-mapped stack traces, network requests and performance traces. Officially supports Google Chrome and Chrome for Testing.' },
       { need: 'Your real, signed-in browser', slug: 'browser-mcp', why: 'Drives your own Chrome profile through an extension, running locally; you approve the connection once per computer.' },
       { need: 'Tabs, history and bookmarks of everyday Chrome', slug: 'chrome-mcp-extension', why: 'Chrome extension plus native bridge that exposes your everyday browser to the agent. MIT.' },
+      { need: 'Fewer tokens per browser step', slug: 'playwright-cli', why: 'Official Playwright CLI with skills for coding agents. Its README says it is more token-efficient than Playwright MCP because it does not force page data into the model.' },
+      { need: 'One tool as CLI, skill and MCP server', slug: 'agent-browser', why: 'Vercel Labs\' browser automation CLI ships an agent skill and an MCP server over stdio (`agent-browser mcp`). First run downloads Chrome for Testing.' },
+      { need: 'Hand control back to you for login, 2FA or payments', slug: 'opencode-browse', why: 'Drives your real, signed-in Chromium browser and supports human handoff. It can reach any account you are signed in to, so review what you grant it. Needs Node.js 22.19+.' },
     ],
     faq: [
       { q: 'What is the best MCP server for browser automation?', a: 'Playwright MCP, maintained by Microsoft, is the usual starting point and needs no API key. It reads pages through structured accessibility snapshots, which keeps actions deterministic. For debugging and performance analysis, Chrome DevTools MCP is the stronger fit.' },
       { q: 'Playwright MCP or Chrome DevTools MCP?', a: 'Use Playwright MCP when the agent needs to click, type and test across pages. Use Chrome DevTools MCP when it needs to inspect console errors, network requests or record performance traces in Chrome. Many developers install both.' },
+      { q: 'Playwright MCP or Playwright CLI?', a: 'Both are official Playwright projects. Playwright MCP gives the agent structured accessibility snapshots through MCP tools. The Playwright CLI ships skills the agent calls from the shell; its README says this is more token-efficient because page data is not forced into the model. Use the CLI when your agent can run shell commands and context size matters.' },
+      { q: 'Which browser tool works without MCP?', a: 'The Playwright CLI and Agent Browser both run as command-line tools with agent skills, so agents that can run shell commands can use them without an MCP client. Agent Browser can also run as an MCP server (`agent-browser mcp`) when you prefer MCP.' },
       { q: 'Is Browserbase MCP still maintained?', a: 'The self-hosted browserbase/mcp-server-browserbase repository is archived upstream; its README recommends Browserbase\'s hosted MCP server instead. We keep the listing marked as archived.' },
       { q: 'Is it safe to let an agent use my browser?', a: 'Tools that attach to your own Chrome profile can see your signed-in sites. Chrome DevTools MCP\'s README warns that it exposes browser content to the MCP client, so avoid using these tools with sensitive accounts open.' },
     ],
