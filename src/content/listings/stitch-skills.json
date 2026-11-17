@@ -1,0 +1,36 @@
+{
+ "repo": "google-labs-code/stitch-skills",
+ "name": "Stitch Skills (Google Labs)",
+ "category": "skills",
+ "kind": "skill-pack",
+ "tags": [
+  "skills",
+  "design",
+  "stitch",
+  "google"
+ ],
+ "description": "Agent Skills and plugins for Google Stitch (design, build and utility plugins), following the Agent Skills open standard. Works with Codex, Antigravity, Gemini CLI, Claude Code, Cursor and OpenCode (manual install). Skills pair with the Stitch MCP server.",
+ "stars": 9908,
+ "pushed": "2026-08-17",
+ "license": "Apache-2.0",
+ "homepage": "https://stitch.withgoogle.com/docs/mcp/setup",
+ "configs": [
+  {
+   "client": "Claude Code (project scope)",
+   "language": "bash",
+   "code": "npx plugins add google-labs-code/stitch-skills --scope project --target claude-code"
+  },
+  {
+   "client": "Cursor (workspace scope)",
+   "language": "bash",
+   "code": "npx plugins add google-labs-code/stitch-skills --scope workspace --target cursor"
+  }
+ ],
+ "verification": "Install commands copied verbatim from the official README (Quick Start) on 2026-11-17. Codex and OpenCode steps are in the README. Not run by Stack Registry.",
+ "slug": "stitch-skills",
+ "path": "",
+ "verified": "2026-11-17",
+ "readme": "https://github.com/google-labs-code/stitch-skills",
+ "owner": "google-labs-code",
+ "auth": "none"
+}

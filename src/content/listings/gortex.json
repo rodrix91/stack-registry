@@ -1,0 +1,36 @@
+{
+ "repo": "zzet/gortex",
+ "name": "Gortex",
+ "category": "dev-tools",
+ "kind": "mcp-server",
+ "tags": [
+  "code-intelligence",
+  "code-graph",
+  "mcp",
+  "cli"
+ ],
+ "description": "Local code-intelligence engine: indexes a repo into a graph of functions, classes and call chains, queried by agents via CLI or MCP server (README lists 100+ to 175 tools, configurable). Single static binary for macOS, Linux and Windows.",
+ "stars": 2082,
+ "pushed": "2026-11-16",
+ "license": "Apache-2.0",
+ "homepage": "https://gortex.dev/",
+ "configs": [
+  {
+   "client": "Install (macOS / Linux)",
+   "language": "bash",
+   "code": "curl -fsSL https://get.gortex.dev | sh"
+  },
+  {
+   "client": "Setup (MCP, skills, slash commands)",
+   "language": "bash",
+   "code": "gortex install                          # one-time machine setup (MCP, skills, slash commands)\ngortex daemon start --detach            # background daemon\ngortex track ~/projects/myapp           # add a repo\ncd ~/projects/myapp && gortex init      # per-repo: .mcp.json, hooks, community routing"
+  }
+ ],
+ "verification": "Install and setup commands copied verbatim from the official README (Install, Quick Start) on 2026-11-17. Not run by Stack Registry.",
+ "slug": "gortex",
+ "path": "",
+ "verified": "2026-11-17",
+ "readme": "https://github.com/zzet/gortex",
+ "owner": "zzet",
+ "auth": "none"
+}

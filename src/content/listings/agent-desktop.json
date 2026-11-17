@@ -1,0 +1,37 @@
+{
+ "repo": "vercel-labs/agent-desktop",
+ "name": "Agent Desktop",
+ "category": "dev-tools",
+ "kind": "mcp-server",
+ "tags": [
+  "computer-use",
+  "desktop",
+  "accessibility",
+  "cli",
+  "mcp"
+ ],
+ "description": "Computer-use CLI from Vercel Labs: reads the OS accessibility tree of desktop apps on macOS, Windows and Linux as JSON with refs the agent can click or type on, no screenshots. `agent-desktop mcp` serves every command as an MCP tool over stdio. Snapshots can contain private desktop content.",
+ "stars": 24820,
+ "pushed": "2026-11-17",
+ "license": "Apache-2.0",
+ "homepage": "https://agent-browser.dev/desktop",
+ "configs": [
+  {
+   "client": "Install (npm)",
+   "language": "bash",
+   "code": "npm install -g agent-desktop\nagent-desktop status                # platform, permissions, supported surfaces\nagent-desktop permissions --guide   # macOS: walks you through the Accessibility grant"
+  },
+  {
+   "client": "MCP server (stdio)",
+   "language": "json",
+   "code": "{ \"mcpServers\": { \"agent-desktop\": { \"command\": \"agent-desktop\", \"args\": [\"mcp\"] } } }"
+  }
+ ],
+ "verification": "Install and MCP config copied verbatim from the official README (Install, MCP) on 2026-11-17. Not run by Stack Registry.",
+ "slug": "agent-desktop",
+ "path": "",
+ "verified": "2026-11-17",
+ "readme": "https://github.com/vercel-labs/agent-desktop",
+ "owner": "vercel-labs",
+ "auth": "none"
+}
