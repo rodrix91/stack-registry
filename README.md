@@ -52,6 +52,12 @@ The checked-in `satori@0.63.2` package pins `fflate@0.7.3`, an affected version 
 
 `npm ci` uses the locked override; `npm ls fflate --all` checks the installed dependency graph, and the production audit now fails on moderate or higher advisories. The static build must also generate its Open Graph images successfully. The audit result applies to the specific lockfile at build time, not to every possible issue in application code or external services.
 
+## Verified fast-xml-parser transitive security update
+
+The lockfile now contains `fast-xml-parser@5.12.1` instead of the affected `5.11.2`, addressing the low-severity unterminated stop-node parsing advisory [GHSA-474x-hrwr-fgx4](https://github.com/advisories/GHSA-474x-hrwr-fgx4). The package is installed transitively through `@astrojs/rss`, not added as an unnecessary direct dependency. Its compatible companions `fast-xml-builder@1.3.2` and `is-unsafe@2.0.3` are updated in the same graph. No content or framework versions were changed.
+
+The exact four-hunk lockfile diff was produced with `npm update fast-xml-parser --package-lock-only --ignore-scripts --no-audit --no-fund` on Node 24 in a **temporary read-only GitHub Actions runner**. The checked-in Git blob matches npm's generated lockfile (SHA-1 prefix `744817d`), including the official package integrity values. The one-off preview workflow was removed from the branch before final review. The preview subsequently passed `npm ci`, `npm ls fast-xml-parser --all`, and `npm audit --omit=dev --audit-level=low` with **zero reported advisories**. The normal production audit remains blocking at moderate or higher and full build/tests remain mandatory. Dependency-audit results reflect only the audited lockfile at execution time; they are not proof of application security.
+
 ## Dependency update proposals
 
 `.github/dependabot.yml` asks GitHub Dependabot to review npm and GitHub Actions dependencies weekly. Routine minor/patch npm version updates are grouped separately for production and development dependencies, with at most three open npm version-update PRs and two GitHub Actions version-update PRs. Major upgrades remain individual PRs to review for compatibility. Dependabot proposes changes; **nothing is merged or deployed automatically**.
