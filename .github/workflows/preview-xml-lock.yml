@@ -1,0 +1,56 @@
+# Temporary, review-only lockfile preview. Remove this file before merging.
+name: Preview patched fast-xml-parser lockfile
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/preview-xml-lock.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read-only checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Node 24 and npm
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Create authentic lock preview in isolated runner
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm update fast-xml-parser --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const p=JSON.parse(fs.readFileSync("package-lock.json","utf8")).packages;
+            const xml=p["node_modules/fast-xml-parser"];
+            if (!xml || !xml.version || !xml.integrity || !/^5\.(1[2-9]|[2-9][0-9])\./.test(xml.version)) {
+              console.error("UPDATE_NOT_PATCHED:", xml?.version); process.exit(1);
+            }
+            console.log("PATCHED_XML_VERSION:", xml.version);
+            console.log("PATCHED_XML_INTEGRITY:", xml.integrity);
+          '
+          echo "=== LOCK DIFF BEGIN ==="
+          bytes=$(git diff -- package-lock.json | wc -c)
+          echo "LOCK_PATCH_BYTES=$bytes"
+          test "$bytes" -gt 0
+          test "$bytes" -lt 16000
+          git diff -- package-lock.json
+          echo "=== LOCK DIFF END ==="
+
+      - name: Confirm reviewed dependency set resolves
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ls fast-xml-parser --all
+          npm audit --omit=dev --audit-level=low
