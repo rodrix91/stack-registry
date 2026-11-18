@@ -35,6 +35,11 @@ jobs:
       - name: Verify patched fflate dependency graph
         run: npm ls fflate --all
 
+      - name: Verify patched XML parser and locked security contracts
+        run: |
+          npm ls fast-xml-parser --all
+          node --test scripts/xml-lock-safety.test.mjs
+
       - name: Verify audit reporter syntax
         run: node --check scripts/audit-summary.mjs
 
