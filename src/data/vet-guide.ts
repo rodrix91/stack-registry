@@ -3,6 +3,7 @@
 // Claims grounded in: apisec-inc/mcp-audit README (fetched 2026-11-15), NVIDIA/SkillSpector README (fetched 2026-11-15),
 // Stack Registry listings (mcp-audit, nvidia-skillspector, alpaca-mcp-server, browserbase-mcp) and /about "How we verify".
 // Do not invent runtime tests; we did not run these tools.
+// Security-advisory step (Vela 2026-11-20): GHSA data from GitHub repo advisories API, modelcontextprotocol/servers (checked 2026-11-18) and modelcontextprotocol/python-sdk (checked 2026-11-20).
 
 export type Rich = string | { href: string; label: string };
 
@@ -21,7 +22,7 @@ export const VET_GUIDE = {
   description:
     'Before you add an MCP server to Claude Code, Cursor or another client, check who maintains it, what it can touch, where secrets will live, and whether the code or endpoint can change after you approve it.',
   route: '/guides/vet-an-mcp-server/',
-  checked: '2026-11-15',
+  checked: '2026-11-20',
   answer:
     'Before you add an MCP server to Claude Code, Cursor or another client, check four things: who maintains it, exactly what it can touch (shell, files, network, accounts or money), where its secrets will live, and whether the code or remote endpoint can change after you approve it. Then scan your own config with a tool such as mcp-audit, and only keep servers whose install snippet comes from the maintainer’s official README.',
   steps: [
@@ -84,6 +85,20 @@ export const VET_GUIDE = {
       ],
     },
     {
+      title: 'Published security advisories',
+      parts: [
+        'Check the repository’s Security tab (GitHub security advisories) and pin a version at or above the latest fix. Official servers get advisories too: on 2026-11-18 the MCP project published six advisories for the reference ',
+        { href: '/servers/git/', label: 'Git server' },
+        ' (five high, one medium), all fixed in mcp-server-git 2026.11.18 (',
+        { href: 'https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-pm7p-vphh-2cg7', label: 'GHSA-pm7p-vphh-2cg7' },
+        ' and others). If you build your own server or client on the ',
+        { href: '/servers/mcp-python-sdk/', label: 'MCP Python SDK' },
+        ', note that mcp 1.30.0 and 2.2.0 fix several advisories, including a high-severity one where the OAuth client could send credentials to an authorization server chosen by the MCP server (',
+        { href: 'https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-qx49-fqc8-xw99', label: 'GHSA-qx49-fqc8-xw99' },
+        ').',
+      ],
+    },
+    {
       title: 'Maintenance',
       parts: [
         'Look at the last push and at open security issues. Archived or stale repositories are a signal. We mark archived upstreams on the listing — for example, the self-hosted ',
@@ -108,6 +123,10 @@ export const VET_GUIDE = {
     {
       q: 'How do I check an agent skill before installing it?',
       a: 'Read its SKILL.md and any scripts it runs, then scan it with a tool such as NVIDIA SkillSpector, which looks for prompt injection, data exfiltration, supply-chain risks and related patterns.',
+    },
+    {
+      q: 'Do official MCP servers have security vulnerabilities?',
+      a: 'Sometimes, yes. In November 2026 the reference Git server received six advisories, fixed in mcp-server-git 2026.11.18. Check the repository’s security advisories and keep servers and SDKs on the latest patched version.',
     },
     {
       q: 'Does Stack Registry test every server?',
