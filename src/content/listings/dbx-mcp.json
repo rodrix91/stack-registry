@@ -1,0 +1,31 @@
+{
+ "repo": "t8y2/dbx",
+ "path": "",
+ "name": "DBX MCP",
+ "category": "database",
+ "auth": "none",
+ "tags": [
+  "sql",
+  "database",
+  "desktop-app",
+  "rust"
+ ],
+ "description": "Rust MCP server from the DBX database client: agents list connections, browse tables and run SQL on connections you configured in DBX, with read-only, read/write and full-access modes.",
+ "stars": 31210,
+ "pushed": "2026-11-23",
+ "license": "Apache-2.0",
+ "owner": "t8y2",
+ "homepage": "",
+ "readme": "https://github.com/t8y2/dbx",
+ "slug": "dbx-mcp",
+ "configs": [
+  {
+   "client": "Claude Code / Cursor (.mcp.json)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"dbx\": { \"command\": \"npx\", \"args\": [\"-y\", \"@dbx-app/mcp-server\"] }\n  }\n}"
+  }
+ ],
+ "verified": "2026-11-23",
+ "verification": "Config snippet copied verbatim from the official README on 2026-11-23. Not run by Stack Registry. Needs the DBX app with connections configured; set access mode in DBX Settings → MCP.",
+ "kind": "mcp-server"
+}
