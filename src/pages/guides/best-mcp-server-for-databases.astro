@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { SITE } from '../../config';
+import { getCollection } from 'astro:content';
+
+const ROUTE = '/guides/best-mcp-server-for-databases/';
+const TITLE = 'Best MCP server for database access (2026)';
+const DESCRIPTION = 'Which MCP server should your agent use for Postgres, MongoDB, Redis, ClickHouse, Elasticsearch or DuckDB? A comparison built from our verified listings, with a safety checklist.';
+const CHECKED = '2026-11-24';
+const all = await getCollection('listings');
+const bySlug = new Map(all.map((e) => [e.data.slug, e.data]));
+const rows = [
+  ['supabase-mcp', 'Supabase Postgres projects'],
+  ['neon-mcp', 'Neon serverless Postgres + Neon Management API'],
+  ['mongodb-mcp-server', 'MongoDB and Atlas clusters'],
+  ['redis-mcp', 'Managing and searching Redis data'],
+  ['clickhouse-mcp', 'Read-only analytics SQL, optional embedded chDB'],
+  ['elasticsearch-mcp', 'Indices, mappings, searches and ES|QL'],
+  ['motherduck-duckdb-mcp', 'DuckDB files, in-memory DBs, MotherDuck cloud'],
+  ['mcp-toolbox-for-databases', 'One open-source server for many databases (Google)'],
+  ['dbx-mcp', 'Connections already configured in the DBX client'],
+  ['heroku-mcp', 'Heroku Postgres alongside apps, dynos and add-ons (cloud category)'],
+].map(([slug, best]) => ({ slug, best, d: bySlug.get(slug) })).filter((r) => r.d);
+const faq = [
+  { q: 'What is the best MCP server for Postgres?', a: 'If your Postgres is on Supabase or Neon, use their official servers (Supabase MCP, Neon MCP). For Postgres among other databases, MCP Toolbox for Databases or DBX MCP cover several engines from one server.' },
+  { q: 'Can an MCP server change or delete my data?', a: 'Yes, if its credentials allow it. Use read-only modes (ClickHouse MCP runs read-only SQL; DBX offers a read-only mode) and a least-privilege database user.' },
+  { q: 'Is there one MCP server for all my databases?', a: 'MCP Toolbox for Databases (open source, Google) and DBX MCP (100+ databases through the DBX client) are the two multi-database options in our directory.' },
+  { q: 'How do I check a database MCP server is safe?', a: 'Follow our guide How to vet an MCP server: read the README, check the repository and its published advisories, and give the server the least access it needs.' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const fmt = (n) => n.toLocaleString('en-US');
+---
+<Base title={TITLE} description={DESCRIPTION} jsonld={[faqLd]}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · checked {CHECKED}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{TITLE}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <ul style="margin-top:8px;margin-bottom:0">
+        <li><strong>One database on a managed platform?</strong> Use that vendor's server: <a href="/servers/supabase-mcp/">Supabase MCP</a>, <a href="/servers/neon-mcp/">Neon MCP</a>, <a href="/servers/mongodb-mcp-server/">MongoDB MCP Server</a>, <a href="/servers/redis-mcp/">Redis MCP</a>, <a href="/servers/clickhouse-mcp/">ClickHouse MCP</a> or <a href="/servers/elasticsearch-mcp/">Elasticsearch MCP</a>.</li>
+        <li><strong>Several databases from one server?</strong> <a href="/servers/mcp-toolbox-for-databases/">MCP Toolbox for Databases</a>, or <a href="/servers/dbx-mcp/">DBX MCP</a> if you already use the DBX desktop client.</li>
+        <li><strong>Local analytics files?</strong> <a href="/servers/motherduck-duckdb-mcp/">MotherDuck / DuckDB MCP</a>.</li>
+        <li><strong>Safety first:</strong> prefer a read-only mode and give the agent a read-only database user.</li>
+      </ul>
+    </div>
+    <h2>Comparison</h2>
+    <div class="cmp-wrap"><table class="cmp">
+      <thead><tr><th scope="col">Server</th><th scope="col">Best for</th><th scope="col">Auth</th><th scope="col">License</th><th scope="col">Stars</th><th scope="col">Last push</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (<tr><th scope="row"><a href={`/servers/${r.slug}/`}>{r.d.name}</a></th><td>{r.best}</td><td>{r.d.auth}</td><td>{r.d.license}</td><td>{fmt(r.d.stars)}</td><td>{r.d.pushed}</td></tr>))}
+      </tbody>
+    </table></div>
+    <p class="muted">Stars and push dates come from each listing's last refresh, not live. Browse them all in <a href="/category/database/">Databases</a>.</p>
+    <h2>How to choose</h2>
+    <ol>
+      <li><strong>Where does the data live?</strong> Managed platform: its official server. Mixed fleet: Toolbox or DBX.</li>
+      <li><strong>Does the agent need to write?</strong> If not, use a read-only mode or a read-only database role. Never hand an agent production admin credentials.</li>
+      <li><strong>Local or remote?</strong> DuckDB/MotherDuck and DBX run against local setups; vendor servers use a token or API key.</li>
+    </ol>
+    <h2>Questions</h2>
+    {faq.map((f) => (<details class="faq"><summary>{f.q}</summary><p class="muted">{f.a}{f.q.startsWith('How do I check') && <> See <a href="/guides/vet-an-mcp-server/">How to vet an MCP server</a>.</>}</p></details>))}
+    <div style="margin-top:36px"><Newsletter /></div>
+  </div>
+</section>
+<style>
+.cmp-wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp thead th{font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-transform:uppercase}
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+</style>
+</Base>
