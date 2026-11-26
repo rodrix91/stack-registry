@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { SITE } from '../../config';
+import { getCollection } from 'astro:content';
+
+const ROUTE = '/guides/best-mcp-server-for-search/';
+const TITLE = 'Best MCP server for web search & deep research (2026)';
+const DESCRIPTION = 'Which MCP server should your agent use for web search and deep research? Perplexity, Exa, Tavily, Brave Search and Firecrawl compared from our verified listings.';
+const CHECKED = '2026-11-26';
+const all = await getCollection('listings');
+const bySlug = new Map(all.map((e) => [e.data.slug, e.data]));
+const rows = [
+  ['perplexity-mcp', 'Official Perplexity API Platform server'],
+  ['exa-search-mcp', 'Web search plus crawling for research'],
+  ['tavily-mcp', 'Real-time search, extract, map and crawl'],
+  ['brave-search-mcp', 'Web, local, image, video and news search plus LLM context'],
+  ['firecrawl-mcp', 'Search plus scrape and crawl of full pages'],
+].map(([slug, best]) => ({ slug, best, d: bySlug.get(slug) })).filter((r) => r.d);
+const faq = [
+  { q: 'What is the best MCP server for deep research?', a: 'It depends on the workflow: Perplexity MCP (official Perplexity API server), Exa Search MCP or Tavily MCP for agents that run many searches and read pages themselves. Pair a search server with Fetch or Firecrawl to read full pages.' },
+  { q: 'Exa vs Tavily MCP: which should I use?', a: 'Both are listed as MIT-licensed and need an API key. Exa focuses on web search plus crawling; Tavily bundles real-time search, extract, map and crawl. Try both on your own queries.' },
+  { q: 'Is there a free search MCP server?', a: 'All four search servers we list (Perplexity, Exa, Tavily, Brave) need an API key from the provider. Pricing and free tiers are set by each provider, so check their sites.' },
+  { q: 'Brave Search MCP vs Perplexity MCP?', a: 'Brave Search MCP covers web, local, image, video and news search plus LLM context (STDIO by default, HTTP optional). Perplexity MCP is the official server for the Perplexity API Platform.' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const fmt = (n) => n.toLocaleString('en-US');
+---
+<Base title={TITLE} description={DESCRIPTION} jsonld={[faqLd]}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · checked {CHECKED}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{TITLE}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <ul style="margin-top:8px;margin-bottom:0">
+        <li><strong>Official Perplexity API access?</strong> <a href="/servers/perplexity-mcp/">Perplexity MCP</a> (API key).</li>
+        <li><strong>Web search plus crawling for research agents?</strong> <a href="/servers/exa-search-mcp/">Exa Search MCP</a> (official; hosted at mcp.exa.ai).</li>
+        <li><strong>Search, then extract, map and crawl in one server?</strong> <a href="/servers/tavily-mcp/">Tavily MCP</a> (API key).</li>
+        <li><strong>Web, news, image, video and local search?</strong> <a href="/servers/brave-search-mcp/">Brave Search MCP</a> (official; STDIO by default, HTTP optional; API key).</li>
+        <li><strong>Need to read the full pages after searching?</strong> Pair any of these with <a href="/servers/fetch/">Fetch</a> or <a href="/servers/firecrawl-mcp/">Firecrawl MCP</a>. See the <a href="/guides/best-mcp-server-for-web-scraping/">web scraping guide</a>.</li>
+      </ul>
+    </div>
+    <h2>Comparison</h2>
+    <div class="cmp-wrap"><table class="cmp">
+      <thead><tr><th scope="col">Server</th><th scope="col">Best for</th><th scope="col">Auth</th><th scope="col">License</th><th scope="col">Stars</th><th scope="col">Last push</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (<tr><th scope="row"><a href={`/servers/${r.slug}/`}>{r.d.name}</a></th><td>{r.best}</td><td>{r.d.auth}</td><td>{r.d.license}</td><td>{fmt(r.d.stars)}</td><td>{r.d.pushed}</td></tr>))}
+      </tbody>
+    </table></div>
+    <p class="muted">Stars and push dates come from each listing's last refresh, not live. Firecrawl MCP is listed under <a href="/category/web/">Web data</a>; the others under <a href="/category/search/">Search &amp; research</a>. Tavily's listing has no config snippet yet, so follow its README.</p>
+    <h2>How to choose</h2>
+    <ol>
+      <li><strong>Do you need page content too?</strong> Tavily (extract, crawl) and Exa (crawling) cover it in one server; with Perplexity or Brave, add Fetch or Firecrawl.</li>
+      <li><strong>How many tools do you want?</strong> Pick one search server plus one page reader. Overlapping search tools bloat context and make the agent choose inconsistently.</li>
+      <li><strong>Which fits your queries?</strong> All four search servers need an API key, so test them on your own queries and check each provider's pricing.</li>
+    </ol>
+    <h2>Deep research tip</h2>
+    <p>For multi-step research, give the agent one search server plus one page reader (Fetch or Firecrawl), and ask it to cite URLs.</p>
+    <h2>Safety</h2>
+    <p>Search results and fetched pages are untrusted input: they can carry hidden instructions. Keep API keys in env vars, not in prompts. See <a href="/guides/vet-an-mcp-server/">How to vet an MCP server</a>.</p>
+    <h2>Questions</h2>
+    {faq.map((f) => (<details class="faq"><summary>{f.q}</summary><p class="muted">{f.a}</p></details>))}
+    <div style="margin-top:36px"><Newsletter /></div>
+  </div>
+</section>
+<style>
+.cmp-wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp thead th{font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-transform:uppercase}
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+</style>
+</Base>
