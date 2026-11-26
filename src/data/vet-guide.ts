@@ -3,6 +3,7 @@
 // Claims grounded in: apisec-inc/mcp-audit README (fetched 2026-11-15), NVIDIA/SkillSpector README (fetched 2026-11-15),
 // Stack Registry listings (mcp-audit, nvidia-skillspector, alpaca-mcp-server, browserbase-mcp) and /about "How we verify".
 // Do not invent runtime tests; we did not run these tools.
+// Skills-over-MCP line (Vela 2026-11-26): modelcontextprotocol.io/seps/2640-skills-extension Security Implications + claude.com/resources/articles/skills-over-mcp-tasks-and-more (fetched 2026-11-26).
 // Security-advisory step (Vela 2026-11-20): GHSA data from GitHub repo advisories API, modelcontextprotocol/servers (checked 2026-11-18) and modelcontextprotocol/python-sdk (checked 2026-11-20).
 
 export type Rich = string | { href: string; label: string };
@@ -22,7 +23,7 @@ export const VET_GUIDE = {
   description:
     'Before you add an MCP server to Claude Code, Cursor or another client, check who maintains it, what it can touch, where secrets will live, and whether the code or endpoint can change after you approve it.',
   route: '/guides/vet-an-mcp-server/',
-  checked: '2026-11-20',
+  checked: '2026-11-26',
   answer:
     'Before you add an MCP server to Claude Code, Cursor or another client, check four things: who maintains it, exactly what it can touch (shell, files, network, accounts or money), where its secrets will live, and whether the code or remote endpoint can change after you approve it. Then scan your own config with a tool such as mcp-audit, and only keep servers whose install snippet comes from the maintainer’s official README.',
   steps: [
@@ -81,7 +82,7 @@ export const VET_GUIDE = {
         { href: '/servers/nvidia-skillspector/', label: 'NVIDIA SkillSpector' },
         ' (Apache-2.0) scans Claude Code, Codex and MCP skills for prompt injection, data exfiltration, supply-chain risks and related patterns before you install them; it also ships an MCP extra so you can run it from a client. Browse other packs in the ',
         { href: '/category/skills/', label: 'skills category' },
-        '.',
+        '. Servers can now ship skills too (SEP-2640, Skills over MCP; public beta in Claude and Claude Code since 2026-11-24), so approving a server also approves what it tells your agent to do. Treat server-served skills as untrusted input: the spec requires clients to show which server a skill came from, ask before running any code a skill requests, and ignore allowed-tools grants from MCP-served skills. Check your client does this, and read the server’s skills before you enable it.',
       ],
     },
     {
