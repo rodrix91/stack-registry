@@ -82,7 +82,9 @@ export const VET_GUIDE = {
         { href: '/servers/nvidia-skillspector/', label: 'NVIDIA SkillSpector' },
         ' (Apache-2.0) scans Claude Code, Codex and MCP skills for prompt injection, data exfiltration, supply-chain risks and related patterns before you install them; it also ships an MCP extra so you can run it from a client. Browse other packs in the ',
         { href: '/category/skills/', label: 'skills category' },
-        '. Servers can now ship skills too (SEP-2640, Skills over MCP; public beta in Claude and Claude Code since 2026-11-24), so approving a server also approves what it tells your agent to do. Treat server-served skills as untrusted input: the spec requires clients to show which server a skill came from, ask before running any code a skill requests, and ignore allowed-tools grants from MCP-served skills. Check your client does this, and read the server’s skills before you enable it.',
+        '. Servers can now ship skills too (SEP-2640, Skills over MCP; public beta in Claude and Claude Code since 2026-11-24), so approving a server also approves what it tells your agent to do. Treat server-served skills as untrusted input: the spec requires clients to show which server a skill came from, ask before running any code a skill requests, and ignore allowed-tools grants from MCP-served skills. Check your client does this, and read the server’s skills before you enable it. Full explainer: ',
+        { href: '/guides/skills-over-mcp/', label: 'Skills over MCP' },
+        '.',
       ],
     },
     {

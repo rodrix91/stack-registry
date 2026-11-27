@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+
+const TITLE = 'Skills over MCP (SEP-2640): what changes for MCP servers and agent skills';
+const DESCRIPTION = 'MCP servers can now ship Agent Skills alongside their tools. What SEP-2640 defines, which clients support it, and how to vet a server that serves skills.';
+const CHECKED = '2026-11-26';
+const faq = [
+  { q: 'What is Skills over MCP?', a: 'An MCP extension (SEP-2640) that lets a server serve Agent Skills as MCP resources, so the skill that teaches an agent to use a server ships with the server.' },
+  { q: 'Do I still need to install skills separately?', a: 'Not for servers that ship their own. Standalone skill packs and servers without built-in skills still need separate installs.' },
+  { q: 'Can an MCP server prompt-inject my agent through a skill?', a: 'It can try: skill text is instructions to the model. The spec requires clients to treat it as untrusted, label its origin, and gate code execution behind per-skill approval, so use a client that does and read the skills first.' },
+  { q: 'Which clients support Skills over MCP?', a: 'Claude and Claude Code (public beta since 24 Nov 2026). It is an open extension, so others can add it; we have not verified other clients yet.' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base title={TITLE} description={DESCRIPTION} jsonld={[faqLd]}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · checked {CHECKED}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{TITLE}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <p style="margin-top:8px;margin-bottom:0">SEP-2640 lets an MCP server ship <strong>Agent Skills</strong> (a folder with a SKILL.md plus optional references and scripts) next to its tools. Each skill file is exposed as an MCP resource, usually under <code>skill://&lt;skill-path&gt;/&lt;file&gt;</code>, and two new methods, <code>skills/list</code> and <code>skills/get</code>, tell the client which skills the server offers. Claude and Claude Code put it into public beta on 24 Nov 2026. One install gets you the tools <em>and</em> the playbook for using them, but approving a server now also approves what it tells your agent to do.</p>
+    </div>
+    <h2>What SEP-2640 actually defines</h2>
+    <ul>
+      <li><strong>Skills are resources.</strong> No new skill format: the skill must follow the Agent Skills spec (SKILL.md with <code>name</code> and <code>description</code> frontmatter). SEP-2640 only defines how it travels over MCP.</li>
+      <li><strong>URI convention.</strong> <code>skill://git-workflow/SKILL.md</code>, <code>skill://acme/billing/refunds/SKILL.md</code>. The last path segment always equals the skill's <code>name</code>. Other schemes (e.g. <code>github://…</code>) are allowed.</li>
+      <li><strong>Three methods.</strong> <code>skills/list</code> (enumerate, may be partial for huge catalogs), <code>skills/get</code> (one skill by URI), and optional <code>resources/directory/read</code> (browse a skill's supporting files).</li>
+      <li><strong>Progressive disclosure.</strong> The client reads only name and description up front and loads the full instructions when a task needs them, so context stays small.</li>
+      <li><strong>Why it exists.</strong> The SEP names three problems: servers and their companion skills were versioned and installed separately, server <code>instructions</code> are too small for long workflows, and several projects had invented incompatible <code>skill://</code> schemes.</li>
+    </ul>
+    <h2>Who supports it (as of 2026-11-26)</h2>
+    <ul>
+      <li><strong>Claude and Claude Code:</strong> public beta since 24 Nov 2026; on by default for Pro, Max and Ultra; Team plans after an admin enables it; Enterprise "coming soon" (Anthropic announcement).</li>
+      <li>Early servers named by Anthropic: Shopify, HubSpot, Atlassian; Carta "coming soon".</li>
+      <li>Other clients: it is an open MCP extension, so any compatible client can add it. We have not verified support in other clients yet; check your client's changelog.</li>
+    </ul>
+    <h2>What it means if you pick tools from a registry</h2>
+    <div class="cmp-wrap"><table class="cmp">
+      <thead><tr><th scope="col">Before</th><th scope="col">With Skills over MCP</th></tr></thead>
+      <tbody>
+        <tr><td>Install a server, then hunt for a separate skill pack (if one exists)</td><td>The server can carry its own skills; they update with the server</td></tr>
+        <tr><td>Skill packs and servers versioned separately</td><td>One version, one install</td></tr>
+        <tr><td>Approving a server = approving what it can <strong>do</strong></td><td>Approving a server = approving what it can do <strong>and what it tells your agent to do</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">Standalone skill packs still make sense, and some, like <a href="/servers/stitch-skills/">Stitch Skills</a>, still need a separate MCP server. Browse the <a href="/category/skills/">skills category</a>.</p>
+    <h2>Security: what the spec requires from clients</h2>
+    <p>SEP-2640's "Security Implications" section is unusually strict. Clients (hosts) MUST:</p>
+    <ol>
+      <li><strong>Treat skill content as untrusted input.</strong> Connecting a server does not make its skills authoritative.</li>
+      <li><strong>Show origin.</strong> MCP-served skills must be tagged with the server they came from, never presented as if they were your local skills.</li>
+      <li><strong>No code execution without per-skill approval.</strong> Hooks, frontmatter scripts, or instructions that tell the model to run a command must be approval-gated.</li>
+      <li><strong>Keep reads in their lane.</strong> A skill from server A must not trigger reads against server B without explicit approval naming both.</li>
+      <li><strong>Stop name hijacking.</strong> A server cannot silently shadow a same-named skill from another server or your filesystem; collisions should be surfaced.</li>
+      <li><strong>Ignore permission grants.</strong> <code>allowed-tools</code> in an MCP-served skill must be ignored unless you approved that grant for that skill.</li>
+    </ol>
+    <h2>How to vet a server that ships skills (4 checks)</h2>
+    <ol>
+      <li><strong>Read the skills before you enable the server.</strong> List them (<code>skills/list</code>) or read the SKILL.md files in the repo. Look for instructions to run shell commands, fetch URLs, or send data elsewhere.</li>
+      <li><strong>Scan them.</strong> <a href="/servers/nvidia-skillspector/">NVIDIA SkillSpector</a> scans MCP and Claude Code skills for prompt injection, exfiltration and supply-chain patterns.</li>
+      <li><strong>Check your client honours the spec.</strong> Does it show which server a skill came from? Does it ask before running code a skill asks for?</li>
+      <li><strong>Pin the server version.</strong> Skills update with the server, so a remote or unpinned server can change its instructions later. See the full <a href="/guides/vet-an-mcp-server/">10-minute vet checklist</a>.</li>
+    </ol>
+    <p class="muted">Sources: <a href="https://modelcontextprotocol.io/seps/2640-skills-extension">SEP-2640</a> (status Final, created 2026-04-23) and Anthropic's <a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">announcement</a>, both fetched 2026-11-26.</p>
+    <h2>Questions</h2>
+    {faq.map((f) => (<details class="faq"><summary>{f.q}</summary><p class="muted">{f.a}</p></details>))}
+    <div style="margin-top:36px"><Newsletter /></div>
+  </div>
+</section>
+<style>
+.cmp-wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp thead th{font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-transform:uppercase}
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+</style>
+</Base>
