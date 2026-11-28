@@ -1,0 +1,35 @@
+{
+ "repo": "usebruno/bruno-mcp",
+ "path": "",
+ "name": "Bruno MCP",
+ "category": "dev-tools",
+ "auth": "none",
+ "tags": [
+  "bruno",
+  "api",
+  "testing"
+ ],
+ "description": "Official Bruno MCP server: lets agents discover, inspect and run requests from local Bruno API collections; collections stay on disk.",
+ "stars": 36,
+ "pushed": "2026-11-23",
+ "license": "MIT",
+ "owner": "usebruno",
+ "homepage": "https://github.com/usebruno/bruno-mcp",
+ "readme": "https://github.com/usebruno/bruno-mcp",
+ "slug": "bruno-mcp",
+ "configs": [
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add bruno -- npx -y @usebruno/mcp"
+  },
+  {
+   "client": "Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"bruno\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@usebruno/mcp\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-11-28",
+ "verification": "Config snippets copied verbatim from the official README on 2026-11-28. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}
