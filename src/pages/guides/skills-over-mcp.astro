@@ -10,6 +10,7 @@ const faq = [
   { q: 'Do I still need to install skills separately?', a: 'Not for servers that ship their own. Standalone skill packs and servers without built-in skills still need separate installs.' },
   { q: 'Can an MCP server prompt-inject my agent through a skill?', a: 'It can try: skill text is instructions to the model. The spec requires clients to treat it as untrusted, label its origin, and gate code execution behind per-skill approval, so use a client that does and read the skills first.' },
   { q: 'Which clients support Skills over MCP?', a: 'Claude and Claude Code (public beta since 24 Nov 2026). It is an open extension, so others can add it; we have not verified other clients yet.' },
+  { q: 'Can I customize a skill a server ships?', a: "Not in place: a served skill is versioned and updated with the server, so local edits are not part of the model. If you need different behaviour, keep your own local skill alongside the server's, or pin the server version so its skills do not change under you." },
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
