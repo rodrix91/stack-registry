@@ -1,0 +1,35 @@
+{
+ "repo": "LeulAria/Aria-Icons",
+ "path": "",
+ "name": "Aria Icons MCP",
+ "category": "design",
+ "auth": "none",
+ "tags": [
+  "icons",
+  "svg",
+  "design"
+ ],
+ "description": "MCP server and CLI for searching 1.4M open-source SVG icons from coding agents.",
+ "stars": 113,
+ "pushed": "2026-10-17",
+ "license": "MIT",
+ "owner": "LeulAria",
+ "homepage": "https://icons.leularia.com",
+ "readme": "https://github.com/LeulAria/Aria-Icons",
+ "slug": "aria-icons",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON, local stdio)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"aria-icons\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"aria-icons\"]\n    }\n  }\n}"
+  },
+  {
+   "client": "Remote HTTP (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"aria-icons\": {\n      \"url\": \"https://icons.leularia.com/api/mcp\"\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-11-30",
+ "verification": "Config snippets copied verbatim from the official README on 2026-11-30. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}
