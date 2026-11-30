@@ -4,7 +4,7 @@
 // Stack Registry listings (mcp-audit, nvidia-skillspector, alpaca-mcp-server, browserbase-mcp) and /about "How we verify".
 // Do not invent runtime tests; we did not run these tools.
 // Skills-over-MCP line (Vela 2026-11-26): modelcontextprotocol.io/seps/2640-skills-extension Security Implications + claude.com/resources/articles/skills-over-mcp-tasks-and-more (fetched 2026-11-26).
-// Security-advisory step (Vela 2026-11-20): GHSA data from GitHub repo advisories API, modelcontextprotocol/servers (checked 2026-11-18) and modelcontextprotocol/python-sdk (checked 2026-11-20).
+// Security-advisory step (Vela 2026-11-20): GHSA data from GitHub repo advisories API, modelcontextprotocol/servers (checked 2026-11-18, 2026-11-30) and modelcontextprotocol/python-sdk (checked 2026-11-20).
 
 export type Rich = string | { href: string; label: string };
 
@@ -90,9 +90,9 @@ export const VET_GUIDE = {
     {
       title: 'Published security advisories',
       parts: [
-        'Check the repository’s Security tab (GitHub security advisories) and pin a version at or above the latest fix. Official servers get advisories too: on 2026-11-18 the MCP project published six advisories for the reference ',
+        'Check the repository’s Security tab (GitHub security advisories) and pin a version at or above the latest fix. Official servers get advisories too: on 2026-11-18 and again on 2026-11-27 the MCP project published advisories for the reference ',
         { href: '/servers/git/', label: 'Git server' },
-        ' (five high, one medium), all fixed in mcp-server-git 2026.11.18 (',
+        ' (six on 11-18, six more on 11-27), fixed in mcp-server-git 2026.11.27; the 11-27 batch also covered the Fetch server (mcp-server-fetch 2026.11.27) and the Memory server (@modelcontextprotocol/server-memory 2.2.2) (',
         { href: 'https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-pm7p-vphh-2cg7', label: 'GHSA-pm7p-vphh-2cg7' },
         ' and others). If you build your own server or client on the ',
         { href: '/servers/mcp-python-sdk/', label: 'MCP Python SDK' },
@@ -129,7 +129,7 @@ export const VET_GUIDE = {
     },
     {
       q: 'Do official MCP servers have security vulnerabilities?',
-      a: 'Sometimes, yes. In November 2026 the reference Git server received six advisories, fixed in mcp-server-git 2026.11.18. Check the repository’s security advisories and keep servers and SDKs on the latest patched version.',
+      a: 'Sometimes, yes. In November 2026 the reference Git server received twelve advisories in two batches (latest fix: mcp-server-git 2026.11.27), and the Fetch and Memory servers received one each (mcp-server-fetch 2026.11.27, server-memory 2.2.2). Check the repository’s security advisories and keep servers and SDKs on the latest patched version.',
     },
     {
       q: 'Does Stack Registry test every server?',
