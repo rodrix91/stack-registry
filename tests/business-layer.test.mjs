@@ -61,15 +61,16 @@ test('Gumroad token: constant-time, min length', () => {
 
 test('session sign/verify, tamper, expiry, weak secret', async () => {
   const s = 'k'.repeat(40), now = 1_800_000_000;
-  const tok = await signSession(s, 'rodrix91', 3600, now);
-  assert.equal(await verifySession(s, tok, now + 10), 'rodrix91');
+  const tok = await signSession(s, { id: 71565493, login: 'rodrix91' }, 3600, now);
+  const v = await verifySession(s, tok, now + 10);
+  assert.equal(v.id, '71565493'); assert.equal(v.login, 'rodrix91'); assert.equal(v.exp, now + 3600);
   assert.equal(await verifySession(s, tok, now + 3601), null);
   assert.equal(await verifySession('z'.repeat(40), tok, now), null);
   const [p, sig] = tok.split('.');
-  const forged = Buffer.from(JSON.stringify({ sub: 'attacker', exp: now + 999 })).toString('base64url');
+  const forged = Buffer.from(JSON.stringify({ sub: '1', login: 'attacker', sid: 'x', iat: now, exp: now + 999 })).toString('base64url');
   assert.equal(await verifySession(s, `${forged}.${sig}`, now), null);
   assert.equal(await verifySession(s, `${p}.`, now), null);
-  await assert.rejects(signSession('short', 'x'));
+  await assert.rejects(signSession('short', { id: 1, login: 'x' }));
   assert.equal(readCookie(new Request('https://x', { headers: { cookie: 'a=1; __Host-sr_admin=abc.def' } }), '__Host-sr_admin'), 'abc.def');
 });
 

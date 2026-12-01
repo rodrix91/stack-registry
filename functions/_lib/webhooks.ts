@@ -7,8 +7,8 @@ function bytesToB64(bytes: ArrayBuffer): string { return btoa(String.fromCharCod
 // Standard Webhooks key derivation: "whsec_<base64>" is base64-decoded (spec);
 // Whop "ws_..." secrets are used as literal UTF-8 HMAC keys (Whop docs / Hookdeck guide, 2026). Verify with Whop's
 // "send test event" before going live.
-export function webhookKey(secret: string): Uint8Array {
-  return secret.startsWith('whsec_') ? b64ToBytes(secret.slice(6)) : new TextEncoder().encode(secret);
+export function webhookKey(secret: string): Uint8Array<ArrayBuffer> {
+  return (secret.startsWith('whsec_') ? b64ToBytes(secret.slice(6)) : new TextEncoder().encode(secret)) as Uint8Array<ArrayBuffer>;
 }
 
 export async function signStandardWebhook(secret: string, id: string, ts: string, body: string): Promise<string> {

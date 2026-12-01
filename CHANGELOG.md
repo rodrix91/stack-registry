@@ -3,6 +3,11 @@
 All notable changes to Stack Registry. Dates are America/La_Paz. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
+### Branch feat/business-layer (not merged, not deployed)
+- Business layer: `/api/submit`, signed Whop and Gumroad webhooks, D1 schema/migrations, `/admin`.
+- Admin auth: GitHub OAuth with state + PKCE S256, allowlist by GitHub numeric id 71565493 (rodrix91), signed `__Host-` session cookie (HttpOnly, Secure, SameSite=Lax, 8 h expiry inside the signature), CSRF (same-origin + per-session token) on all admin mutations, POST-only logout, audit_log for login/denied/logout/csrf/status/fulfillment/export.
+- Admin mutations: submission status, order fulfillment. Audit log view on the dashboard.
+- Tests: 26 unit/handler tests (in-memory SQLite with the real migration, mocked GitHub), 24 local HTTP integration checks.
 
 ## 2026-11-30 — Build phase A
 ### Added

@@ -14,7 +14,8 @@ export interface Env {
   GITHUB_CLIENT_ID?: string;       // GitHub OAuth App (admin login)
   GITHUB_CLIENT_SECRET?: string;   // secret
   SESSION_SECRET?: string;         // secret, >= 32 chars
-  ADMIN_GITHUB_LOGIN?: string;     // default rodrix91
+  ADMIN_GITHUB_ID?: string;        // allowlisted GitHub numeric user id; default 71565493 (rodrix91)
+  ADMIN_GITHUB_LOGIN?: string;     // display only; authorization uses ADMIN_GITHUB_ID
 }
 
-export interface Ctx<P = Record<string, string>> { request: Request; env: Env; params: P; data: Record<string, unknown>; next: () => Promise<Response>; waitUntil?: (p: Promise<unknown>) => void }
+export interface Ctx<P = Record<string, string>> { request: Request; env: Env; params: P; data: { admin?: import('./session.ts').Session; csrf?: string; form?: FormData; [k: string]: unknown }; next: () => Promise<Response>; waitUntil?: (p: Promise<unknown>) => void }

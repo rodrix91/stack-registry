@@ -6,7 +6,8 @@ compatibility_date = "2026-11-01"
 
 [vars]
 SITE_ORIGIN = "https://stack-registry-2u7.pages.dev"
-ADMIN_GITHUB_LOGIN = "rodrix91"
+ADMIN_GITHUB_ID = "71565493"     # github.com/rodrix91 numeric id: the only account allowed into /admin
+ADMIN_GITHUB_LOGIN = "rodrix91"  # display only
 
 [[d1_databases]]
 binding = "DB"
