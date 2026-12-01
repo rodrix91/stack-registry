@@ -1,0 +1,2 @@
+# Throwaway local-dev SESSION_SECRET accidentally committed in 7c13727 and removed in the next commit; it was never used outside the box and has been rotated locally.
+7c13727e69fbdacfacda9cfdb5418fcb52b2e9e2:.dev.vars:generic-api-key:2
