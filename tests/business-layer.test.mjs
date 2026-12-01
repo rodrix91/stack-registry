@@ -34,7 +34,7 @@ test('rejects unknown category, long fields, bad email, control/bidi chars', () 
 test('honeypot', () => { assert.equal(isHoneypotFilled({ website: 'x' }), true); assert.equal(isHoneypotFilled({ website: '' }), false); });
 
 test('Standard Webhooks: valid, tampered, stale, missing, unconfigured', async () => {
-  const secret = 'ws_test_0123456789abcdef', id = 'msg_1', now = 1_800_000_000, ts = String(now), body = '{"type":"payment.succeeded"}';
+  const secret = 'ws_test_0123456789abcdef', id = 'msg_1', now = 1_800_000_000, ts = String(now), body = '{"type":"payment.succeeded"}'; // gitleaks:allow (public test fixture / Standard Webhooks spec vector)
   const sig = await signStandardWebhook(secret, id, ts, body);
   const h = (s) => new Headers({ 'webhook-id': id, 'webhook-timestamp': ts, 'webhook-signature': s });
   assert.deepEqual(await verifyStandardWebhook(secret, h(`v1,${sig}`), body, 300, now), { ok: true, id });
@@ -47,8 +47,8 @@ test('Standard Webhooks: valid, tampered, stale, missing, unconfigured', async (
 });
 test('Standard Webhooks whsec_ keys are base64-decoded (spec vector)', async () => {
   // Vector from the Standard Webhooks reference implementation.
-  const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-  const sig = await signStandardWebhook(secret, 'msg_p5jXN8AQM9LWM0D4loKWxJek', '1614265330', '{"test": 2432232314}');
+  const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'; // gitleaks:allow (public test fixture / Standard Webhooks spec vector)
+  const sig = await signStandardWebhook(secret, 'msg_p5jXN8AQM9LWM0D4loKWxJek', '1614265330', '{"test": 2432232314}'); // gitleaks:allow (public test fixture / Standard Webhooks spec vector)
   assert.equal(sig, 'g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=');
 });
 test('Gumroad token: constant-time, min length', () => {
