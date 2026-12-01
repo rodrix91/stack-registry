@@ -1,0 +1,4 @@
+# Public test fixtures (Standard Webhooks spec vector + dummy secrets) in an earlier commit of tests/business-layer.test.mjs
+be2ecc06b248be918b5bb59cfe24c1a18d6c8654:tests/business-layer.test.mjs:generic-api-key:37
+be2ecc06b248be918b5bb59cfe24c1a18d6c8654:tests/business-layer.test.mjs:generic-api-key:50
+be2ecc06b248be918b5bb59cfe24c1a18d6c8654:tests/business-layer.test.mjs:generic-api-key:51
