@@ -1,0 +1,16 @@
+# Cloudflare Pages config for the business layer (branch feat/business-layer; NOT active in production yet).
+# Never run bare `wrangler deploy`; use `wrangler pages deploy` (see docs/runbook.md).
+name = "stack-registry"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+
+[vars]
+SITE_ORIGIN = "https://stack-registry-2u7.pages.dev"
+ADMIN_GITHUB_LOGIN = "rodrix91"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stack-registry-db"
+# Placeholder until the free D1 database is created: `npx wrangler d1 create stack-registry-db`
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
