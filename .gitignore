@@ -3,3 +3,7 @@ dist/
 .astro/
 .env*
 !.env.example
+
+# Local Cloudflare dev artifacts
+.dev.vars
+.wrangler/
