@@ -1,0 +1,6 @@
+---
+// Shown while legal pages are drafts awaiting the owner's review. Remove (set LEGAL.draft=false) after review.
+import { LEGAL } from '../config';
+---
+{LEGAL.draft && <p class="legal-draft" role="note"><strong>Draft, pending owner review.</strong> This text has not yet been reviewed by the site owner or a lawyer. Items marked [CONFIRM] need confirmation.</p>}
+<style>.legal-draft{border:2px dashed var(--ink3);padding:12px 14px;margin:0 0 24px;font-size:.95rem}</style>

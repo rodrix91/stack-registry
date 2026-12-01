@@ -1,11 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../config';
+import LegalDraftNotice from '../components/LegalDraftNotice.astro';
+import { SITE, LEGAL } from '../config';
+const mail = SITE.email;
 ---
-<Base title="Privacy policy" description="Stack Registry privacy policy.">
-<section style="padding-top:56px"><div class="wrap prose"><h1 style="font-size:2.4rem">Privacy policy</h1><p class="dim">Last updated 2026-10-30</p>
-<p>We collect as little as possible. No ads, no cross-site trackers, no cookies for browsing.</p>
-<h2>What we collect</h2><ul><li><strong>Newsletter:</strong> your email address, held by our email provider, used only to send the newsletter.</li><li><strong>Submissions:</strong> the details you send in the submit form, used to review your listing.</li><li><strong>Analytics:</strong> if enabled, cookieless aggregate page statistics with no personal profiles.</li><li><strong>Payments:</strong> processed by a third-party store; we never see your card details.</li></ul>
-<h2>Your rights</h2><p>{SITE.email ? <>Ask for access or deletion any time at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</> : <>We do not collect personal data yet (no forms, accounts or tracking are active). A contact address will be published here before that changes.</>}</p>
-<p>The stack finder runs entirely in your browser; your goal text is never sent to us.</p></div></section>
+<Base title="Privacy policy" description="What Stack Registry collects, why, who processes it and how to delete it.">
+<section style="padding-top:56px"><div class="wrap prose"><h1 style="font-size:2.4rem">Privacy policy</h1><p class="dim">Last updated {LEGAL.updated}</p>
+<LegalDraftNotice />
+<p>Controller: {LEGAL.seller} <span class="dim">[CONFIRM]</span>, contact <a href={`mailto:${mail}`}>{mail}</a>. We collect as little as possible: no ads, no cross-site trackers, no advertising or tracking cookies.</p>
+<h2>What we collect and why</h2>
+<ul>
+<li><strong>Browsing:</strong> the site is static and hosted on Cloudflare Pages. Cloudflare processes technical request data (such as IP address and user agent) to deliver and protect the site. We do not run analytics scripts today; if we enable cookieless Cloudflare Web Analytics we will update this page.</li>
+<li><strong>Theme preference:</strong> if you use the dark-mode toggle, your choice is stored in your browser's local storage. It never leaves your device.</li>
+<li><strong>Stack finder:</strong> runs entirely in your browser; your goal text is never sent to us.</li>
+<li><strong>Emails you send us</strong> (support, submissions by email): your address and message, kept to answer you and handle your request.</li>
+<li><strong>Submissions:</strong> the tool details and contact email you send, used to review and publish the listing. Public listing fields (name, repository, description) are published; your contact email is not.</li>
+<li><strong>Newsletter:</strong> if you subscribe, your email is held by Substack, which sends the newsletter under its own privacy policy. Unsubscribe from any issue.</li>
+<li><strong>Purchases:</strong> handled by Whop or Gumroad. They process your payment details; we receive your email, the product bought, the amount and the order reference, and use them to deliver the placement, keep business records and handle refunds. We never see card numbers.</li>
+</ul>
+<h2>Legal basis</h2>
+<p>Performing a contract (purchases, submissions), legitimate interest (security, answering email), consent (newsletter), and legal obligations (keeping transaction records).</p>
+<h2>Retention</h2>
+<p>Support email and declined submissions: up to 12 months. Order records: as long as required for accounting and tax purposes <span class="dim">[CONFIRM period]</span>. Newsletter: until you unsubscribe.</p>
+<h2>Processors</h2>
+<p>Cloudflare (hosting), Substack (newsletter), Whop and Gumroad (checkout), and our email provider for the support inbox. Some are located outside your country, including in the United States.</p>
+<h2>Your rights</h2>
+<p>You can ask for access, correction, deletion or a copy of your data, or object to its use, at <a href={`mailto:${mail}`}>{mail}</a>. We answer within 30 days. You may also complain to your local data protection authority.</p>
+</div></section>
 </Base>

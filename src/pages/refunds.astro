@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import LegalDraftNotice from '../components/LegalDraftNotice.astro';
+import { SITE, LEGAL } from '../config';
+const mail = SITE.email;
+---
+<Base title="Refund policy" description="When and how Stack Registry refunds paid placements.">
+<section style="padding-top:56px"><div class="wrap prose"><h1 style="font-size:2.4rem">Refund policy</h1><p class="dim">Last updated {LEGAL.updated}</p>
+<LegalDraftNotice />
+<p>Email <a href={`mailto:${mail}`}>{mail}</a> with your order reference. Approved refunds go back to the original payment method through the checkout you used (Whop or Gumroad); bank timing depends on your card issuer.</p>
+<h2>Fast-track review ($59, one-time)</h2>
+<ul><li>Full refund if we have not started the review, or if we miss the 72-hour window and you ask for a refund.</li><li>Full refund if your listing is declined for safety or accuracy reasons.</li><li>No refund once the listing is reviewed and published.</li></ul>
+<h2>Featured listing ($149 / month)</h2>
+<ul><li>Cancel any time to stop the next renewal; the slot stays live until the end of the paid month.</li><li>Full refund of the current month if you ask within 48 hours of purchase and the slot has not gone live.</li><li>Pro-rata refund of unused time if we remove the placement for any reason other than a breach of our <a href="/terms/">terms</a>.</li></ul>
+<h2>Weekly sponsor ($99 / week)</h2>
+<ul><li>Full refund if you cancel at least 7 days before your sponsored week starts.</li><li>No refund once the week has started, unless we fail to run the placement.</li></ul>
+<h2>Chargebacks</h2>
+<p>Please contact us first; we resolve most problems within 2 business days. Statutory consumer rights in your country are not affected.</p>
+<p class="dim">Seller: {LEGAL.seller} [CONFIRM].</p>
+</div></section>
+</Base>

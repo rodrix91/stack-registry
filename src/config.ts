@@ -8,6 +8,13 @@ export const SITE = {
   x: '', // TODO(rodrigo): X handle for the brand
   locale: 'en',
 };
+export const LEGAL = {
+  draft: true, // TODO(rodrigo): set false after reviewing /terms/, /privacy/, /refunds/
+  // TODO(rodrigo) [CONFIRM]: exact legal seller name. No company registration or tax ID is published because none was provided.
+  seller: 'Rodrigo Pantoja Navajas (Stack Registry)',
+  country: 'Bolivia', // TODO(rodrigo) [CONFIRM]: country of residence / governing law
+  updated: '2026-11-30',
+};
 export const CHECKOUT = {
   // Primary checkout: Whop (business 'Stack Registry', biz_lDFrvEaNjWT4JW).
   fastTrack: 'https://whop.com/checkout/plan_cNb8ZAzXZU4yT',      // $59 one-time fast-track review
