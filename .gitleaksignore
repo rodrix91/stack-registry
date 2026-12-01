@@ -1,4 +1,7 @@
-# Public test fixtures (Standard Webhooks spec vector + dummy secrets) in an earlier commit of tests/business-layer.test.mjs
+# Known non-secrets (reviewed 2026-11-30):
+# - public test fixtures in tests/business-layer.test.mjs (Standard Webhooks spec vector + dummy values), commit be2ecc0
 be2ecc06b248be918b5bb59cfe24c1a18d6c8654:tests/business-layer.test.mjs:generic-api-key:37
 be2ecc06b248be918b5bb59cfe24c1a18d6c8654:tests/business-layer.test.mjs:generic-api-key:50
 be2ecc06b248be918b5bb59cfe24c1a18d6c8654:tests/business-layer.test.mjs:generic-api-key:51
+# - throwaway local-dev SESSION_SECRET committed in 7c13727, removed in 7e57a82, rotated locally, never used outside the dev box
+7c13727e69fbdacfacda9cfdb5418fcb52b2e9e2:.dev.vars:generic-api-key:2
