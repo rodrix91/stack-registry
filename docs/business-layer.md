@@ -1,6 +1,10 @@
 # Business layer (branch `feat/business-layer`, not deployed)
 
 Status: built and tested locally against `wrangler pages dev` with a local D1. **Not merged, not deployed.**
+
+Progress 2026-12-01 (America/La_Paz):
+- Done: GitHub OAuth App "Stack Registry Admin" created by the owner; Pages **production** secrets `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET` set (read-back: `npx wrangler pages secret list --project-name stack-registry`). Client id/secret pair verified against GitHub's token endpoint (`bad_verification_code` for a dummy code = credentials accepted).
+- Blocked: the box's Cloudflare API token has no D1 permission (`Authentication error [code: 10000]` on `GET /accounts/:id/d1/database`), so the D1 database is not created, `database_id` below is still the zero placeholder, and no D1 binding exists on the Pages project. Do **not** deploy this branch until the real id is in `wrangler.toml` (a placeholder id fails the deploy).
 Everything here runs on Cloudflare free tiers (Pages Functions = Workers Free: 100k req/day; D1 Free: 5 GB, 5M rows read/day, 100k rows written/day; Turnstile Free).
 
 ## What it adds
