@@ -26,13 +26,13 @@ const { latestVerified, sample: ex, sampleCode } = homepageCatalogSummary(all);
     <form class="bigsearch" action="/directory/" method="get" role="search" style="margin-top:26px"><label class="sr" for="q">Search the registry</label><input id="q" name="q" placeholder="postgres, browser, figma, unity…" /><button class="btn primary" type="submit">Look up</button></form>
     <p style="margin-top:16px"><a href="/finder/">Or describe what you're building →</a></p>
   </div>
-  {ex && <a href={`/servers/${ex.slug}/`} style="text-decoration:none;color:var(--ink);display:block;transform:rotate(1.6deg)" aria-label={`Sample entry: ${ex.name}`}>
+  {ex && <a href={`/servers/${ex.slug}/`} style="text-decoration:none;color:var(--ink);display:block;transform:rotate(1.6deg)">
     <span class="tab">Sample entry</span>
     <div class="sheet ruled" style="padding:24px;border-top-left-radius:0;box-shadow:10px 10px 0 var(--ink)">
       <div style="display:flex;justify-content:space-between"><span class="id">{ex.rid}</span><span class="stamp">Source-documented config</span></div>
       <h2 style="font-size:2rem;margin:14px 0 4px">{ex.name}</h2><p class="dim mono" style="font-size:.8rem">{ex.repo}</p>
       <dl class="spec" style="grid-template-columns:110px 1fr;font-size:.92rem;margin:14px 0"><dt>Stars</dt><dd>★ {fmtStars(ex.stars)}</dd><dt>License</dt><dd>{ex.license}</dd><dt>Auth</dt><dd>{AUTH[ex.auth]}</dd></dl>
-      <pre class="mono" style="margin:0;background:var(--ink);color:#e6e8ff;padding:12px;border-radius:3px;font-size:12.5px;overflow:auto">{sampleCode}</pre>
+      <pre class="mono" tabindex="0" aria-label="Sample install command" style="margin:0;background:var(--navy);color:#e6e8ff;padding:12px;border-radius:3px;font-size:12.5px;overflow:auto">{sampleCode}</pre>
     </div></a>}
 </div></section>
 <section style="padding-top:24px"><div class="wrap">

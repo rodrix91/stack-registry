@@ -39,6 +39,7 @@ const gumNote = (id: string) => id === 'sponsorship' ? ' (one-time, 1 week)' : i
 .maker-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .maker-plan{display:flex;flex-direction:column;gap:10px;padding:16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper)}
 .maker-plan.hl{background:var(--sky)}
+.maker-plan.hl .label,.maker-plan.hl .maker-price span{color:var(--ink2)}
 .maker-price{font:700 1.7rem/1 var(--display);letter-spacing:-.03em;margin:0;color:var(--ink)}
 .maker-price span{font:500 .85rem/1 var(--mono);letter-spacing:.04em;color:var(--ink3);text-transform:none}
 .maker-plan .btn{justify-content:center;width:100%;box-sizing:border-box}

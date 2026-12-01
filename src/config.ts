@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://stack-registry-2u7.pages.dev', // free Cloudflare Pages URL; TODO(rodrigo): swap when a domain is bought
   tagline: 'The verified directory of MCP servers, agent skills and starter stacks.',
   description: 'Find MCP servers, agent skills and starter stacks for Cursor, Claude Code and other AI coding agents — with install configs copied from official docs and a visible verification date on every listing.',
-  email: '', // TODO(rodrigo): set a real inbox. Empty => contact/checkout/newsletter show honest 'opening soon' states
+  email: 'rodrixlabs+support@mail.grokbot.com', // public support inbox (agent inbox alias). Empty => contact/checkout/newsletter show honest 'opening soon' states
   x: '', // TODO(rodrigo): X handle for the brand
   locale: 'en',
 };

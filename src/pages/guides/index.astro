@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { GUIDES } from '../../data/guides';
+import { CATEGORIES } from '../../data/taxonomy';
+import { VET_GUIDE } from '../../data/vet-guide';
+import { SITE } from '../../config';
+const standalone = [
+  { href: '/guides/vet-an-mcp-server/', title: VET_GUIDE.title, blurb: VET_GUIDE.description },
+  { href: '/guides/skills-over-mcp/', title: 'Skills over MCP (SEP-2640): what changes for MCP servers and agent skills', blurb: 'MCP servers can now ship Agent Skills alongside their tools. What SEP-2640 defines, which clients support it, and how to vet a server that serves skills.' },
+  { href: '/guides/best-mcp-server-for-databases/', title: 'Best MCP server for database access (2026)', blurb: 'Postgres, MongoDB, Redis, ClickHouse, Elasticsearch or DuckDB: a comparison built from our verified listings, with a safety checklist.' },
+  { href: '/guides/best-mcp-server-for-web-scraping/', title: 'Best MCP server for web scraping (2026)', blurb: 'Fetch, Firecrawl, Apify, Scrapling, Exa, Tavily and browser servers compared from our verified listings.' },
+  { href: '/guides/best-mcp-server-for-search/', title: 'Best MCP server for web search & deep research (2026)', blurb: 'Perplexity, Exa, Tavily, Brave Search and Firecrawl compared from our verified listings.' },
+];
+const category = Object.keys(GUIDES).filter((k) => CATEGORIES[k]).map((k) => ({ href: `/category/${k}/`, title: `How to choose: ${CATEGORIES[k].name}`, blurb: CATEGORIES[k].blurb, checked: GUIDES[k].checked }));
+const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Guides', url: `${SITE.url}/guides/`, hasPart: [...standalone, ...category].map((g) => ({ '@type': 'Article', headline: g.title, url: `${SITE.url}${g.href}` })) };
+---
+<Base title="Guides" description="Practical, source-checked guides for choosing and vetting MCP servers and agent skills: comparisons, checklists and category picks." jsonld={ld}>
+<section style="padding-top:56px"><div class="wrap">
+<span class="label">Guides</span>
+<h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">Guides</h1>
+<p class="muted" style="font-size:1.15rem;max-width:680px">Comparisons and checklists built from our verified listings. Every claim links back to the maintainer's own docs.</p>
+<div class="head" style="margin-top:36px"><h2>Checklists &amp; comparisons</h2></div>
+<ul class="guide-list" style="list-style:none;padding:0;margin:0">{standalone.map((g) => <li class="sheet"><a href={g.href}><h3>{g.title}</h3><p>{g.blurb}</p></a></li>)}</ul>
+<div class="head" style="margin-top:48px"><h2>Category picks</h2></div>
+<ul class="guide-list" style="list-style:none;padding:0;margin:0">{category.map((g) => <li class="sheet"><a href={g.href}><h3>{g.title}</h3><p>{g.blurb}</p><p class="mono" style="font-size:.78rem">Checked {g.checked}</p></a></li>)}</ul>
+</div></section>
+</Base>

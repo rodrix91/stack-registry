@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
+const topics = [
+  { t: 'Submit or correct a listing', d: 'Send the repository URL and what should change. You can also use the submit form.', s: 'Listing correction' },
+  { t: 'Orders, fast-track and sponsorships', d: 'Include the email you used at checkout and the Whop or Gumroad receipt number.', s: 'Order question' },
+  { t: 'Refunds', d: 'Tell us which purchase and why. Paid placements we decline or remove are refunded for the unused period.', s: 'Refund request' },
+  { t: 'Privacy requests', d: 'Ask for a copy or deletion of the personal data we hold about you.', s: 'Privacy request' },
+];
+---
+<Base title="Contact" description="Contact Stack Registry about listings, corrections, orders, refunds or privacy requests.">
+<section style="padding-top:56px"><div class="wrap prose">
+<span class="label">Contact</span>
+<h1 style="font-size:clamp(2rem,4vw,3rem);margin-top:12px">Contact</h1>
+{SITE.email ? <>
+<p class="muted" style="font-size:1.15rem">Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. A person reviews every message.</p>
+<dl class="spec" style="margin-top:28px">{topics.map((x) => <><dt>{x.t}</dt><dd><p style="margin:0 0 6px">{x.d}</p><a href={mail(x.s)}>Email about this</a></dd></>)}</dl>
+<p class="dim" style="margin-top:24px;font-size:.92rem">Please do not send passwords, API keys or card details by email. Payments are handled by Whop or Gumroad; we never see card numbers.</p>
+</> : <p class="muted">A contact address will be published here soon.</p>}
+</div></section>
+</Base>
