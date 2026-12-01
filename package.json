@@ -17,7 +17,9 @@
     "test:jsonld": "node --test scripts/serialize-jsonld.test.mjs",
     "test:finder": "node --test scripts/finder-match.test.mjs",
     "test:directory": "node --test scripts/directory-search.test.mjs",
-    "test:homepage": "node --test scripts/homepage-catalog.test.mjs"
+    "test:homepage": "node --test scripts/homepage-catalog.test.mjs",
+    "check:links": "node scripts/dist-links.mjs",
+    "check:a11y": "node scripts/a11y-check.mjs"
   },
   "keywords": [],
   "author": "",
@@ -31,9 +33,14 @@
     "satori": "^0.63.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.65.1",
     "wrangler": "^4.161.0"
   },
   "overrides": {
     "fflate": "0.7.5"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }
