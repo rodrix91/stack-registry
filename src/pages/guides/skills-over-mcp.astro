@@ -4,7 +4,7 @@ import Newsletter from '../../components/Newsletter.astro';
 
 const TITLE = 'Skills over MCP (SEP-2640): what changes for MCP servers and agent skills';
 const DESCRIPTION = 'MCP servers can now ship Agent Skills alongside their tools. What SEP-2640 defines, which clients support it, and how to vet a server that serves skills.';
-const CHECKED = '2026-11-26';
+const CHECKED = '2026-12-01';
 const faq = [
   { q: 'What is Skills over MCP?', a: 'An MCP extension (SEP-2640) that lets a server serve Agent Skills as MCP resources, so the skill that teaches an agent to use a server ships with the server.' },
   { q: 'Do I still need to install skills separately?', a: 'Not for servers that ship their own. Standalone skill packs and servers without built-in skills still need separate installs.' },
@@ -31,10 +31,11 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
       <li><strong>Progressive disclosure.</strong> The client reads only name and description up front and loads the full instructions when a task needs them, so context stays small.</li>
       <li><strong>Why it exists.</strong> The SEP names three problems: servers and their companion skills were versioned and installed separately, server <code>instructions</code> are too small for long workflows, and several projects had invented incompatible <code>skill://</code> schemes.</li>
     </ul>
-    <h2>Who supports it (as of 2026-11-26)</h2>
+    <h2>Who supports it (as of 2026-12-01)</h2>
     <ul>
       <li><strong>Claude and Claude Code:</strong> public beta since 24 Nov 2026; on by default for Pro, Max and Ultra; Team plans after an admin enables it; Enterprise "coming soon" (Anthropic announcement).</li>
       <li>Early servers named by Anthropic: Shopify, HubSpot, Atlassian; Carta "coming soon".</li>
+      <li><strong>Server SDKs:</strong> <a href="https://github.com/laravel/mcp/releases/tag/v1.3.0">laravel/mcp v1.3.0</a> (released 2026-11-24) adds support for the MCP Skills extension (PR #410), so Laravel MCP servers can serve skills.</li>
       <li>Other clients: it is an open MCP extension, so any compatible client can add it. We have not verified support in other clients yet; check your client's changelog.</li>
     </ul>
     <h2>What it means if you pick tools from a registry</h2>

@@ -25,6 +25,7 @@ SEP-2640 lets an MCP server ship **Agent Skills** (a folder with a SKILL.md plus
 - **Claude and Claude Code:** public beta since 24 Nov 2026; on by default for Pro, Max and Ultra; Team plans after an admin enables it; Enterprise "coming soon" (Anthropic announcement).
 - Early servers named by Anthropic: Shopify, HubSpot, Atlassian; Carta "coming soon".
 - Other clients: it is an open MCP extension, so any compatible client can add it. We have not verified support in other clients yet; check your client's changelog.
+- Server SDKs: laravel/mcp v1.3.0 (released 2026-11-24) adds support for the MCP Skills extension (PR #410), so Laravel MCP servers can serve skills. Source: https://github.com/laravel/mcp/releases/tag/v1.3.0 (checked 2026-12-01).
 
 ## What it means if you pick tools from a registry
 | Before | With Skills over MCP |
