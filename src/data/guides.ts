@@ -87,7 +87,7 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   skills: {
-    checked: '2026-11-17',
+    checked: '2026-12-02',
     answer: 'Start with Skills CLI (`npx skills`) to find and install packs, then add Addy Osmani\'s Agent Skills, Matt Pocock\'s Skills or Superpowers for day-to-day engineering workflows. Layer Vercel, Supabase or Stitch packs when you work in those stacks, Hallmark when you need anti-slop design quality in UI work, and scan third-party packs with NVIDIA SkillSpector before installing.',
     picks: [
       { need: 'Find, add and update skills across harnesses', slug: 'skills-cli', why: 'Official CLI for the open agent skills ecosystem (`npx skills add …`). Works with Claude Code, Copilot, Cursor and others; MIT.' },
@@ -108,6 +108,7 @@ export const GUIDES: Record<string, Guide> = {
       { q: 'Which skill pack should I start with?', a: 'Install Skills CLI first, then Matt Pocock\'s Skills or Superpowers for general engineering. Add Vercel Agent Skills or Supabase Agent Skills when you work in those products, and Hallmark when UI polish matters.' },
       { q: 'Are third-party agent skills safe to install?', a: 'Treat a skill pack like any dependency: read the SKILL.md files before installing, prefer official or well-maintained repos, and scan unknown packs. NVIDIA SkillSpector is a free scanner (Apache-2.0) that checks agent skills for prompt injection, data exfiltration and supply-chain risks before you install them. Our MCP vetting checklist covers the rest.' },
       { q: 'How do I keep the same skills in Claude Code, Cursor and Copilot?', a: 'Use one tool that installs into several harnesses. Skills CLI adds packs for Claude Code, Copilot, Cursor and others. Microsoft APM (Agent Package Manager) goes further: one apm.yml lists skills, prompts, plugins and MCP servers, and `apm install` configures them across clients. Agentic Stack keeps a portable `.agent/` folder of memory and skills that several harnesses can read.' },
+      { q: 'Does GitHub Copilot support agent skills?', a: 'Yes. GitHub added Agent Skills support to Copilot on 2025-12-18. Skills (a folder with a SKILL.md) work in Copilot cloud agent, Copilot code review, Copilot CLI and agent mode in VS Code; project skills go in .github/skills, .claude/skills or .agents/skills, personal skills in ~/.copilot/skills or ~/.agents/skills.' },
     ],
   },
 };
