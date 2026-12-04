@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { PRICING, CHECKOUT, CHECKOUT_GUMROAD, SITE } from '../config';
+import { PRICING, CHECKOUT, CHECKOUT_GUMROAD, SITE, FOUNDING } from '../config';
 const faq = [
  ['Is a free listing really free?', 'Yes. Submit any open MCP server or agent tool and we review it in order. Paid options only change speed and placement, never whether a good tool gets listed.'],
  ['Does paying change your review?', 'No. Paid listings go through the same checks. Featured and sponsored placements are always visibly labelled.'],
@@ -18,6 +18,14 @@ const gum = (id: string) => (CHECKOUT_GUMROAD as Record<string, string>)[id] || 
 <section style="padding-top:64px"><div class="wrap">
  <span class="label">For makers · rate card</span><h1 style="font-size:clamp(2.4rem,5.4vw,4.2rem);margin-top:12px;max-width:860px">Reach builders at the moment they pick their stack.</h1>
  <p class="muted" style="font-size:1.15rem;max-width:640px">Registry readers arrive with intent: they are deciding what to install today. Get filed faster, sit on top of your drawer, or own the week.</p>
+ {FOUNDING.checkout && <div class="sheet founding" style="margin-top:36px;padding:24px 26px;box-shadow:8px 8px 0 var(--cobalt)">
+  <span class="label">Founding offer · {FOUNDING.slots} slots</span>
+  <h2 style="font-size:1.7rem;margin:8px 0 6px">{FOUNDING.name}: <span style="color:var(--cobalt)">{FOUNDING.price}</span> <span class="dim" style="font-size:1rem">{FOUNDING.cadence}</span></h2>
+  <p class="muted" style="margin:0 0 10px;max-width:680px">{FOUNDING.blurb}</p>
+  <ul style="margin:0 0 16px">{FOUNDING.features.map(f => <li>{f}</li>)}</ul>
+  <a class="btn primary" href={FOUNDING.checkout} rel="noopener">Get the founding listing</a>
+  <p class="dim" style="margin:10px 0 0;font-size:.88rem">Checkout on Gumroad. We are a young site and make no traffic promises.</p>
+ </div>}
  <div style="margin-top:44px">{PRICING.map((p, i) => { const hl = 'highlight' in p && p.highlight; return <div class={`ticket ${hl ? 'hl' : ''}`}>
   <div><span class="label" style={hl ? 'color:#c9ccff' : ''}>Ticket 0{i + 1}</span><h2 style="font-size:1.6rem;margin-top:10px">{p.name}</h2>{hl && <span class="stamp" style="color:#fff">Recommended</span>}</div>
   <div><p class="muted" style="font-size:1.05rem">{p.blurb}</p><ul>{p.features.map(f => <li>{f}</li>)}</ul></div>

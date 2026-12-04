@@ -33,6 +33,7 @@ import SubscribeLink from '../components/SubscribeLink.astro';
 <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={fullTitle} /><meta name="twitter:description" content={description} /><meta name="twitter:image" content={ogImage} />
 <script type="application/ld+json" set:html={serializeJsonLd(ld)} />
 {ANALYTICS.src && <script defer data-domain={ANALYTICS.domain} src={ANALYTICS.src}></script>}
+{ANALYTICS.cfBeaconToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: ANALYTICS.cfBeaconToken })}></script>}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

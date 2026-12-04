@@ -33,7 +33,10 @@ export const SUBMIT = {
   action: '/api/submit',
 };
 export const ANALYTICS = {
-  // TODO(rodrigo): privacy-friendly analytics, e.g. { src: 'https://plausible.io/js/script.js', domain: 'stack-registry-2u7.pages.dev' }
+  // Cloudflare Web Analytics (free, cookieless). The beacon token is public by design (it ships in every page).
+  // Enabled 2026-12-03 with Rodrigo's approval (t62u). CSP allows static.cloudflareinsights.com + cloudflareinsights.com.
+  cfBeaconToken: 'fb8021e26ebf43a886f350a7b4715719',
+  // Optional alternative provider (e.g. Plausible). Leave empty.
   src: '',
   domain: '',
 };
@@ -49,3 +52,20 @@ export const PRICING = [
   { id: 'sponsorship', name: 'Weekly sponsor', price: '$99', cadence: '/ week', blurb: 'One exclusive sponsor per week across the newsletter and homepage.', features: ['Exclusive: one sponsor per week', 'Newsletter top slot', 'Homepage sponsor card', 'Clearly marked as sponsored'] },
 ] as const;
 export const CLIENTS = ['Cursor', 'Claude Code', 'Claude Desktop', 'VS Code', 'Windsurf', 'Grok Bot'];
+// $29 one-time "Founding featured" offer (approved by Rodrigo 2026-12-03, t62u). Spec: kurion/drafts/09-founding-featured-29.md.
+// The /makers/ block stays hidden until `checkout` holds a real, tested Gumroad URL. Never ship a dead button.
+export const FOUNDING = {
+  checkout: '', // TODO: Gumroad product URL, e.g. https://rodrix91.gumroad.com/l/<slug>
+  name: 'Founding featured listing',
+  price: '$29',
+  cadence: 'one-time · 30 days',
+  slots: 10,
+  blurb: 'For our first makers: 30 days on the homepage featured rail, clearly labelled, plus a fresh review of your listing. One payment, no subscription.',
+  features: [
+    '30 days in the homepage "Featured" rail (always labelled as Featured)',
+    'Listing re-checked against your docs within 72 hours, with one revision round',
+    'README badge for your listing',
+    'At the end: the page-view count of your listing page (Cloudflare Web Analytics, aggregate)',
+    'No auto-renewal; limited to 10 founding slots',
+  ],
+};
