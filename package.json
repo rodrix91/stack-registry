@@ -38,7 +38,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.65.1",
-    "wrangler": "^4.161.0"
+    "wrangler": "^4.169.0"
   },
   "overrides": {
     "fflate": "0.7.5"
