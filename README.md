@@ -69,3 +69,7 @@ GitHub's Dependabot **security updates** depend on repository security settings 
 ## MCP server (unpublished)
 
 `packages/stack-registry-mcp/` is a zero-dependency, read-only MCP server over the public listing JSON (`search_listings`, `get_listing`, `get_install_config`, `list_categories`). Tests: `npm run test:mcp`. It is not published to npm or the MCP Registry and is not listed on the site; see its README for publishing steps, which need the owner's approval.
+
+## Licence
+
+MIT. Copyright (c) 2026 Rodrigo Pantoja Navajas. See [LICENSE](LICENSE). The licence covers this repository's code and data files; each listed project keeps its own licence, shown on its listing.

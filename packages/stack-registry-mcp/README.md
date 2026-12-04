@@ -80,4 +80,4 @@ Interop was checked on 2026-12-04 with the official `@modelcontextprotocol/sdk` 
 2. Publish `server.json` to the MCP Registry with `mcp-publisher` (GitHub login as `rodrix91`). The `mcpName` in `package.json` must match `server.json`'s `name`.
 3. After that, users can run `npx -y stack-registry-mcp` instead of the local path.
 
-Licence: not chosen yet. The owner picks one (for example MIT) before publishing; until then `package.json` says `UNLICENSED`.
+Licence: MIT. See [LICENSE](LICENSE).
