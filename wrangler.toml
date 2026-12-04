@@ -1,0 +1,16 @@
+# Cloudflare Pages config for the business layer (branch feat/business-layer; NOT active in production yet).
+# Never run bare `wrangler deploy`; use `wrangler pages deploy` (see docs/runbook.md).
+name = "stack-registry"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+
+[vars]
+SITE_ORIGIN = "https://stack-registry-2u7.pages.dev"
+ADMIN_GITHUB_ID = "71565493"     # github.com/rodrix91 numeric id: the only account allowed into /admin
+ADMIN_GITHUB_LOGIN = "rodrix91"  # display only
+
+# Workers KV (free). Replaces D1: this account already has 10/10 D1 databases (API error 7406)
+# that belong to other projects and must not be deleted.
+[[kv_namespaces]]
+binding = "KV"
+id = "5291072f83504e9eb3820d97b6bea4b7"

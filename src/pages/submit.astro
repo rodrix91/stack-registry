@@ -24,6 +24,7 @@ import { CATEGORIES } from '../data/taxonomy';
 const f=document.getElementById('submit') as HTMLFormElement|null;
 if(f)f.addEventListener('submit',async e=>{const d=new FormData(f!);if(d.get('website')){e.preventDefault();return}
  if(f.getAttribute('action')==='#'){e.preventDefault();const body=[...d].filter(([k])=>k!=='website').map(([k,v])=>`${k}: ${v}`).join('\n');location.href=`mailto:${f.dataset.mail}?subject=${encodeURIComponent('Submission: '+d.get('name'))}&body=${encodeURIComponent(body)}`;document.getElementById('msg')!.textContent='Opening your email app…';return}
- e.preventDefault();try{const r=await fetch(f.action,{method:'POST',body:d,headers:{Accept:'application/json'}});document.getElementById('msg')!.textContent=r.ok?'Thanks! We\'ll review it soon.':'Something went wrong. Email us instead.'}catch{document.getElementById('msg')!.textContent='Network error. Email us instead.'}});
+ e.preventDefault();try{const m=document.getElementById('msg')!;const btn=f.querySelector('button[type=submit]') as HTMLButtonElement;btn.disabled=true;m.textContent='Sending…';const r=await fetch(f.action,{method:'POST',body:d,headers:{Accept:'application/json'}});const j=await r.json().catch(()=>({}));btn.disabled=false;
+ if(r.ok){f.reset();m.textContent='Thanks! Your submission is in the review queue.'}else if(r.status===422&&j.fields){m.textContent='Please fix: '+Object.values(j.fields).join(' ')}else if(r.status===429){m.textContent='Too many submissions from your network. Try again in an hour or email us.'}else{m.textContent='Something went wrong. Email '+(f.dataset.mail||'us')+' instead.'}}catch{document.getElementById('msg')!.textContent='Network error. Email us instead.'}});
 </script>
 </Base>

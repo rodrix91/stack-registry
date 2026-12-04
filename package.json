@@ -19,7 +19,9 @@
     "test:directory": "node --test scripts/directory-search.test.mjs",
     "test:homepage": "node --test scripts/homepage-catalog.test.mjs",
     "check:links": "node scripts/dist-links.mjs",
-    "check:a11y": "node scripts/a11y-check.mjs"
+    "check:a11y": "node scripts/a11y-check.mjs",
+    "test:business": "node --test tests/business-layer.test.mjs tests/admin-auth.test.mjs",
+    "test:business:integration": "node scripts/business-integration.mjs"
   },
   "keywords": [],
   "author": "",

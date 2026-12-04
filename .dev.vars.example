@@ -1,0 +1,9 @@
+# Local secrets for `wrangler pages dev` (copy to .dev.vars, which is git-ignored). Example values only.
+IP_HASH_SALT=change-me-local-salt
+SESSION_SECRET=change-me-to-a-random-string-of-at-least-32-chars
+WHOP_WEBHOOK_SECRET=ws_local_test_secret
+GUMROAD_PING_TOKEN=local-gumroad-token-at-least-24-chars
+# Set both to any value to exercise /admin locally (real login needs the OAuth App; tests forge sessions with SESSION_SECRET)
+# GITHUB_CLIENT_ID=
+# GITHUB_CLIENT_SECRET=
+# TURNSTILE_SECRET=

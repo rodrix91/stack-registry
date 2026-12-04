@@ -29,8 +29,8 @@ export const NEWSLETTER = {
   emailField: 'email',
 };
 export const SUBMIT = {
-  // TODO(rodrigo): form endpoint (Formspree, Cloudflare Worker, n8n webhook). Empty => mailto fallback.
-  action: '',
+  // Pages Function on the business-layer branch (D1-backed). Empty => mailto fallback to SITE.email.
+  action: '/api/submit',
 };
 export const ANALYTICS = {
   // TODO(rodrigo): privacy-friendly analytics, e.g. { src: 'https://plausible.io/js/script.js', domain: 'stack-registry-2u7.pages.dev' }
