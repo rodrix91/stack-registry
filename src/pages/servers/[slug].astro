@@ -11,6 +11,9 @@ export async function getStaticPaths() { const all = await listings(); return al
 const { l, all } = Astro.props;
 const related = all.filter(x => x.category === l.category && x.slug !== l.slug).slice(0, 4);
 const cat = CATEGORIES[l.category];
+const listingUrl = `${SITE.url}/servers/${l.slug}/`;
+const badgeMd = `[![Listed on Stack Registry](${SITE.url}/badge/${l.slug}.svg)](${listingUrl})`;
+const claimHref = SITE.email ? `mailto:${SITE.email}?subject=${encodeURIComponent(`Claim listing: ${l.name}`)}&body=${encodeURIComponent(`Listing: ${listingUrl}\nRepo: https://github.com/${l.repo}\nI maintain this project. Corrections or details to add:\n`)}` : '/submit/';
 const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: l.name, description: l.description, applicationCategory: 'DeveloperApplication', operatingSystem: 'Cross-platform', url: `${SITE.url}/servers/${l.slug}/`, sameAs: l.readme, license: l.license !== 'NOASSERTION' ? l.license : undefined, author: { '@type': 'Organization', name: l.owner }, dateModified: l.pushed, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Directory', item: `${SITE.url}/directory/` }, { '@type': 'ListItem', position: 2, name: cat.name, item: `${SITE.url}/category/${l.category}/` }, { '@type': 'ListItem', position: 3, name: l.name }] }];
 ---
@@ -43,6 +46,14 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', 
     </div>
   </article>
   <div class="sheet" style="margin-top:28px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;box-shadow:6px 6px 0 var(--cobalt)"><p style="margin:0;max-width:560px"><span class="label">The Weekly Index · free</span><br />New and updated MCP servers like this one, once a week.</p><SubscribeLink /></div>
+  <section class="sheet maker-kit" aria-labelledby="kit-h" style="margin-top:28px;padding:22px 24px;box-shadow:6px 6px 0 var(--ink)">
+    <span class="label">Maintainer kit · free</span>
+    <h2 id="kit-h" style="font-size:1.5rem;margin:8px 0 6px">Maintain {l.name}? Add the badge to your README.</h2>
+    <p class="muted" style="margin:0 0 14px;max-width:660px">It links readers to this page with your install configs and the date we last checked them. Free for every listed tool, no tracking. You can also claim the listing to send corrections directly.</p>
+    <p style="margin:0 0 12px"><img src={`/badge/${l.slug}.svg`} alt={`Badge: listed on Stack Registry, checked ${l.verified}`} height="20" /></p>
+    <CodeBlock label="Markdown" code={badgeMd} />
+    <p style="margin:14px 0 0"><a class="btn sm" href={claimHref}>Claim this listing</a> <a href="/makers/" style="margin-left:10px">Options for makers</a></p>
+  </section>
   <MakerCta context="listing" />
   {related.length > 0 && <div style="margin-top:48px"><div class="head"><h2 style="font-size:1.5rem">Same drawer: {cat.name}</h2></div><div class="ledger">{related.map(r => <Row l={r} />)}</div></div>}
 </div></section>
