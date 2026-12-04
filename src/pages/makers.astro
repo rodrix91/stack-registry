@@ -24,7 +24,7 @@ const gum = (id: string) => (CHECKOUT_GUMROAD as Record<string, string>)[id] || 
   <p class="muted" style="margin:0 0 10px;max-width:680px">{FOUNDING.blurb}</p>
   <ul style="margin:0 0 16px">{FOUNDING.features.map(f => <li>{f}</li>)}</ul>
   <a class="btn primary" href={FOUNDING.checkout} rel="noopener">Get the founding listing</a>
-  <p class="dim" style="margin:10px 0 0;font-size:.88rem">Checkout on Gumroad. We are a young site and make no traffic promises.</p>
+  <p class="dim" style="margin:10px 0 0;font-size:.88rem">Secure checkout on Whop. We are a young site and make no traffic promises.</p>
  </div>}
  <div style="margin-top:44px">{PRICING.map((p, i) => { const hl = 'highlight' in p && p.highlight; return <div class={`ticket ${hl ? 'hl' : ''}`}>
   <div><span class="label" style={hl ? 'color:#c9ccff' : ''}>Ticket 0{i + 1}</span><h2 style="font-size:1.6rem;margin-top:10px">{p.name}</h2>{hl && <span class="stamp" style="color:#fff">Recommended</span>}</div>

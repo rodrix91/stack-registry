@@ -52,10 +52,10 @@ export const PRICING = [
   { id: 'sponsorship', name: 'Weekly sponsor', price: '$99', cadence: '/ week', blurb: 'One exclusive sponsor per week across the newsletter and homepage.', features: ['Exclusive: one sponsor per week', 'Newsletter top slot', 'Homepage sponsor card', 'Clearly marked as sponsored'] },
 ] as const;
 export const CLIENTS = ['Cursor', 'Claude Code', 'Claude Desktop', 'VS Code', 'Windsurf', 'Grok Bot'];
-// $29 one-time "Founding featured" offer (approved by Rodrigo 2026-12-03, t62u). Spec: kurion/drafts/09-founding-featured-29.md.
-// The /makers/ block stays hidden until `checkout` holds a real, tested Gumroad URL. Never ship a dead button.
+// $29 one-time "Founding featured" offer (approved by Rodrigo 2026-12-03, t62u). Spec: kurion/drafts/09-founding-featured-29.md. Sold on Whop (Gumroad was not available).
+// The /makers/ block stays hidden until `checkout` holds a real, tested checkout URL. Never ship a dead button.
 export const FOUNDING = {
-  checkout: '', // TODO: Gumroad product URL, e.g. https://rodrix91.gumroad.com/l/<slug>
+  checkout: 'https://whop.com/checkout/plan_nSbXaIznextNN', // Whop: biz_lDFrvEaNjWT4JW / prod_EPaWpyM8dOehz / plan_nSbXaIznextNN (one-time $29, stock 10)
   name: 'Founding featured listing',
   price: '$29',
   cadence: 'one-time · 30 days',
