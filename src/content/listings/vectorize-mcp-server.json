@@ -1,0 +1,30 @@
+{
+ "repo": "vectorize-io/vectorize-mcp-server",
+ "path": "",
+ "name": "Vectorize MCP Server",
+ "category": "search",
+ "auth": "token",
+ "tags": [
+  "rag",
+  "retrieval",
+  "vector-search"
+ ],
+ "description": "Official Vectorize MCP server: retrieval, text extraction and deep research over your Vectorize pipelines, configured with an organization ID, token and pipeline ID.",
+ "stars": 116,
+ "pushed": "2026-11-02",
+ "license": "MIT",
+ "owner": "vectorize-io",
+ "homepage": "https://docs.vectorize.io/developer-guides/mcp-server/",
+ "readme": "https://github.com/vectorize-io/vectorize-mcp-server",
+ "slug": "vectorize-mcp-server",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"vectorize\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@vectorize-io/vectorize-mcp-server@latest\"],\n      \"env\": {\n        \"VECTORIZE_ORG_ID\": \"your-org-id\",\n        \"VECTORIZE_TOKEN\": \"your-token\",\n        \"VECTORIZE_PIPELINE_ID\": \"your-pipeline-id\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

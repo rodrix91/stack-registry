@@ -37,8 +37,9 @@ const { latestVerified, sample: ex, sampleCode } = homepageCatalogSummary(all);
     </div></a>}
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
-  <div class="head"><div><span class="label">§1 {paid ? "Featured & editor's picks" : "Editor's picks"}</span><h2>{paid ? 'Featured entries and our picks' : 'Start with these six'}</h2></div><a class="btn sm" href="/directory/">All {all.length} entries →</a></div>
-  <div class="tiles">{rail.map(r => <IndexCard l={r.l} stamp={r.stamp} />)}</div>
+  <div class="head"><div><span class="label">§1 {paid ? "Featured & editor's picks" : "Editor's picks"}</span><h2 data-rail-label data-paid-text="Featured entries and our picks">{paid ? 'Featured entries and our picks' : 'Start with these six'}</h2></div><a class="btn sm" href="/directory/">All {all.length} entries →</a></div>
+  <div class="tiles" data-rail data-static-featured={FEATURED_SLUGS.join(' ')} data-labels={JSON.stringify({ cat: Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, v.name])), auth: AUTH })}>{rail.map(r => <IndexCard l={r.l} stamp={r.stamp} />)}</div>
+  <script is:inline type="module" src="/placements.js"></script>
   <div class="sheet" style="margin-top:26px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-style:dashed;background:transparent">
     {SPONSOR.active ? <><div><span class="stamp paid">Sponsored</span> <strong>{SPONSOR.active.name}</strong> — {SPONSOR.active.blurb}</div><a class="btn sm primary" href={SPONSOR.active.url} rel="sponsored noopener">Visit</a></>
     : <><div><span class="label">Sponsor slot · this week · open</span><p style="margin:6px 0 0">Built an agent tool? Put it in front of developers choosing their stack.</p></div><a class="btn sm" href="/makers/">Book the week →</a></>}

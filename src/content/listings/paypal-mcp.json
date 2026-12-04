@@ -1,0 +1,30 @@
+{
+ "repo": "paypal/agent-toolkit",
+ "path": "typescript",
+ "name": "PayPal Agent Toolkit (MCP)",
+ "category": "payments",
+ "auth": "token",
+ "tags": [
+  "payments",
+  "invoices",
+  "agent-toolkit"
+ ],
+ "description": "PayPal's official agent toolkit: PayPal API tools for invoices, orders, subscriptions and more, usable from the OpenAI Agents SDK, LangChain, Vercel AI SDK or as an MCP server.",
+ "stars": 201,
+ "pushed": "2026-09-01",
+ "license": "Apache-2.0",
+ "owner": "paypal",
+ "homepage": "https://developer.paypal.com",
+ "readme": "https://github.com/paypal/agent-toolkit/tree/main/typescript",
+ "slug": "paypal-mcp",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n   \"mcpServers\": {\n     \"paypal\": {\n       \"command\": \"npx\",\n       \"args\": [\n         \"-y\",\n         \"@paypal/mcp\",\n         \"--tools=all\"\n       ],\n       \"env\": {\n         \"PAYPAL_ACCESS_TOKEN\": \"YOUR_PAYPAL_ACCESS_TOKEN\",\n         \"PAYPAL_ENVIRONMENT\": \"SANDBOX\"\n       }\n     }\n   }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official typescript/README.md on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

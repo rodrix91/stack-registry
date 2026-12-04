@@ -11,6 +11,7 @@ export interface KVLike {
 
 export interface Env {
   KV: KVLike;
+  ASSETS?: { fetch(request: Request): Promise<Response> }; // Pages static assets binding (used to validate placement slugs)
   SITE_ORIGIN?: string;            // e.g. https://stack-registry-2u7.pages.dev
   IP_HASH_SALT?: string;           // secret
   TURNSTILE_SECRET?: string;       // secret; when unset, Turnstile is skipped (Turnstile-ready)

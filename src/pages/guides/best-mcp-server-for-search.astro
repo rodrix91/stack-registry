@@ -6,8 +6,8 @@ import { getCollection } from 'astro:content';
 
 const ROUTE = '/guides/best-mcp-server-for-search/';
 const TITLE = 'Best MCP server for web search & deep research (2026)';
-const DESCRIPTION = 'Which MCP server should your agent use for web search and deep research? Perplexity, Exa, Tavily, Brave Search and Firecrawl compared from our verified listings.';
-const CHECKED = '2026-11-26';
+const DESCRIPTION = 'Which MCP server should your agent use for web search and deep research? Perplexity, Exa, Tavily, Brave Search, Jina AI and Firecrawl compared from our verified listings.';
+const CHECKED = '2026-12-03';
 const all = await getCollection('listings');
 const bySlug = new Map(all.map((e) => [e.data.slug, e.data]));
 const rows = [
@@ -16,11 +16,13 @@ const rows = [
   ['tavily-mcp', 'Real-time search, extract, map and crawl'],
   ['brave-search-mcp', 'Web, local, image, video and news search plus LLM context'],
   ['firecrawl-mcp', 'Search plus scrape and crawl of full pages'],
+  ['jina-mcp', 'Remote Reader, Search, Embeddings and Reranker APIs; API key documented as optional'],
+  ['vectorize-mcp-server', 'Retrieval and deep research over your own Vectorize pipelines (not open-web search)'],
 ].map(([slug, best]) => ({ slug, best, d: bySlug.get(slug) })).filter((r) => r.d);
 const faq = [
   { q: 'What is the best MCP server for deep research?', a: 'It depends on the workflow: Perplexity MCP (official Perplexity API server), Exa Search MCP or Tavily MCP for agents that run many searches and read pages themselves. Pair a search server with Fetch or Firecrawl to read full pages.' },
   { q: 'Exa vs Tavily MCP: which should I use?', a: 'Both are listed as MIT-licensed and need an API key. Exa focuses on web search plus crawling; Tavily bundles real-time search, extract, map and crawl. Try both on your own queries.' },
-  { q: 'Is there a free search MCP server?', a: 'All four search servers we list (Perplexity, Exa, Tavily, Brave) need an API key from the provider. Pricing and free tiers are set by each provider, so check their sites.' },
+  { q: 'Is there a search MCP server without an API key?', a: 'Perplexity, Exa, Tavily and Brave all need an API key from the provider. Jina AI MCP is the exception in our directory: its README marks the API key header as optional for its remote server. Pricing, free tiers and rate limits are set by each provider, so check their sites.' },
   { q: 'Brave Search MCP vs Perplexity MCP?', a: 'Brave Search MCP covers web, local, image, video and news search plus LLM context (STDIO by default, HTTP optional). Perplexity MCP is the official server for the Perplexity API Platform.' },
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
@@ -38,6 +40,7 @@ const fmt = (n) => n.toLocaleString('en-US');
         <li><strong>Web search plus crawling for research agents?</strong> <a href="/servers/exa-search-mcp/">Exa Search MCP</a> (official; hosted at mcp.exa.ai).</li>
         <li><strong>Search, then extract, map and crawl in one server?</strong> <a href="/servers/tavily-mcp/">Tavily MCP</a> (API key).</li>
         <li><strong>Web, news, image, video and local search?</strong> <a href="/servers/brave-search-mcp/">Brave Search MCP</a> (official; STDIO by default, HTTP optional; API key).</li>
+        <li><strong>Want to try without a key first?</strong> <a href="/servers/jina-mcp/">Jina AI MCP</a> (official remote server; its README marks the API key as optional). For retrieval over your own data instead of the open web, see <a href="/servers/vectorize-mcp-server/">Vectorize MCP Server</a>.</li>
         <li><strong>Need to read the full pages after searching?</strong> Pair any of these with <a href="/servers/fetch/">Fetch</a> or <a href="/servers/firecrawl-mcp/">Firecrawl MCP</a>. See the <a href="/guides/best-mcp-server-for-web-scraping/">web scraping guide</a>.</li>
       </ul>
     </div>
@@ -53,7 +56,7 @@ const fmt = (n) => n.toLocaleString('en-US');
     <ol>
       <li><strong>Do you need page content too?</strong> Tavily (extract, crawl) and Exa (crawling) cover it in one server; with Perplexity or Brave, add Fetch or Firecrawl.</li>
       <li><strong>How many tools do you want?</strong> Pick one search server plus one page reader. Overlapping search tools bloat context and make the agent choose inconsistently.</li>
-      <li><strong>Which fits your queries?</strong> All four search servers need an API key, so test them on your own queries and check each provider's pricing.</li>
+      <li><strong>Which fits your queries?</strong> Perplexity, Exa, Tavily and Brave need an API key (Jina AI documents its key as optional), so test them on your own queries and check each provider's pricing.</li>
     </ol>
     <h2>Deep research tip</h2>
     <p>For multi-step research, give the agent one search server plus one page reader (Fetch or Firecrawl), and ask it to cite URLs.</p>

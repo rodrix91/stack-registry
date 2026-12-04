@@ -116,3 +116,12 @@ D1 is not used. This Cloudflare account already has 10/10 free D1 databases (API
 - Free-tier limits: 1,000 writes/day, 100,000 reads/day, 1 write/sec per key, 1 GB. Over-quota writes return 503 from `/api/submit` and the webhooks.
 - To attach the binding in the dashboard (if a deploy has not already applied `wrangler.toml`): [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) → project **stack-registry** → **Settings** → **Bindings** → **Add** → **KV namespace bindings**. Variable name `KV`, namespace `stack-registry-kv`. The binding is used on the next deploy.
 - Key layout and degradation behaviour: `docs/business-layer.md`.
+
+## Paid placements without a deploy (admin)
+
+`/admin/#placements` (GitHub OAuth + CSRF, audited as `admin.placements`) stores two slug lists in Workers KV (`cfg:placements`):
+
+- **Homepage Featured rail** (max 10): $29 Founding featured and $149/mo Featured listing.
+- **Category pins** (max 20): $149/mo Featured listing only.
+
+Slugs are validated against the deployed `/api/listings.json` (unknown or archived slugs are refused). The public, read-only `/api/placements` returns the slugs (cache 60 s); `public/placements.js` adds them to the homepage rail and category pages, always with a "Featured" stamp. If the API fails, pages stay as built. `FEATURED_SLUGS` / `CATEGORY_PINS` in `src/config.ts` still work (build time) and are merged first. Remove a slug when its paid period ends. Tests: `tests/placements.test.mjs`, `scripts/placements-client.test.mjs`.

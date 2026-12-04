@@ -1,0 +1,35 @@
+{
+ "repo": "zcaceres/markdownify-mcp",
+ "path": "",
+ "name": "Markdownify MCP",
+ "category": "files",
+ "auth": "none",
+ "tags": [
+  "markdown",
+  "conversion",
+  "pdf"
+ ],
+ "description": "MCP server that converts PDFs, images, audio, Office documents and web pages to Markdown, with an allow-list of local paths it may read.",
+ "stars": 3007,
+ "pushed": "2026-12-03",
+ "license": "MIT",
+ "owner": "zcaceres",
+ "homepage": "",
+ "readme": "https://github.com/zcaceres/markdownify-mcp",
+ "slug": "markdownify-mcp",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n\t\"mcpServers\": {\n\t\t\"markdownify\": {\n\t\t\t\"command\": \"npx\",\n\t\t\t\"args\": [\"-y\", \"mcp-markdownify-server\"],\n\t\t\t\"env\": {\n\t\t\t\t\"MD_ALLOWED_PATHS\": \"/path/to/allowed/docs\"\n\t\t\t}\n\t\t}\n\t}\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add markdownify -e MD_ALLOWED_PATHS=\"$HOME/Documents\" -- npx -y mcp-markdownify-server"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

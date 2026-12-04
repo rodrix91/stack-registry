@@ -11,6 +11,8 @@ const standalone = [
   { href: '/guides/skills-over-mcp/', title: 'Skills over MCP (SEP-2640): what changes for MCP servers and agent skills', blurb: 'MCP servers can now ship Agent Skills alongside their tools. What SEP-2640 defines, which clients support it, and how to vet a server that serves skills.' },
   { href: '/guides/best-mcp-server-for-databases/', title: 'Best MCP server for database access (2026)', blurb: 'Postgres, MongoDB, Redis, ClickHouse, Elasticsearch or DuckDB: a comparison built from our verified listings, with a safety checklist.' },
   { href: '/guides/best-mcp-server-for-web-scraping/', title: 'Best MCP server for web scraping (2026)', blurb: 'Fetch, Firecrawl, Apify, Scrapling, Exa, Tavily and browser servers compared from our verified listings.' },
+  { href: '/guides/best-mcp-server-for-cloud/', title: 'Best MCP server for AWS, Azure, Google Cloud & Kubernetes (2026)', blurb: 'AWS, Azure, gcloud, Cloud Run, Cloudflare, Heroku, Kubernetes and Terraform MCP servers compared from our verified listings, with a least-privilege checklist.' },
+  { href: '/guides/best-framework-to-build-mcp-server/', title: 'Best framework to build an MCP server (2026)', blurb: 'Official Python and TypeScript SDKs, FastMCP, mcp-go, mcp-use, and testing tools (MCP Inspector, MCPJam, Sunpeak) compared.' },
   { href: '/guides/best-mcp-server-for-search/', title: 'Best MCP server for web search & deep research (2026)', blurb: 'Perplexity, Exa, Tavily, Brave Search and Firecrawl compared from our verified listings.' },
 ];
 const category = Object.keys(GUIDES).filter((k) => CATEGORIES[k]).map((k) => ({ href: `/category/${k}/`, title: `How to choose: ${CATEGORIES[k].name}`, blurb: CATEGORIES[k].blurb, checked: GUIDES[k].checked }));

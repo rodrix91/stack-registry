@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { getCollection } from 'astro:content';
+
+const TITLE = 'Best framework to build an MCP server (2026): SDKs, FastMCP, testing';
+const DESCRIPTION = 'Official MCP SDKs for Python and TypeScript, FastMCP, mcp-go, mcp-use and the testing tools (MCP Inspector, MCPJam, Sunpeak), compared from our verified listings.';
+const CHECKED = '2026-12-03';
+const all = await getCollection('listings');
+const bySlug = new Map(all.map((e) => [e.data.slug, e.data]));
+// Criteria: MCP-specific frameworks and testing tools in our directory. Astryx (a design system) is in the same category but is not an MCP framework, so it is left out.
+const build = [
+  ['mcp-python-sdk', 'Python', 'Official SDK, FastMCP-style decorators and CLI tooling'],
+  ['fastmcp', 'Python', 'Pythonic framework for servers and clients'],
+  ['mcp-typescript-sdk', 'TypeScript', 'Official SDK for Node.js, Bun and Deno'],
+  ['mcp-use', 'TypeScript', 'Full-stack servers plus MCP Apps (widgets) with React hooks'],
+  ['mcp-go', 'Go', 'Go implementation for servers and clients'],
+].map(([slug, lang, best]) => ({ slug, lang, best, d: bySlug.get(slug) })).filter((r) => r.d);
+const test = [
+  ['mcp-inspector', 'Official inspector from the MCP project'],
+  ['mcpjam-inspector', 'Interactive testing plus evals across many models'],
+  ['sunpeak', 'Server-agnostic test framework and MCP App framework'],
+].map(([slug, best]) => ({ slug, best, d: bySlug.get(slug) })).filter((r) => r.d);
+const faq = [
+  { q: 'Should I use the official MCP Python SDK or FastMCP?', a: 'Both are in our directory. The official MCP Python SDK (modelcontextprotocol/python-sdk) includes a FastMCP-style decorator API; FastMCP (jlowin/fastmcp) is a separate framework for servers and clients. Read both READMEs and pick the API you prefer. If you use the official SDK, note the security line on its listing: use mcp 1.30.0+ or 2.2.0+.' },
+  { q: 'What is the best way to build an MCP server in TypeScript?', a: 'Start with the official MCP TypeScript SDK for a plain server on Node.js, Bun or Deno. Choose mcp-use if you also want MCP Apps (interactive widgets for ChatGPT and Claude) and a project scaffolder (npx -y create-mcp-use-app@latest).' },
+  { q: 'Can I build an MCP server in Go?', a: 'Yes. mcp-go (mark3labs/mcp-go) is a Go implementation for servers and clients; install it with go get github.com/mark3labs/mcp-go.' },
+  { q: 'How do I test an MCP server before publishing it?', a: 'Run it against MCP Inspector (the MCP project\'s own tool) or MCPJam Inspector (npx @mcpjam/inspector@latest) to call tools by hand, and use Sunpeak (npx sunpeak test) for repeatable tests. Then follow our checklist How to vet an MCP server from the user\'s side.' },
+  { q: 'Where do I list my MCP server once it works?', a: 'See our guide Where to submit your MCP server in 2026. Listing on Stack Registry is free.' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const fmt = (n) => n.toLocaleString('en-US');
+---
+<Base title={TITLE} description={DESCRIPTION} jsonld={[faqLd]}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · checked {CHECKED}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{TITLE}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <ul style="margin-top:8px;margin-bottom:0">
+        <li><strong>Python?</strong> The official <a href="/servers/mcp-python-sdk/">MCP Python SDK</a> or <a href="/servers/fastmcp/">FastMCP</a>.</li>
+        <li><strong>TypeScript?</strong> The official <a href="/servers/mcp-typescript-sdk/">MCP TypeScript SDK</a>; <a href="/servers/mcp-use/">mcp-use</a> if you also build MCP Apps.</li>
+        <li><strong>Go?</strong> <a href="/servers/mcp-go/">mcp-go</a>.</li>
+        <li><strong>Testing:</strong> <a href="/servers/mcp-inspector/">MCP Inspector</a> or <a href="/servers/mcpjam-inspector/">MCPJam Inspector</a> by hand, <a href="/servers/sunpeak/">Sunpeak</a> for repeatable tests.</li>
+      </ul>
+    </div>
+    <h2>Frameworks and SDKs</h2>
+    <div class="cmp-wrap"><table class="cmp">
+      <thead><tr><th scope="col">Framework</th><th scope="col">Language</th><th scope="col">Best for</th><th scope="col">License</th><th scope="col">Stars</th><th scope="col">Last push</th></tr></thead>
+      <tbody>
+        {build.map((r) => (<tr><th scope="row"><a href={`/servers/${r.slug}/`}>{r.d.name}</a></th><td>{r.lang}</td><td>{r.best}</td><td>{r.d.license}</td><td>{fmt(r.d.stars)}</td><td>{r.d.pushed}</td></tr>))}
+      </tbody>
+    </table></div>
+    <h2>Testing and debugging</h2>
+    <div class="cmp-wrap"><table class="cmp">
+      <thead><tr><th scope="col">Tool</th><th scope="col">Best for</th><th scope="col">License</th><th scope="col">Stars</th><th scope="col">Last push</th></tr></thead>
+      <tbody>
+        {test.map((r) => (<tr><th scope="row"><a href={`/servers/${r.slug}/`}>{r.d.name}</a></th><td>{r.best}</td><td>{r.d.license}</td><td>{fmt(r.d.stars)}</td><td>{r.d.pushed}</td></tr>))}
+      </tbody>
+    </table></div>
+    <p class="muted">How we picked: the MCP-specific frameworks in our <a href="/category/frameworks/">Frameworks</a> category plus MCPJam Inspector from <a href="/category/dev-tools/">Dev tools</a>. Stars and push dates come from each listing's last refresh, not live. NOASSERTION means GitHub could not detect a single licence; read the repository's licence file.</p>
+    <h2>How to choose</h2>
+    <ol>
+      <li><strong>Match your stack.</strong> Use the language your team already ships; all three languages have a maintained option.</li>
+      <li><strong>Official SDK or framework?</strong> Official SDKs track the protocol directly; frameworks add conveniences on top. Either way, pin versions and watch the SDK's security advisories.</li>
+      <li><strong>Test before you list.</strong> Call every tool in an inspector, then add automated tests so a client update does not silently break you.</li>
+    </ol>
+    <h2>Questions</h2>
+    {faq.map((f) => (<details class="faq"><summary>{f.q}</summary><p class="muted">{f.a}{f.q.startsWith('How do I test') && <> See <a href="/guides/vet-an-mcp-server/">How to vet an MCP server</a>.</>}{f.q.startsWith('Where do I list') && <> Read <a href="/guides/where-to-submit-mcp-server/">Where to submit your MCP server</a> or <a href="/submit/">submit it here</a>.</>}</p></details>))}
+    <div style="margin-top:36px"><Newsletter /></div>
+  </div>
+</section>
+<style>
+.cmp-wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp thead th{font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-transform:uppercase}
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+</style>
+</Base>

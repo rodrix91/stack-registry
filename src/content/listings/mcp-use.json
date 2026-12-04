@@ -1,0 +1,30 @@
+{
+ "repo": "mcp-use/mcp-use",
+ "path": "",
+ "name": "mcp-use",
+ "category": "frameworks",
+ "auth": "none",
+ "tags": [
+  "framework",
+  "typescript",
+  "mcp-apps"
+ ],
+ "description": "Full-stack MCP framework for building MCP servers and MCP Apps (interactive widgets) for ChatGPT, Claude and other clients, with a project scaffolder and React hooks.",
+ "stars": 11050,
+ "pushed": "2026-12-03",
+ "license": "MIT",
+ "owner": "mcp-use",
+ "homepage": "https://mcp-use.com",
+ "readme": "https://github.com/mcp-use/mcp-use",
+ "slug": "mcp-use",
+ "configs": [
+  {
+   "client": "Scaffold a new project",
+   "language": "bash",
+   "code": "npx -y create-mcp-use-app@latest"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "framework"
+}

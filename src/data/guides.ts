@@ -25,17 +25,18 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   search: {
-    checked: '2026-10-31',
-    answer: 'All four search servers in our directory need an API key from their provider. Choose Brave Search MCP for broad web, news, image and local results; Exa or Tavily for agent research that also fetches page content; Perplexity MCP when you want answers from Perplexity\'s API inside your agent.',
+    checked: '2026-12-03',
+    answer: 'Most search servers in our directory need an API key from their provider; Jina AI MCP documents its key as optional. Choose Brave Search MCP for broad web, news, image and local results; Exa or Tavily for agent research that also fetches page content; Perplexity MCP when you want answers from Perplexity\'s API inside your agent.',
     picks: [
       { need: 'Broad web, news, image, video and local search', slug: 'brave-search-mcp', why: 'Official Brave server covering web, local, image, video and news search plus AI summarization. Runs over STDIO by default, HTTP optional.' },
       { need: 'Search plus page content for research', slug: 'exa-search-mcp', why: 'Web search, content fetching and multi-step research, with a hosted endpoint at mcp.exa.ai.' },
       { need: 'Search, extract, map and crawl in one server', slug: 'tavily-mcp', why: 'Ships search, extract, map and crawl tools and offers a remote server that takes your Tavily API key.' },
+      { need: 'Read URLs as Markdown, search and rerank, key optional', slug: 'jina-mcp', why: 'Official Jina AI remote server for the Reader, Search, Embeddings and Reranker APIs at mcp.jina.ai; the README marks the API key header as optional.' },
       { need: 'Perplexity answers inside your agent', slug: 'perplexity-mcp', why: 'Official server for the Perplexity API Platform, available as a remote server or a local npx package.' },
     ],
     faq: [
       { q: 'Which web search MCP server should I use?', a: 'If you mainly need classic search results, Brave Search MCP covers the most result types. If your agent researches topics and needs the page text too, Exa or Tavily save a separate fetch step. All of them need an API key from the provider.' },
-      { q: 'Is there a free search MCP server with no API key?', a: 'Not among the search servers we list: Brave, Exa, Tavily and Perplexity all require a provider API key. Check each provider\'s current pricing page before you commit.' },
+      { q: 'Is there a free search MCP server with no API key?', a: 'Brave, Exa, Tavily and Perplexity all require a provider API key. Jina AI MCP\'s README marks the API key header as optional for its remote server at mcp.jina.ai; check Jina\'s site for rate limits and pricing before you rely on it.' },
       { q: 'Can I use a hosted search MCP server instead of installing one?', a: 'Yes. Exa, Tavily and Perplexity all document remote MCP endpoints in their READMEs, so you can connect by URL plus API key without running a local process.' },
     ],
   },

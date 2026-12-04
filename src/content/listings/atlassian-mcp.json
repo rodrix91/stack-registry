@@ -1,0 +1,30 @@
+{
+ "repo": "atlassian/atlassian-mcp-server",
+ "path": "",
+ "name": "Atlassian Rovo MCP Server",
+ "category": "productivity",
+ "auth": "oauth",
+ "tags": [
+  "jira",
+  "confluence",
+  "atlassian"
+ ],
+ "description": "Atlassian's official remote MCP server: OAuth access to Jira, Confluence, Jira Service Management, Bitbucket, Compass and Loom for your AI tools, hosted by Atlassian.",
+ "stars": 1204,
+ "pushed": "2026-12-01",
+ "license": "Apache-2.0",
+ "owner": "atlassian",
+ "homepage": "https://atlassian.com/platform/rovo-mcp",
+ "readme": "https://github.com/atlassian/atlassian-mcp-server",
+ "slug": "atlassian-mcp",
+ "configs": [
+  {
+   "client": "Remote MCP server URL",
+   "language": "text",
+   "code": "   https://mcp.atlassian.com/v2/mcp"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

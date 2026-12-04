@@ -1,0 +1,35 @@
+{
+ "repo": "square/square-mcp-server",
+ "path": "",
+ "name": "Square MCP Server",
+ "category": "payments",
+ "auth": "oauth",
+ "tags": [
+  "payments",
+  "commerce",
+  "square"
+ ],
+ "description": "Square's official MCP server for the Square Connect API: payments, orders, catalog and customers, via Square's hosted OAuth server or locally with your own access token.",
+ "stars": 112,
+ "pushed": "2026-12-04",
+ "license": "Apache-2.0",
+ "owner": "square",
+ "homepage": "https://developer.squareup.com/docs/mcp",
+ "readme": "https://github.com/square/square-mcp-server",
+ "slug": "square-mcp-server",
+ "configs": [
+  {
+   "client": "Hosted (OAuth via mcp-remote)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"mcp_square_api\": {\n      \"command\": \"npx\",\n      \"args\": [\"mcp-remote\", \"https://mcp.squareup.com/mcp\"]\n    }\n  }\n}"
+  },
+  {
+   "client": "Local (access token)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"mcp_square_api\": {\n      \"command\": \"npx\",\n      \"args\": [\"square-mcp-server\", \"start\"],\n      \"env\": {\n        \"ACCESS_TOKEN\": \"YOUR_SQUARE_ACCESS_TOKEN\",\n        \"SANDBOX\": \"true\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,30 @@
+{
+ "repo": "googleapis/gcloud-mcp",
+ "path": "",
+ "name": "gcloud MCP Server",
+ "category": "cloud",
+ "auth": "oauth",
+ "tags": [
+  "google-cloud",
+  "gcloud",
+  "cli"
+ ],
+ "description": "Official Google Cloud MCP server that lets AI assistants work with your Google Cloud environment through the gcloud CLI, using your existing gcloud credentials.",
+ "stars": 962,
+ "pushed": "2026-10-17",
+ "license": "Apache-2.0",
+ "owner": "googleapis",
+ "homepage": "https://cloud.google.com",
+ "readme": "https://github.com/googleapis/gcloud-mcp",
+ "slug": "gcloud-mcp",
+ "configs": [
+  {
+   "client": "MCP client config (npx)",
+   "language": "json",
+   "code": "\"gcloud\": {\n  \"command\": \"npx\",\n  \"args\": [\"-y\", \"@google-cloud/gcloud-mcp\"]\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,30 @@
+{
+ "repo": "pinecone-io/pinecone-mcp",
+ "path": "",
+ "name": "Pinecone Developer MCP",
+ "category": "database",
+ "auth": "api-key",
+ "tags": [
+  "vector-database",
+  "search",
+  "docs"
+ ],
+ "description": "Pinecone's official developer MCP server: search Pinecone docs, configure indexes, and upsert or query records in your projects from Cursor, Claude and other assistants.",
+ "stars": 72,
+ "pushed": "2026-11-13",
+ "license": "Apache-2.0",
+ "owner": "pinecone-io",
+ "homepage": "https://docs.pinecone.io",
+ "readme": "https://github.com/pinecone-io/pinecone-mcp",
+ "slug": "pinecone-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"pinecone\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\", \"@pinecone-database/mcp\"\n      ],\n      \"env\": {\n        \"PINECONE_API_KEY\": \"<your pinecone api key>\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

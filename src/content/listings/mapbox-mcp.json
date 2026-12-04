@@ -1,0 +1,35 @@
+{
+ "repo": "mapbox/mcp-server",
+ "path": "servers/mcp-server",
+ "name": "Mapbox MCP Server",
+ "category": "utilities",
+ "auth": "token",
+ "tags": [
+  "maps",
+  "geocoding",
+  "routing"
+ ],
+ "description": "Mapbox's official MCP server for geocoding, POI search, routing, travel-time matrices, isochrones and map rendering, hosted at mcp.mapbox.com or run locally with an access token.",
+ "stars": 377,
+ "pushed": "2026-12-03",
+ "license": "MIT",
+ "owner": "mapbox",
+ "homepage": "https://www.mapbox.com",
+ "readme": "https://github.com/mapbox/mcp-server/tree/main/servers/mcp-server",
+ "slug": "mapbox-mcp",
+ "configs": [
+  {
+   "client": "Claude Code (hosted)",
+   "language": "bash",
+   "code": "claude mcp add --transport http mapbox-mcp-production https://mcp.mapbox.com/mcp"
+  },
+  {
+   "client": "Cursor (hosted, mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"servers\": {\n    \"mapbox-mcp\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.mapbox.com/mcp\"\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official servers/mcp-server/docs/hosted-mcp-guide.md on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,35 @@
+{
+ "repo": "microsoft/mcp",
+ "path": "servers/Azure.Mcp.Server",
+ "name": "Azure MCP Server",
+ "category": "cloud",
+ "auth": "oauth",
+ "tags": [
+  "azure",
+  "cloud",
+  "microsoft"
+ ],
+ "description": "Microsoft's official Azure MCP Server: Azure tools in a single server for agents in VS Code, Visual Studio, Claude Code and other clients; you sign in to Azure first.",
+ "stars": 3912,
+ "pushed": "2026-12-04",
+ "license": "MIT",
+ "owner": "microsoft",
+ "homepage": "https://aka.ms/azmcp/2.0-ga",
+ "readme": "https://github.com/microsoft/mcp/tree/main/servers/Azure.Mcp.Server",
+ "slug": "azure-mcp-server",
+ "configs": [
+  {
+   "client": "mcpServers JSON (npx)",
+   "language": "json",
+   "code": "     {\n         \"mcpServers\": {\n             \"azure-mcp-server\": {\n                 \"command\": \"npx\",\n                 \"args\": [\"-y\", \"@azure/mcp@latest\", \"server\", \"start\"]\n             }\n         }\n     }"
+  },
+  {
+   "client": "Claude Code (plugin)",
+   "language": "text",
+   "code": "   /plugin install azure@claude-plugins-official"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official servers/Azure.Mcp.Server/README.md on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

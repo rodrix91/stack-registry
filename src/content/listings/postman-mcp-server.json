@@ -1,0 +1,35 @@
+{
+ "repo": "postmanlabs/postman-mcp-server",
+ "path": "",
+ "name": "Postman MCP Server",
+ "category": "dev-tools",
+ "auth": "api-key",
+ "tags": [
+  "api",
+  "collections",
+  "testing"
+ ],
+ "description": "Postman's official MCP server: connect Claude Code, Cursor, VS Code and other agents to your Postman workspaces, collections, specs and environments, remote or via npm.",
+ "stars": 336,
+ "pushed": "2026-12-03",
+ "license": "Apache-2.0",
+ "owner": "postmanlabs",
+ "homepage": "https://www.postman.com/product/mcp-server/",
+ "readme": "https://github.com/postmanlabs/postman-mcp-server",
+ "slug": "postman-mcp-server",
+ "configs": [
+  {
+   "client": "Remote endpoint (minimal toolset)",
+   "language": "bash",
+   "code": "https://mcp.postman.com/minimal"
+  },
+  {
+   "client": "Local (npx)",
+   "language": "bash",
+   "code": "npx @postman/postman-mcp-server"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

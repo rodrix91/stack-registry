@@ -1,0 +1,40 @@
+{
+ "repo": "comet-ml/opik-mcp",
+ "path": "",
+ "name": "Opik MCP",
+ "category": "observability",
+ "auth": "api-key",
+ "tags": [
+  "llm-observability",
+  "evals",
+  "tracing"
+ ],
+ "description": "Official MCP server for Opik, the open-source LLM observability and evaluation platform by Comet: read traces, log scores and save prompt versions from your MCP client.",
+ "stars": 226,
+ "pushed": "2026-12-03",
+ "license": "Apache-2.0",
+ "owner": "comet-ml",
+ "homepage": "https://www.comet.com/site/products/opik/",
+ "readme": "https://github.com/comet-ml/opik-mcp",
+ "slug": "opik-mcp",
+ "configs": [
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add --scope user --transport http opik-mcp https://www.comet.com/opik/api/v1/mcp"
+  },
+  {
+   "client": "Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"opik-mcp\": {\n      \"url\": \"https://www.comet.com/opik/api/v1/mcp\"\n    }\n  }\n}"
+  },
+  {
+   "client": "VS Code (servers JSON)",
+   "language": "json",
+   "code": "{\n  \"servers\": {\n    \"opik-mcp\": {\n      \"type\": \"http\",\n      \"url\": \"https://www.comet.com/opik/api/v1/mcp\"\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

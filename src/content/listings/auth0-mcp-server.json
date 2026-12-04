@@ -1,0 +1,30 @@
+{
+ "repo": "auth0/auth0-mcp-server",
+ "path": "",
+ "name": "Auth0 MCP Server",
+ "category": "dev-tools",
+ "auth": "oauth",
+ "tags": [
+  "auth",
+  "identity",
+  "management-api"
+ ],
+ "description": "Auth0's official MCP server (beta) for the Auth0 Management API: create applications, deploy Actions, read logs and manage users in your tenant from Claude, Cursor or Windsurf.",
+ "stars": 125,
+ "pushed": "2026-12-03",
+ "license": "MIT",
+ "owner": "auth0",
+ "homepage": "https://auth0.com/docs/get-started/mcp",
+ "readme": "https://github.com/auth0/auth0-mcp-server",
+ "slug": "auth0-mcp-server",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"auth0\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@auth0/auth0-mcp-server\", \"run\"],\n      \"capabilities\": [\"tools\"],\n      \"env\": {\n        \"DEBUG\": \"auth0-mcp\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

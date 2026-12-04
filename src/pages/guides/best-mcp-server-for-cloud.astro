@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { getCollection } from 'astro:content';
+
+const TITLE = 'Best MCP server for AWS, Azure, Google Cloud & Kubernetes (2026)';
+const DESCRIPTION = 'Official MCP servers for AWS, Azure, Google Cloud, Cloud Run, Cloudflare, Heroku, Kubernetes and Terraform, compared from our verified listings, with a least-privilege checklist.';
+const CHECKED = '2026-12-03';
+const all = await getCollection('listings');
+const bySlug = new Map(all.map((e) => [e.data.slug, e.data]));
+// Criteria: listed in our Cloud category, official vendor or project repo, config copied from the maintainer's README.
+const rows = [
+  ['aws-mcp-servers', 'AWS: open-source servers from awslabs, one per AWS area, installed with uvx'],
+  ['azure-mcp-server', 'Azure: Azure tools in one server; sign in to Azure first'],
+  ['gcloud-mcp', 'Google Cloud through the gcloud CLI and your existing gcloud credentials'],
+  ['cloud-run-mcp', 'Deploying apps to Google Cloud Run (also a Gemini CLI extension)'],
+  ['cloudflare-mcp', 'Cloudflare: product-specific servers, OAuth sign-in'],
+  ['heroku-mcp', 'Heroku apps, dynos, add-ons, Postgres and pipelines via the Heroku CLI'],
+  ['kubernetes-mcp', 'Kubernetes and OpenShift resources, logs, exec and Helm, no kubectl needed'],
+  ['terraform-mcp', 'Terraform and infrastructure-as-code work, run as a Docker container'],
+].map(([slug, best]) => ({ slug, best, d: bySlug.get(slug) })).filter((r) => r.d);
+const faq = [
+  { q: 'Is there an official MCP server for AWS, Azure and Google Cloud?', a: 'Yes. AWS publishes open-source servers in awslabs/mcp, Microsoft publishes the Azure MCP Server in microsoft/mcp, and Google publishes the gcloud MCP server (googleapis/gcloud-mcp) and the Cloud Run MCP server (GoogleCloudPlatform/cloud-run-mcp). All four are in our directory with configs copied from their READMEs.' },
+  { q: 'Can a cloud MCP server delete or change my resources?', a: 'Yes, if the credentials you give it allow that. These servers act with your cloud identity (an Azure sign-in, your gcloud credentials, an AWS profile, a Heroku or Cloudflare login). Use a separate least-privilege identity or a sandbox project, and review each tool call before approving it.' },
+  { q: 'Which MCP server should I use for Kubernetes?', a: 'Kubernetes MCP (containers/kubernetes-mcp-server) is a native Go server for Kubernetes and OpenShift that does not need kubectl. Point it at a kubeconfig context with only the namespaces and verbs the agent needs.' },
+  { q: 'Terraform MCP or a cloud vendor server?', a: 'Use Terraform MCP when your infrastructure is managed as Terraform code, so changes go through plan and review. Use the vendor server (AWS, Azure, Google Cloud) for inspecting or operating resources directly.' },
+  { q: 'How do I check a cloud MCP server is safe?', a: 'Follow our guide How to vet an MCP server: confirm the repository belongs to the vendor, read its published advisories, and give it the least access it needs.' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const fmt = (n) => n.toLocaleString('en-US');
+---
+<Base title={TITLE} description={DESCRIPTION} jsonld={[faqLd]}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · checked {CHECKED}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{TITLE}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <ul style="margin-top:8px;margin-bottom:0">
+        <li><strong>Use your cloud vendor's own server:</strong> <a href="/servers/aws-mcp-servers/">AWS MCP Servers</a>, <a href="/servers/azure-mcp-server/">Azure MCP Server</a>, <a href="/servers/gcloud-mcp/">gcloud MCP Server</a>, <a href="/servers/cloudflare-mcp/">Cloudflare MCP</a> or <a href="/servers/heroku-mcp/">Heroku MCP</a>.</li>
+        <li><strong>Only deploying to Cloud Run?</strong> <a href="/servers/cloud-run-mcp/">Cloud Run MCP</a> is narrower than the full gcloud server.</li>
+        <li><strong>Clusters, not a cloud console?</strong> <a href="/servers/kubernetes-mcp/">Kubernetes MCP</a>.</li>
+        <li><strong>Infrastructure as code?</strong> <a href="/servers/terraform-mcp/">Terraform MCP</a>, so changes still go through plan and review.</li>
+        <li><strong>Safety first:</strong> run the agent with a least-privilege identity or a sandbox project, never your owner or admin account.</li>
+      </ul>
+    </div>
+    <h2>Comparison</h2>
+    <div class="cmp-wrap"><table class="cmp">
+      <thead><tr><th scope="col">Server</th><th scope="col">Best for</th><th scope="col">Auth</th><th scope="col">License</th><th scope="col">Stars</th><th scope="col">Last push</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (<tr><th scope="row"><a href={`/servers/${r.slug}/`}>{r.d.name}</a></th><td>{r.best}</td><td>{r.d.auth}</td><td>{r.d.license}</td><td>{fmt(r.d.stars)}</td><td>{r.d.pushed}</td></tr>))}
+      </tbody>
+    </table></div>
+    <p class="muted">How we picked: every server in our <a href="/category/cloud/">Cloud</a> category, each from the vendor's or project's own repository, with install configs copied from its README (see each listing for the date). Stars and push dates come from each listing's last refresh, not live. We have not run these servers.</p>
+    <h2>How to choose</h2>
+    <ol>
+      <li><strong>Where do your workloads run?</strong> Pick that vendor's server first; add Kubernetes MCP or Terraform MCP only if you manage clusters or IaC.</li>
+      <li><strong>Which identity will the agent use?</strong> Every server here acts with your credentials. Create a scoped role, service account or sandbox project for the agent.</li>
+      <li><strong>Read or write?</strong> Start with read and inspect tasks; allow deploys and deletes only with per-call approval in your client.</li>
+      <li><strong>Local or remote?</strong> AWS, Azure, gcloud, Cloud Run, Kubernetes and Terraform run locally (uvx, npx or Docker in their READMEs); Cloudflare uses an OAuth sign-in.</li>
+    </ol>
+    <h2>Questions</h2>
+    {faq.map((f) => (<details class="faq"><summary>{f.q}</summary><p class="muted">{f.a}{f.q.startsWith('How do I check') && <> See <a href="/guides/vet-an-mcp-server/">How to vet an MCP server</a>.</>}</p></details>))}
+    <p class="muted" style="margin-top:24px">New to MCP? <a href="/guides/install-mcp-server-cursor-claude-code-vs-code/">How to install an MCP server in Cursor, Claude Code and VS Code</a>.</p>
+    <div style="margin-top:36px"><Newsletter /></div>
+  </div>
+</section>
+<style>
+.cmp-wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:.95rem}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp thead th{font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-transform:uppercase}
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+</style>
+</Base>

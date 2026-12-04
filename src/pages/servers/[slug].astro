@@ -7,10 +7,12 @@ import Row from '../../components/Row.astro';
 import { listings } from '../../lib';
 import { CATEGORIES, AUTH, fmtStars } from '../../data/taxonomy';
 import { SITE } from '../../config';
+import { COMPARISONS } from '../../data/comparisons';
 export async function getStaticPaths() { const all = await listings(); return all.map(l => ({ params: { slug: l.slug }, props: { l, all } })); }
 const { l, all } = Astro.props;
 const related = all.filter(x => x.category === l.category && x.slug !== l.slug).slice(0, 4);
 const cat = CATEGORIES[l.category];
+const cmpGuide = COMPARISONS[l.category];
 const kindLabel = l.kind === 'mcp-server' ? 'MCP server' : l.kind === 'skill-pack' ? 'agent skills' : 'framework';
 const seoTitle = l.kind === 'mcp-server' ? `${l.name}: install in Cursor, Claude Code & VS Code` : `${l.name}: ${kindLabel} install & review`;
 const clip = (s: string, n: number) => s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[\s,.;:—-]+$/, '') + '…';
@@ -61,6 +63,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', 
     <p style="margin:14px 0 0"><a class="btn sm" href={claimHref}>Claim this listing</a> <a href="/makers/" style="margin-left:10px">Options for makers</a></p>
   </section>
   <MakerCta context="listing" />
+  {cmpGuide && <p class="muted" style="margin-top:40px">Comparing options? Read <a href={cmpGuide.href}>{cmpGuide.title}</a>.</p>}
   {related.length > 0 && <div style="margin-top:48px"><div class="head"><h2 style="font-size:1.5rem">Same drawer: {cat.name}</h2></div><div class="ledger">{related.map(r => <Row l={r} />)}</div></div>}
 </div></section>
 <style>@media (max-width:900px){.entryhead{grid-template-columns:1fr!important;padding:22px!important}.entrybody{grid-template-columns:minmax(0,1fr)!important}.entrybody>div{border-right:0!important;border-bottom:1.5px solid var(--ink);padding:22px!important}}</style>

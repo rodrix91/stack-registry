@@ -6,8 +6,8 @@ import { getCollection } from 'astro:content';
 
 const ROUTE = '/guides/best-mcp-server-for-databases/';
 const TITLE = 'Best MCP server for database access (2026)';
-const DESCRIPTION = 'Which MCP server should your agent use for Postgres, MongoDB, Redis, ClickHouse, Elasticsearch or DuckDB? A comparison built from our verified listings, with a safety checklist.';
-const CHECKED = '2026-11-24';
+const DESCRIPTION = 'Which MCP server should your agent use for Postgres, MongoDB, Redis, ClickHouse, DuckDB, or a vector database like Pinecone or Milvus? A comparison built from our verified listings, with a safety checklist.';
+const CHECKED = '2026-12-03';
 const all = await getCollection('listings');
 const bySlug = new Map(all.map((e) => [e.data.slug, e.data]));
 const rows = [
@@ -19,6 +19,8 @@ const rows = [
   ['elasticsearch-mcp', 'Indices, mappings, searches and ES|QL'],
   ['motherduck-duckdb-mcp', 'DuckDB files, in-memory DBs, MotherDuck cloud'],
   ['mcp-toolbox-for-databases', 'One open-source server for many databases (Google)'],
+  ['pinecone-mcp', 'Pinecone vector indexes, plus Pinecone docs search'],
+  ['milvus-mcp', 'Milvus vector database collections; optional MILVUS_TOKEN'],
   ['dbx-mcp', 'Connections already configured in the DBX client'],
   ['heroku-mcp', 'Heroku Postgres alongside apps, dynos and add-ons (cloud category)'],
 ].map(([slug, best]) => ({ slug, best, d: bySlug.get(slug) })).filter((r) => r.d);
@@ -42,6 +44,7 @@ const fmt = (n) => n.toLocaleString('en-US');
         <li><strong>One database on a managed platform?</strong> Use that vendor's server: <a href="/servers/supabase-mcp/">Supabase MCP</a>, <a href="/servers/neon-mcp/">Neon MCP</a>, <a href="/servers/mongodb-mcp-server/">MongoDB MCP Server</a>, <a href="/servers/redis-mcp/">Redis MCP</a>, <a href="/servers/clickhouse-mcp/">ClickHouse MCP</a> or <a href="/servers/elasticsearch-mcp/">Elasticsearch MCP</a>.</li>
         <li><strong>Several databases from one server?</strong> <a href="/servers/mcp-toolbox-for-databases/">MCP Toolbox for Databases</a>, or <a href="/servers/dbx-mcp/">DBX MCP</a> if you already use the DBX desktop client.</li>
         <li><strong>Local analytics files?</strong> <a href="/servers/motherduck-duckdb-mcp/">MotherDuck / DuckDB MCP</a>.</li>
+        <li><strong>Vector database for RAG?</strong> <a href="/servers/pinecone-mcp/">Pinecone Developer MCP</a> (official, API key) or <a href="/servers/milvus-mcp/">Milvus MCP Server</a> (from the zilliztech GitHub org; points at your Milvus URI).</li>
         <li><strong>Safety first:</strong> prefer a read-only mode and give the agent a read-only database user.</li>
       </ul>
     </div>

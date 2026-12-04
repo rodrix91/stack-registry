@@ -1,0 +1,30 @@
+{
+ "repo": "GoogleCloudPlatform/cloud-run-mcp",
+ "path": "",
+ "name": "Cloud Run MCP",
+ "category": "cloud",
+ "auth": "oauth",
+ "tags": [
+  "google-cloud",
+  "deploy",
+  "serverless"
+ ],
+ "description": "Official Google Cloud MCP server and Gemini CLI extension that lets MCP-compatible agents deploy apps to Cloud Run and inspect services, using your Google Cloud credentials.",
+ "stars": 643,
+ "pushed": "2026-12-03",
+ "license": "Apache-2.0",
+ "owner": "GoogleCloudPlatform",
+ "homepage": "https://cloud.google.com/run",
+ "readme": "https://github.com/GoogleCloudPlatform/cloud-run-mcp",
+ "slug": "cloud-run-mcp",
+ "configs": [
+  {
+   "client": "mcpServers JSON (npx)",
+   "language": "json",
+   "code": "\"mcpServers\":{\n  \"cloud-run\": {\n    \"command\": \"npx\",\n    \"args\": [\"-y\", \"@google-cloud/cloud-run-mcp\"]\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

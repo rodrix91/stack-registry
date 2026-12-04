@@ -1,0 +1,35 @@
+{
+ "repo": "makeplane/plane-mcp-server",
+ "path": "",
+ "name": "Plane MCP Server",
+ "category": "productivity",
+ "auth": "api-key",
+ "tags": [
+  "project-management",
+  "issues",
+  "plane"
+ ],
+ "description": "Plane's official MCP server: lets an agent read and manage Plane projects, work items, cycles, modules and releases, run locally with an API key or via Plane's hosted endpoint.",
+ "stars": 381,
+ "pushed": "2026-12-03",
+ "license": "MIT",
+ "owner": "makeplane",
+ "homepage": "https://plane.so",
+ "readme": "https://github.com/makeplane/plane-mcp-server",
+ "slug": "plane-mcp-server",
+ "configs": [
+  {
+   "client": "Local stdio (uvx, mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"plane\": {\n      \"command\": \"uvx\",\n      \"args\": [\"plane-mcp-server\", \"stdio\"],\n      \"env\": {\n        \"PLANE_API_KEY\": \"<your-api-key>\",\n        \"PLANE_WORKSPACE_SLUG\": \"<your-workspace-slug>\"\n      }\n    }\n  }\n}"
+  },
+  {
+   "client": "Hosted (OAuth via mcp-remote)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"plane\": {\n      \"command\": \"npx\",\n      \"args\": [\"mcp-remote@latest\", \"https://mcp.plane.so/http/mcp\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

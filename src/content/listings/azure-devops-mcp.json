@@ -1,0 +1,35 @@
+{
+ "repo": "microsoft/azure-devops-mcp",
+ "path": "",
+ "name": "Azure DevOps MCP Server",
+ "category": "dev-tools",
+ "auth": "oauth",
+ "tags": [
+  "azure-devops",
+  "work-items",
+  "repos"
+ ],
+ "description": "Microsoft's official Azure DevOps MCP server: gives agents work items, repos, pipelines and more, via the recommended hosted remote server or a local stdio server.",
+ "stars": 2110,
+ "pushed": "2026-12-03",
+ "license": "MIT",
+ "owner": "microsoft",
+ "homepage": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server",
+ "readme": "https://github.com/microsoft/azure-devops-mcp",
+ "slug": "azure-devops-mcp",
+ "configs": [
+  {
+   "client": "VS Code (remote, servers JSON)",
+   "language": "json",
+   "code": "{\n  \"servers\": {\n    \"ado-remote-mcp\": {\n      \"url\": \"https://mcp.dev.azure.com/{organization}\",\n      \"type\": \"http\"\n    }\n  },\n  \"inputs\": []\n}"
+  },
+  {
+   "client": "VS Code (local stdio)",
+   "language": "json",
+   "code": "{\n  \"servers\": {\n    \"ado\": {\n      \"type\": \"stdio\",\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@azure-devops/mcp\", \"{organization}\"]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

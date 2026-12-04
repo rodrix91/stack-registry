@@ -1,0 +1,35 @@
+{
+ "repo": "zilliztech/mcp-server-milvus",
+ "path": "",
+ "name": "Milvus MCP Server",
+ "category": "database",
+ "auth": "none",
+ "tags": [
+  "vector-database",
+  "milvus",
+  "search"
+ ],
+ "description": "MCP server for the Milvus vector database, from the zilliztech GitHub org: search, query and manage collections from your MCP client, over stdio, SSE or Streamable HTTP.",
+ "stars": 245,
+ "pushed": "2026-08-11",
+ "license": "Apache-2.0",
+ "owner": "zilliztech",
+ "homepage": "https://milvus.io",
+ "readme": "https://github.com/zilliztech/mcp-server-milvus",
+ "slug": "milvus-mcp",
+ "configs": [
+  {
+   "client": "Local stdio (uv, mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"milvus\": {\n      \"command\": \"/PATH/TO/uv\",\n      \"args\": [\n        \"--directory\",\n        \"/path/to/mcp-server-milvus/src/mcp_server_milvus\",\n        \"run\",\n        \"server.py\",\n        \"--milvus-uri\",\n        \"http://localhost:19530\"\n      ]\n    }\n  }\n}"
+  },
+  {
+   "client": "Streamable HTTP (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"milvus-streamable-http\": {\n      \"url\": \"http://your_host:port/mcp\",\n      \"disabled\": false,\n      \"autoApprove\": []\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

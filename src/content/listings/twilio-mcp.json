@@ -1,0 +1,30 @@
+{
+ "repo": "twilio-labs/mcp",
+ "path": "",
+ "name": "Twilio MCP",
+ "category": "communication",
+ "auth": "api-key",
+ "tags": [
+  "sms",
+  "voice",
+  "twilio"
+ ],
+ "description": "Twilio Labs' MCP monorepo: exposes Twilio's public APIs as MCP tools (from their OpenAPI specs), configured with your Account SID and an API key and secret.",
+ "stars": 115,
+ "pushed": "2026-02-14",
+ "license": "MIT",
+ "owner": "twilio-labs",
+ "homepage": "https://twilioalpha.com/mcp",
+ "readme": "https://github.com/twilio-labs/mcp",
+ "slug": "twilio-mcp",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"twilio\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@twilio-alpha/mcp\",\n        \"YOUR_ACCOUNT_SID/YOUR_API_KEY:YOUR_API_SECRET\"\n      ]\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippet copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

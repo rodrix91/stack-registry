@@ -1,0 +1,35 @@
+{
+ "repo": "jina-ai/MCP",
+ "path": "",
+ "name": "Jina AI MCP",
+ "category": "search",
+ "auth": "optional-key",
+ "tags": [
+  "search",
+  "reader",
+  "embeddings"
+ ],
+ "description": "Official Jina AI remote MCP server for the Jina Reader, Search, Embeddings and Reranker APIs: read URLs as Markdown, search the web and rerank results from any MCP client.",
+ "stars": 928,
+ "pushed": "2026-12-03",
+ "license": "Apache-2.0",
+ "owner": "jina-ai",
+ "homepage": "https://mcp.jina.ai",
+ "readme": "https://github.com/jina-ai/MCP",
+ "slug": "jina-mcp",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (remote, mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"jina-mcp-server\": {\n      \"url\": \"https://mcp.jina.ai/v1\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${JINA_API_KEY}\" // optional\n      }\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Code",
+   "language": "bash",
+   "code": "claude mcp add -s user --transport http jina https://mcp.jina.ai/v1 \\\n  --header \"Authorization: Bearer ${JINA_API_KEY}\""
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}

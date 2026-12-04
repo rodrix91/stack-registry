@@ -1,0 +1,35 @@
+{
+ "repo": "huggingface/hf-mcp-server",
+ "path": "",
+ "name": "Hugging Face MCP Server",
+ "category": "dev-tools",
+ "auth": "optional-key",
+ "tags": [
+  "models",
+  "datasets",
+  "gradio"
+ ],
+ "description": "Official Hugging Face MCP server: connect your LLM to the Hugging Face Hub to search models, datasets, papers and Spaces, and call Gradio AI apps as tools.",
+ "stars": 327,
+ "pushed": "2026-12-02",
+ "license": "MIT",
+ "owner": "huggingface",
+ "homepage": "https://huggingface.co/mcp",
+ "readme": "https://github.com/huggingface/hf-mcp-server",
+ "slug": "hugging-face-mcp",
+ "configs": [
+  {
+   "client": "Claude Code (sign in)",
+   "language": "bash",
+   "code": "claude mcp add hf-mcp-server -t http https://huggingface.co/mcp?login"
+  },
+  {
+   "client": "Claude Code (token)",
+   "language": "bash",
+   "code": "claude mcp add hf-mcp-server \\\n  -t http https://huggingface.co/mcp \\\n  -H \"Authorization: Bearer <YOUR_HF_TOKEN>\""
+  }
+ ],
+ "verified": "2026-12-03",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-03. Not run by Stack Registry.",
+ "kind": "mcp-server"
+}
