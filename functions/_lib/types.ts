@@ -1,10 +1,16 @@
-// Minimal D1 surface used by the business layer (keeps unit tests free of Cloudflare packages).
-export interface D1Result<T = Record<string, unknown>> { results?: T[]; success?: boolean; meta?: { changes?: number; last_row_id?: number } }
-export interface D1Statement { bind(...values: unknown[]): D1Statement; run(): Promise<D1Result>; first<T = Record<string, unknown>>(col?: string): Promise<T | null>; all<T = Record<string, unknown>>(): Promise<D1Result<T>> }
-export interface D1Like { prepare(sql: string): D1Statement; batch?(stmts: D1Statement[]): Promise<D1Result[]> }
+// Minimal Workers KV surface used by the business layer (keeps unit tests free of Cloudflare packages).
+export interface KVListKey { name: string; expiration?: number; metadata?: unknown }
+export interface KVListResult { keys: KVListKey[]; list_complete: boolean; cursor?: string }
+export interface KVPutOptions { expirationTtl?: number; metadata?: Record<string, unknown> }
+export interface KVLike {
+  get(key: string, type?: 'text' | 'json' | { type?: string }): Promise<string | unknown | null>;
+  put(key: string, value: string, options?: KVPutOptions): Promise<void>;
+  delete?(key: string): Promise<void>;
+  list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<KVListResult>;
+}
 
 export interface Env {
-  DB: D1Like;
+  KV: KVLike;
   SITE_ORIGIN?: string;            // e.g. https://stack-registry-2u7.pages.dev
   IP_HASH_SALT?: string;           // secret
   TURNSTILE_SECRET?: string;       // secret; when unset, Turnstile is skipped (Turnstile-ready)

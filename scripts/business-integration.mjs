@@ -14,7 +14,7 @@ const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entr
 const good = { name: 'Integration Tool', repo: 'https://github.com/example/tool', category: 'browser', description: 'Local integration test entry.', email: 'maker@example.com', maintainer: 'on', website: '' };
 
 let r = await post('/api/submit', form(good), { 'cf-connecting-ip': ip }); let j = await r.json();
-check('submit valid -> 201 with id', r.status === 201 && j.id > 0, `status=${r.status} id=${j.id}`);
+check('submit valid -> 201 with id', r.status === 201 && typeof j.id === 'string' && /^[0-9]{13}[a-f0-9]{8}$/.test(j.id), `status=${r.status} id=${j.id}`);
 r = await post('/api/submit', form({ ...good, repo: 'http://insecure' }), { 'cf-connecting-ip': ip }); j = await r.json();
 check('submit invalid -> 422 with field errors', r.status === 422 && !!j.fields?.repo, `status=${r.status}`);
 r = await post('/api/submit', form({ ...good, website: 'spam' }), { 'cf-connecting-ip': ip });
@@ -53,7 +53,7 @@ if (adminOn) {
   const csrf = await csrfToken(vars.SESSION_SECRET, await verifySession(vars.SESSION_SECRET, tok));
   r = await fetch(base + '/admin/', { headers: ck }); const page = await r.text();
   check('admin dashboard for rodrix91 id -> 200 with CSRF forms', r.status === 200 && page.includes(`value="${csrf}"`) && r.headers.get('x-robots-tag') === 'noindex');
-  const sub = page.match(/action="\/admin\/submissions\/(\d+)"/)?.[1];
+  const sub = page.match(/action="\/admin\/submissions\/([0-9]{13}[a-f0-9]{8})"/)?.[1];
   const fbody = (o) => new URLSearchParams(o);
   r = await fetch(`${base}/admin/submissions/${sub}`, { method: 'POST', redirect: 'manual', headers: { ...ck, origin: 'https://evil.example' }, body: fbody({ _csrf: csrf, status: 'spam' }) }); check('cross-origin admin POST -> 403', r.status === 403);
   r = await fetch(`${base}/admin/submissions/${sub}`, { method: 'POST', redirect: 'manual', headers: { ...ck, origin: base }, body: fbody({ status: 'spam' }) }); check('admin POST without CSRF token -> 403', r.status === 403);

@@ -1,10 +1,11 @@
-// POST /api/submit — public listing submission. Validation, honeypot, same-origin check, D1 rate limit, optional Turnstile.
+// POST /api/submit — public listing submission. Validation, honeypot, same-origin check, KV rate limit, optional Turnstile.
 import type { Ctx } from '../_lib/types.ts';
 import { json, sha256Hex } from '../_lib/http.ts';
 import { validateSubmission, isHoneypotFilled } from '../_lib/validate.ts';
 import { allow } from '../_lib/ratelimit.ts';
 import { verifyTurnstile } from '../_lib/turnstile.ts';
 import { audit } from '../_lib/audit.ts';
+import { StoreLimitError, createSubmission } from '../_lib/store.ts';
 
 const MAX_BODY = 8 * 1024;
 
@@ -26,7 +27,12 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
 
   const ip = request.headers.get('cf-connecting-ip');
   const ipHash = ip ? (await sha256Hex(`${env.IP_HASH_SALT ?? ''}:${ip}`)).slice(0, 32) : 'unknown';
-  if (!(await allow(env.DB, `submit:${ipHash}`, 5, 3600))) return json({ ok: false, error: 'rate_limited' }, 429, { 'retry-after': '3600' });
+  try {
+    if (!(await allow(env.KV, `submit:${ipHash}`, 5, 3600))) return json({ ok: false, error: 'rate_limited' }, 429, { 'retry-after': '3600' });
+  } catch (e) {
+    if (e instanceof StoreLimitError) return json({ ok: false, error: 'temporarily_unavailable' }, 503, { 'retry-after': '60' });
+    throw e;
+  }
 
   const ts = await verifyTurnstile(env.TURNSTILE_SECRET, input['cf-turnstile-response'], ip);
   if (ts === 'failed') return json({ ok: false, error: 'challenge_failed' }, 400);
@@ -35,11 +41,14 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (!v.ok) return json({ ok: false, error: 'invalid', fields: v.errors }, 422);
 
   const s = v.value;
-  const row = await env.DB.prepare(
-    'INSERT INTO submissions (tool_name, repo_url, category, description, email, is_maintainer, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id',
-  ).bind(s.name, s.repo, s.category, s.description, s.email, s.maintainer ? 1 : 0, ipHash).first<{ id: number }>();
-  await audit(env.DB, 'public', 'submission.created', `submission:${row?.id}`, { category: s.category, turnstile: ts });
-  return json({ ok: true, id: row?.id }, 201);
+  try {
+    const row = await createSubmission(env.KV, { tool_name: s.name, repo_url: s.repo, category: s.category, description: s.description, email: s.email, is_maintainer: s.maintainer, ip_hash: ipHash });
+    await audit(env.KV, 'public', 'submission.created', `submission:${row.id}`, { category: s.category, turnstile: ts });
+    return json({ ok: true, id: row.id }, 201);
+  } catch (e) {
+    if (e instanceof StoreLimitError) return json({ ok: false, error: 'temporarily_unavailable' }, 503, { 'retry-after': '60' });
+    throw e;
+  }
 }
 
 export const onRequest = (): Response => json({ ok: false, error: 'method_not_allowed' }, 405, { allow: 'POST' });

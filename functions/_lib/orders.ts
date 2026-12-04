@@ -1,5 +1,7 @@
-import type { D1Like } from './types.ts';
+import type { KVLike } from './types.ts';
 import { productFromWhopPlan, productFromGumroad, type Product } from './products.ts';
+import { alreadyDelivered, getOrder, k, kvPut, markDelivered, newId, upsertCustomer } from './store.ts';
+import type { Order } from './store.ts';
 
 export interface NormalizedOrder { provider: 'whop' | 'gumroad'; providerRef: string; product: Product; providerProduct: string | null; amountCents: number; currency: string; status: 'paid' | 'refunded' | 'disputed' | 'active' | 'canceled' | 'failed'; email: string | null; toolRef: string | null }
 
@@ -33,23 +35,31 @@ export function normalizeGumroad(form: Record<string, string>): NormalizedOrder 
   return { provider: 'gumroad', providerRef: ref, product: productFromGumroad(permalink), providerProduct: permalink, amountCents: Number.isFinite(cents) && cents >= 0 ? Math.round(cents) : 0, currency: (str(form.currency, 8) ?? 'usd').toUpperCase(), status: refunded ? 'refunded' : disputed ? 'disputed' : 'paid', email: str(form.email, 254), toolRef: custom };
 }
 
-export async function upsertOrder(db: D1Like, o: NormalizedOrder): Promise<void> {
-  let customerId: number | null = null;
-  if (o.email) {
-    const row = await db.prepare("INSERT INTO customers (email) VALUES (?) ON CONFLICT(email) DO UPDATE SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') RETURNING id").bind(o.email.toLowerCase()).first<{ id: number }>();
-    customerId = row?.id ?? null;
-  }
-  await db.prepare(`INSERT INTO orders (provider, provider_ref, product, provider_product, amount_cents, currency, status, customer_id, tool_ref)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(provider, provider_ref) DO UPDATE SET status = excluded.status,
-      amount_cents = CASE WHEN excluded.amount_cents > 0 THEN excluded.amount_cents ELSE orders.amount_cents END,
-      customer_id = COALESCE(excluded.customer_id, orders.customer_id), tool_ref = COALESCE(excluded.tool_ref, orders.tool_ref),
-      updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
-    .bind(o.provider, o.providerRef, o.product, o.providerProduct, o.amountCents, o.currency, o.status, customerId, o.toolRef).run();
+export async function upsertOrder(kv: KVLike, o: NormalizedOrder): Promise<Order> {
+  if (o.email) await upsertCustomer(kv, o.email);
+  const refKey = k.ordRef(o.provider, o.providerRef);
+  const existingId = (await kv.get(refKey)) as string | null;
+  const prev = existingId ? await getOrder(kv, existingId) : null;
+  const id = prev?.id ?? newId();
+  const at = new Date().toISOString();
+  const row: Order = {
+    id,
+    provider: o.provider,
+    provider_ref: o.providerRef,
+    product: o.product,
+    provider_product: o.providerProduct,
+    amount_cents: o.amountCents > 0 ? o.amountCents : (prev?.amount_cents ?? 0),
+    currency: o.currency,
+    status: o.status,
+    email: o.email ?? prev?.email ?? null,
+    tool_ref: o.toolRef ?? prev?.tool_ref ?? null,
+    fulfillment: prev?.fulfillment ?? 'pending',
+    created_at: prev?.created_at ?? at,
+    updated_at: at,
+  };
+  await kvPut(kv, k.ord(id), JSON.stringify(row), { metadata: { status: row.status, fulfillment: row.fulfillment, amount_cents: row.amount_cents, currency: row.currency } });
+  if (!prev) await kvPut(kv, refKey, id);
+  return row;
 }
 
-// Returns false when this delivery was already processed (idempotency).
-export async function firstDelivery(db: D1Like, provider: string, eventId: string, type: string): Promise<boolean> {
-  const r = await db.prepare('INSERT OR IGNORE INTO webhook_events (provider, event_id, event_type) VALUES (?, ?, ?)').bind(provider, eventId, type).run();
-  return (r.meta?.changes ?? 0) > 0;
-}
+export { alreadyDelivered, markDelivered, firstDelivery } from './store.ts';

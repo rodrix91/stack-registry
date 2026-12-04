@@ -10,8 +10,8 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   if (!session) return clear();
   const form = await request.formData().catch(() => undefined);
   const check = await checkCsrf(request, env.SESSION_SECRET!, session, (form?.get('_csrf') as string | null) ?? request.headers.get('x-csrf-token'));
-  if (!check.ok) { await audit(env.DB, `github:${session.login}`, 'admin.csrf_rejected', '/admin/auth/logout', { reason: check.reason }); return new Response('Forbidden', { status: 403 }); }
-  await audit(env.DB, `github:${session.login}`, 'admin.logout');
+  if (!check.ok) { await audit(env.KV, `github:${session.login}`, 'admin.csrf_rejected', '/admin/auth/logout', { reason: check.reason }); return new Response('Forbidden', { status: 403 }); }
+  await audit(env.KV, `github:${session.login}`, 'admin.logout');
   return clear();
 }
 export const onRequestGet = (): Response => new Response('Use the Sign out button (POST).', { status: 405, headers: { allow: 'POST', 'cache-control': 'no-store' } });

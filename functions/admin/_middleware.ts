@@ -36,7 +36,7 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
     if (type.startsWith('application/x-www-form-urlencoded') || type.startsWith('multipart/form-data')) form = await request.clone().formData().catch(() => undefined);
     const submitted = (form?.get('_csrf') as string | null) ?? request.headers.get('x-csrf-token');
     const check = await checkCsrf(request, env.SESSION_SECRET!, session, submitted);
-    if (!check.ok) { await audit(env.DB, `github:${session.login}`, 'admin.csrf_rejected', path, { reason: check.reason, method: request.method }); return forbidden('Request blocked (CSRF check failed). Reload the admin page and try again.'); }
+    if (!check.ok) { await audit(env.KV, `github:${session.login}`, 'admin.csrf_rejected', path, { reason: check.reason, method: request.method }); return forbidden('Request blocked (CSRF check failed). Reload the admin page and try again.'); }
     ctx.data.form = form;
   }
   ctx.data.admin = session;

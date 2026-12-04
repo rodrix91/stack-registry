@@ -5,7 +5,8 @@ import { validateSubmission, isHoneypotFilled } from '../functions/_lib/validate
 import { verifyStandardWebhook, signStandardWebhook, verifyGumroadToken } from '../functions/_lib/webhooks.ts';
 import { signSession, verifySession, readCookie } from '../functions/_lib/session.ts';
 import { allow } from '../functions/_lib/ratelimit.ts';
-import { normalizeWhop, normalizeGumroad, firstDelivery } from '../functions/_lib/orders.ts';
+import { normalizeWhop, normalizeGumroad, firstDelivery, upsertOrder } from '../functions/_lib/orders.ts';
+import { memoryKV, newId, isId, createSubmission, listSubmissions, dashboardStats } from '../functions/_lib/store.ts';
 import { productFromWhopPlan, productFromGumroad } from '../functions/_lib/products.ts';
 import { escapeHtml, csvCell, timingSafeEqual } from '../functions/_lib/http.ts';
 import { verifyTurnstile } from '../functions/_lib/turnstile.ts';
@@ -74,25 +75,17 @@ test('session sign/verify, tamper, expiry, weak secret', async () => {
   assert.equal(readCookie(new Request('https://x', { headers: { cookie: 'a=1; __Host-sr_admin=abc.def' } }), '__Host-sr_admin'), 'abc.def');
 });
 
-function fakeDb() {
-  const counts = new Map(); const events = new Set();
-  return { prepare(sql) { let args = []; const stmt = {
-    bind(...a) { args = a; return stmt; },
-    async first() { if (sql.includes('rate_limits')) { const k = args.join('|'); counts.set(k, (counts.get(k) ?? 0) + 1); return { count: counts.get(k) }; } return null; },
-    async run() { if (sql.includes('webhook_events')) { const k = args.slice(0, 2).join('|'); const fresh = !events.has(k); events.add(k); return { meta: { changes: fresh ? 1 : 0 } }; } return { meta: { changes: 1 } }; },
-    async all() { return { results: [] }; } }; return stmt; } };
-}
 test('rate limit: 5 per window, resets next window', async () => {
-  const db = fakeDb(), now = 1_800_000_000 - (1_800_000_000 % 3600);
-  for (let i = 0; i < 5; i++) assert.equal(await allow(db, 'submit:a', 5, 3600, now + i), true);
-  assert.equal(await allow(db, 'submit:a', 5, 3600, now + 10), false);
-  assert.equal(await allow(db, 'submit:b', 5, 3600, now + 10), true, 'other bucket');
-  assert.equal(await allow(db, 'submit:a', 5, 3600, now + 3600), true, 'next window');
+  const kv = memoryKV(), now = 1_800_000_000 - (1_800_000_000 % 3600);
+  for (let i = 0; i < 5; i++) assert.equal(await allow(kv, 'submit:a', 5, 3600, now + i), true);
+  assert.equal(await allow(kv, 'submit:a', 5, 3600, now + 10), false);
+  assert.equal(await allow(kv, 'submit:b', 5, 3600, now + 10), true, 'other bucket');
+  assert.equal(await allow(kv, 'submit:a', 5, 3600, now + 3600), true, 'next window');
 });
 test('webhook idempotency', async () => {
-  const db = fakeDb();
-  assert.equal(await firstDelivery(db, 'whop', 'msg_1', 'payment.succeeded'), true);
-  assert.equal(await firstDelivery(db, 'whop', 'msg_1', 'payment.succeeded'), false);
+  const kv = memoryKV();
+  assert.equal(await firstDelivery(kv, 'whop', 'msg_1', 'payment.succeeded'), true);
+  assert.equal(await firstDelivery(kv, 'whop', 'msg_1', 'payment.succeeded'), false);
 });
 
 test('product mapping from src/config.ts', () => {
@@ -127,4 +120,26 @@ test('Turnstile: skipped without secret, failed on missing token, ok via fetcher
   assert.equal(await verifyTurnstile('sec', '', null), 'failed');
   assert.equal(await verifyTurnstile('sec', 'tok', '1.2.3.4', async () => new Response('{"success":true}')), 'ok');
   assert.equal(await verifyTurnstile('sec', 'tok', null, async () => new Response('{"success":false}')), 'failed');
+});
+
+test('KV store: time-sortable ids, submissions list newest first, order upsert by provider ref, stats', async () => {
+  const kv = memoryKV();
+  const a = await createSubmission(kv, { tool_name: 'A', repo_url: 'https://github.com/a/a', category: 'browser', description: 'desc a', email: 'a@x.co', is_maintainer: false });
+  const b = await createSubmission(kv, { tool_name: 'B', repo_url: 'https://github.com/b/b', category: 'browser', description: 'desc b', email: 'b@x.co', is_maintainer: true });
+  assert.equal(isId(a.id) && isId(b.id), true);
+  assert.equal(isId(newId()), true);
+  const listed = await listSubmissions(kv, 20);
+  assert.equal(listed.rows[0].id, b.id, 'newest first');
+  assert.equal(listed.rows[1].id, a.id);
+  const o1 = await upsertOrder(kv, { provider: 'whop', providerRef: 'pay_1', product: 'fastTrack', providerProduct: 'plan_x', amountCents: 5900, currency: 'USD', status: 'paid', email: 'buyer@x.co', toolRef: 'Tool' });
+  const o2 = await upsertOrder(kv, { provider: 'whop', providerRef: 'pay_1', product: 'fastTrack', providerProduct: 'plan_x', amountCents: 0, currency: 'USD', status: 'refunded', email: 'buyer@x.co', toolRef: null });
+  assert.equal(o2.id, o1.id);
+  assert.equal(o2.amount_cents, 5900, 'keeps previous amount when incoming is 0');
+  assert.equal(o2.status, 'refunded');
+  const stats = await dashboardStats(kv);
+  assert.equal(stats.submissions, 2);
+  assert.equal(stats.submissionsNew, 2);
+  assert.equal(stats.orders, 1);
+  assert.equal(stats.customers, 1);
+  assert.equal(stats.complete, true);
 });

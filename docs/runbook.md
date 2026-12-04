@@ -93,7 +93,7 @@ npx wrangler pages secret put SESSION_SECRET       --project-name stack-registry
 | `SESSION_SECRET` | yes | random, ≥ 32 characters (`openssl rand -base64 48`). Rotating it signs everyone out. |
 | `ADMIN_GITHUB_ID` | no | defaults to `71565493` (rodrix91). Set only to change the admin. |
 
-The other business-layer secrets (D1 binding, `IP_HASH_SALT`, `WHOP_WEBHOOK_SECRET`, `GUMROAD_PING_TOKEN`, `TURNSTILE_SECRET`) are listed in `docs/business-layer.md`.
+The other business-layer secrets (`IP_HASH_SALT`, `WHOP_WEBHOOK_SECRET`, `GUMROAD_PING_TOKEN`, `TURNSTILE_SECRET`) are listed in `docs/business-layer.md`.
 
 ### 7.3 Verify after the branch is merged and deployed
 1. Open `https://stack-registry-2u7.pages.dev/admin/` → redirects to GitHub → **Authorize** → back on the dashboard showing “Signed in as rodrix91 (GitHub id 71565493)”.
@@ -105,3 +105,14 @@ The other business-layer secrets (D1 binding, `IP_HASH_SALT`, `WHOP_WEBHOOK_SECR
 - Every state-changing admin request (status changes, fulfillment, sign-out) is a POST that must come from the same origin (`Origin` / `Sec-Fetch-Site`) **and** carry the per-session CSRF token embedded in the form. Failures return 403 and write `admin.csrf_rejected`.
 - `audit_log` actions: `admin.login`, `admin.denied`, `admin.login_failed`, `admin.logout`, `admin.csrf_rejected`, `admin.submission.status`, `admin.order.fulfillment`, `admin.export`.
 - Emergency lock-out: delete `GITHUB_CLIENT_SECRET` (admin returns 503) or rotate `SESSION_SECRET` (all sessions end). Revoke the app at https://github.com/settings/developers if the secret leaks.
+
+
+## 8. Storage (Workers KV, free)
+
+D1 is not used. This Cloudflare account already has 10/10 free D1 databases (API error 7406); those databases belong to other projects and must not be deleted, and we are not upgrading the plan.
+
+- Namespace: `stack-registry-kv` (id `5291072f83504e9eb3820d97b6bea4b7`).
+- Binding name in Functions: `KV` (see `wrangler.toml`).
+- Free-tier limits: 1,000 writes/day, 100,000 reads/day, 1 write/sec per key, 1 GB. Over-quota writes return 503 from `/api/submit` and the webhooks.
+- To attach the binding in the dashboard (if a deploy has not already applied `wrangler.toml`): [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) → project **stack-registry** → **Settings** → **Bindings** → **Add** → **KV namespace bindings**. Variable name `KV`, namespace `stack-registry-kv`. The binding is used on the next deploy.
+- Key layout and degradation behaviour: `docs/business-layer.md`.
