@@ -30,10 +30,10 @@
   "type": "module",
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/sitemap": "^3.7.6",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.4.11",
-    "satori": "^0.63.2"
+    "astro": "^7.4.13",
+    "satori": "^0.64.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
