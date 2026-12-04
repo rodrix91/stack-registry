@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rodrix91/stack-registry",
+  "title": "Stack Registry",
+  "description": "Search a curated directory of MCP servers and agent skills; get verbatim install configs.",
+  "version": "0.1.0",
+  "websiteUrl": "https://stack-registry-2u7.pages.dev/",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "stack-registry-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

@@ -25,6 +25,8 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 let total = 0;
 for (const colorScheme of ['light', 'dark']) {
   const ctx = await browser.newContext({ colorScheme, viewport: { width: 1280, height: 900 } });
+  // Never report test runs to Cloudflare Web Analytics (keeps the human page-view KPI clean).
+  await ctx.route(/cloudflareinsights\.com/, (route) => route.abort());
   for (const path of PAGES) {
     const page = await ctx.newPage();
     const res = await page.goto(base + path, { waitUntil: 'load' });

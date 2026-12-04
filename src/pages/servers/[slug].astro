@@ -25,7 +25,7 @@ const claimHref = SITE.email ? `mailto:${SITE.email}?subject=${encodeURIComponen
 const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: l.name, description: l.description, applicationCategory: 'DeveloperApplication', operatingSystem: 'Cross-platform', url: `${SITE.url}/servers/${l.slug}/`, sameAs: l.readme, license: l.license !== 'NOASSERTION' ? l.license : undefined, author: { '@type': 'Organization', name: l.owner }, dateModified: l.pushed, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Directory', item: `${SITE.url}/directory/` }, { '@type': 'ListItem', position: 2, name: cat.name, item: `${SITE.url}/category/${l.category}/` }, { '@type': 'ListItem', position: 3, name: l.name }] }];
 ---
-<Base title={seoTitle} description={seoDesc} image={`/og/${l.slug}.png`} jsonld={ld}>
+<Base title={seoTitle} description={seoDesc} image={`/og/${l.slug}.png`} jsonld={ld} alternates={[{ type: 'text/markdown', href: `/servers/${l.slug}.md`, title: `${l.name} (Markdown)` }, { type: 'application/json', href: `/api/listings/${l.slug}.json`, title: `${l.name} (JSON)` }]}>
 <section style="padding-top:40px"><div class="wrap">
   <nav aria-label="Breadcrumb" class="mono dim" style="font-size:.8rem"><a href="/directory/">Ledger</a> / <a href={`/category/${l.category}/`}>{cat.name}</a> / {l.rid}</nav>
   <article class="sheet" style="margin-top:22px;box-shadow:10px 10px 0 var(--ink)">
@@ -63,7 +63,8 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', 
     <p style="margin:14px 0 0"><a class="btn sm" href={claimHref}>Claim this listing</a> <a href="/makers/" style="margin-left:10px">Options for makers</a></p>
   </section>
   <MakerCta context="listing" />
-  {cmpGuide && <p class="muted" style="margin-top:40px">Comparing options? Read <a href={cmpGuide.href}>{cmpGuide.title}</a>.</p>}
+  <p class="dim" style="font-size:.85rem;margin-top:40px">Plain-text versions of this listing for agents and scripts: <a href={`/servers/${l.slug}.md`}>Markdown</a> · <a href={`/api/listings/${l.slug}.json`}>JSON</a>.</p>
+  {cmpGuide && <p class="muted" style="margin-top:16px">Comparing options? Read <a href={cmpGuide.href}>{cmpGuide.title}</a>.</p>}
   {related.length > 0 && <div style="margin-top:48px"><div class="head"><h2 style="font-size:1.5rem">Same drawer: {cat.name}</h2></div><div class="ledger">{related.map(r => <Row l={r} />)}</div></div>}
 </div></section>
 <style>@media (max-width:900px){.entryhead{grid-template-columns:1fr!important;padding:22px!important}.entrybody{grid-template-columns:minmax(0,1fr)!important}.entrybody>div{border-right:0!important;border-bottom:1.5px solid var(--ink);padding:22px!important}}</style>

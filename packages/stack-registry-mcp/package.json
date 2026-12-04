@@ -1,0 +1,38 @@
+{
+  "name": "stack-registry-mcp",
+  "version": "0.1.0",
+  "description": "Read-only MCP server for the Stack Registry directory of MCP servers, agent skills and frameworks: search listings, get one listing, get its install config.",
+  "type": "module",
+  "bin": {
+    "stack-registry-mcp": "./index.mjs"
+  },
+  "main": "./lib.mjs",
+  "files": [
+    "index.mjs",
+    "lib.mjs",
+    "README.md",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/server.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "agent-skills",
+    "directory"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "mcpName": "io.github.rodrix91/stack-registry",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rodrix91/stack-registry.git",
+    "directory": "packages/stack-registry-mcp"
+  },
+  "homepage": "https://stack-registry-2u7.pages.dev/"
+}

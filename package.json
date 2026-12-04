@@ -12,7 +12,7 @@
     "check:build": "node scripts/check-build.mjs",
     "test:refresh": "node --test scripts/refresh.test.mjs scripts/refresh-write.test.mjs",
     "audit:production": "npm audit --omit=dev --audit-level=moderate",
-    "test:published": "node --test scripts/published-metadata.test.mjs scripts/registry-ids.test.mjs",
+    "test:published": "node --test scripts/published-metadata.test.mjs scripts/registry-ids.test.mjs scripts/listing-markdown.test.mjs",
     "test:healthcheck": "node --test scripts/live-catalog.test.mjs scripts/sitemap-locations.test.mjs scripts/bounded-http-body.test.mjs scripts/crawl-queue.test.mjs scripts/internal-redirect.test.mjs scripts/external-link-set.test.mjs scripts/html-link-targets.test.mjs scripts/html-link-schemes.test.mjs scripts/form-action-policy.test.mjs scripts/safe-http-fetch.test.mjs scripts/healthcheck-skip-external.test.mjs",
     "test:jsonld": "node --test scripts/serialize-jsonld.test.mjs",
     "test:finder": "node --test scripts/finder-match.test.mjs",
@@ -21,7 +21,8 @@
     "check:links": "node scripts/dist-links.mjs",
     "check:a11y": "node scripts/a11y-check.mjs",
     "test:business": "node --test tests/business-layer.test.mjs tests/admin-auth.test.mjs tests/placements.test.mjs",
-    "test:business:integration": "node scripts/business-integration.mjs"
+    "test:business:integration": "node scripts/business-integration.mjs",
+    "test:mcp": "node --test packages/stack-registry-mcp/test/server.test.mjs"
   },
   "keywords": [],
   "author": "",

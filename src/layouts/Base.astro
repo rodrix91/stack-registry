@@ -4,8 +4,8 @@ import Wordmark from '../components/Wordmark.astro';
 import { serializeJsonLd } from '../serialize-jsonld.mjs';
 import { SITE, ANALYTICS } from '../config';
 import { t, type Lang } from '../i18n/ui';
-interface Props { title: string; description?: string; image?: string; jsonld?: object | object[]; lang?: Lang; noindex?: boolean }
-const { title, description = SITE.description, image = '/og/default.png', jsonld, lang = 'en', noindex = false } = Astro.props;
+interface Props { title: string; description?: string; image?: string; jsonld?: object | object[]; lang?: Lang; noindex?: boolean; alternates?: { type: string; href: string; title?: string }[] }
+const { title, description = SITE.description, image = '/og/default.png', jsonld, lang = 'en', noindex = false, alternates = [] } = Astro.props;
 // Keep <title> within ~65 chars so search results don't truncate it: drop the brand suffix on long titles.
 const fullTitle = title === SITE.name ? `${SITE.name} — verified MCP servers & agent skills` : `${title} · ${SITE.name}`.length > 65 ? title : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -28,6 +28,7 @@ import SubscribeLink from '../components/SubscribeLink.astro';
 <link rel="preload" href="/fonts/atkinson-hyperlegible-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+{alternates.map((x) => <link rel="alternate" type={x.type} href={x.href} title={x.title} />)}
 <meta name="theme-color" content="#0d1238" /><meta name="color-scheme" content="light dark" />
 <script is:inline>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta property="og:type" content="website" /><meta property="og:site_name" content={SITE.name} /><meta property="og:title" content={fullTitle} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} /><meta property="og:image" content={ogImage} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
