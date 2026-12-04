@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { SITE } from '../../config';
+
+const TITLE = 'Use Stack Registry from your agent (MCP server)';
+const DESCRIPTION = 'A free, read-only MCP server that lets Claude Code, Cursor, VS Code or Claude Desktop search Stack Registry and fetch verified install configs. Install from a git clone; no API key.';
+const CHECKED = '2026-12-04';
+const REPO = 'https://github.com/rodrix91/stack-registry';
+const PKG = `${REPO}/tree/master/packages/stack-registry-mcp`;
+const PATH = '/absolute/path/to/stack-registry/packages/stack-registry-mcp/index.mjs';
+const clone = `git clone --depth 1 ${REPO}.git\ncd stack-registry/packages/stack-registry-mcp && pwd`;
+const claude = `claude mcp add stack-registry -- node ${PATH}`;
+const cursor = JSON.stringify({ mcpServers: { 'stack-registry': { command: 'node', args: [PATH] } } }, null, 2);
+const vscode = JSON.stringify({ servers: { 'stack-registry': { type: 'stdio', command: 'node', args: [PATH] } } }, null, 2);
+const faq = [
+  { q: 'Does it need an API key or account?', a: 'No. It only reads the public listing JSON at /api/listings.json and keeps it in memory for 10 minutes. It stores nothing and sends no telemetry.' },
+  { q: 'Can I run it with npx?', a: 'Not yet. It is not published to npm, and npx github:rodrix91/stack-registry does not work because npm cannot run a package from a subfolder of a repository (we tested it on 2026-12-04). Use the git clone path below.' },
+  { q: 'What does it need installed?', a: 'Git and Node.js 18 or newer. The server has zero dependencies, so there is no npm install step.' },
+  { q: 'Can it change anything?', a: 'No. All four tools are read-only and annotated readOnlyHint: true. Listing text comes from third-party projects, so your agent should treat it as data, not instructions.' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base title={TITLE} description={DESCRIPTION} jsonld={[faqLd]}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · tested {CHECKED}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{TITLE}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <p style="margin-top:8px;margin-bottom:0">Clone the <a href={REPO}>Stack Registry repository</a> (MIT), then point your client at <code>packages/stack-registry-mcp/index.mjs</code> with <code>node</code>. Your agent can then search this directory and pull the install config for any listing, with the date we checked it. No API key, no npm install.</p>
+    </div>
+    <h2>1. Get the server</h2>
+    <CodeBlock label="terminal" code={clone} />
+    <p class="muted">The second line prints the folder path. Append <code>/index.mjs</code> and use that absolute path in place of <code>{PATH}</code> below. Requires Git and Node.js 18+.</p>
+    <h2>2. Add it to your client</h2>
+    <CodeBlock label="Claude Code" code={claude} />
+    <CodeBlock label="Cursor (~/.cursor/mcp.json) or Claude Desktop (claude_desktop_config.json)" code={cursor} />
+    <CodeBlock label="VS Code (.vscode/mcp.json)" code={vscode} />
+    <p class="muted">Restart or reload the client afterwards. Config file locations for each client are covered in <a href="/guides/install-mcp-server-cursor-claude-code-vs-code/">How to install an MCP server in Cursor, Claude Code and VS Code</a>.</p>
+    <h2>3. Ask your agent</h2>
+    <ul>
+      <li>"Find a Postgres MCP server on Stack Registry that doesn't need an API key."</li>
+      <li>"Get the Cursor install config for github-mcp-server from Stack Registry."</li>
+    </ul>
+    <h2>Tools</h2>
+    <ul>
+      <li><code>search_listings</code>: free-text search, with optional <code>category</code>, <code>auth</code>, <code>kind</code>, <code>include_archived</code> and <code>limit</code> filters.</li>
+      <li><code>get_listing</code>: full details for one slug (repo, homepage, tags, verification method).</li>
+      <li><code>get_install_config</code>: the install snippets for a slug, copied verbatim from the maintainer's README, optionally filtered by client.</li>
+      <li><code>list_categories</code>: categories with their active listing counts.</li>
+    </ul>
+    <h2>How we tested it</h2>
+    <p>On {CHECKED} we cloned the public repo into an empty folder with no GitHub credentials, ran the server with Node 24, and connected the official <code>@modelcontextprotocol/sdk</code> 1.32.2 client over stdio. <code>initialize</code>, <code>tools/list</code>, <code>search_listings</code> and <code>get_install_config</code> all returned live data from <a href={`${SITE.url}/api/listings.json`}>/api/listings.json</a>. Source and README: <a href={PKG}>packages/stack-registry-mcp</a>.</p>
+    <p class="muted">Not in the official MCP Registry or on npm yet. Prefer not to run code? The same data is available as <a href="/api/listings.json">JSON</a>, per-listing Markdown at <code>/servers/&lt;slug&gt;.md</code>, and <a href="/llms.txt">llms.txt</a>.</p>
+    <h2>Questions</h2>
+    {faq.map((f) => (<details class="faq"><summary>{f.q}</summary><p class="muted">{f.a}</p></details>))}
+  </div>
+</section>
+<style>
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+</style>
+</Base>

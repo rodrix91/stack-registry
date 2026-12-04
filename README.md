@@ -66,9 +66,9 @@ Every proposal must pass the existing `Static site quality` checks, including th
 
 GitHub's Dependabot **security updates** depend on repository security settings and are subject to a separate platform limit; adding this file alone does not confirm that security alerts or security update PRs have been enabled. The unresolved production advisories and high-risk Astro migration remain tracked in [issue #3](https://github.com/rodrix91/stack-registry/issues/3). Routine update PRs do not resolve those issues until a verified patch has actually been merged.
 
-## MCP server (unpublished)
+## MCP server
 
-`packages/stack-registry-mcp/` is a zero-dependency, read-only MCP server over the public listing JSON (`search_listings`, `get_listing`, `get_install_config`, `list_categories`). Tests: `npm run test:mcp`. It is not published to npm or the MCP Registry and is not listed on the site; see its README for publishing steps, which need the owner's approval.
+`packages/stack-registry-mcp/` is a zero-dependency, read-only MCP server over the public listing JSON (`search_listings`, `get_listing`, `get_install_config`, `list_categories`). Tests: `npm run test:mcp`. Install it from a git clone (see its README or `/guides/use-stack-registry-from-your-agent/` on the site). It is not published to npm or the MCP Registry; publishing needs the owner's approval.
 
 ## Licence
 
