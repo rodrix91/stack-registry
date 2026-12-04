@@ -7,6 +7,7 @@ const faq = [
  ['What does "verified" mean here?', 'We copy install snippets from your official docs and record the date and method on the listing. We only say a tool was run when we actually ran it.'],
  ['How do payments work?', 'Checkout runs on a trusted third-party store (receipts and invoices included). Monthly plans can be cancelled anytime from the receipt email.'],
  ['What if my tool is not accepted?', 'Fast-track fees are refunded if a listing is rejected for anything other than missing information or a broken install.'],
+ ['How is Stack Registry different from bigger directories?', 'Large directories index tens of thousands of servers automatically. We keep a small, curated ledger: install configs copied from official docs and a visible check date on every listing, so readers can install with less guesswork. We are a young site and do not claim large traffic numbers.'],
  ['Can I update my listing?', 'Yes, request a correction any time from the submit page. Changes ship in the next site refresh.'],
 ];
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -23,6 +24,16 @@ const gum = (id: string) => (CHECKOUT_GUMROAD as Record<string, string>)[id] || 
   <div class="stub"><div><span class="amount">{p.price}</span> <span class={hl ? '' : 'dim'}>{p.cadence}</span></div>{href(p.id, p.name) ? <a class={`btn ${hl ? '' : 'primary'}`} style="justify-content:center" href={href(p.id, p.name)} rel="noopener">Get {p.name.toLowerCase()}</a> : <span class={hl ? '' : 'dim'} style="font-weight:600">Checkout opening soon</span>}{gum(p.id) && <a class="gumroad" href={gum(p.id)} rel="noopener" style={`display:block;text-align:center;margin-top:8px;font-size:.85rem;${hl ? 'color:#fff' : ''}`}>Also on Gumroad{p.id === 'sponsorship' ? ' (one-time, 1 week)' : p.id === 'featured' ? ' ($149/month membership)' : ''}</a>}</div>
  </div>; })}</div>
  <p class="dim" style="margin-top:8px;font-size:.9rem">Prices in USD. Checkout runs on Whop, with a Gumroad mirror if you prefer it. Free listings stay available via <a href="/submit/">the submit form</a>.</p>
+ <div class="sheet" style="margin-top:28px;padding:22px 24px;box-shadow:6px 6px 0 var(--cobalt)">
+  <span class="label">Free for every maker</span>
+  <h2 style="font-size:1.5rem;margin:8px 0 10px">Start free: listing, README badge and claim</h2>
+  <ul style="margin:0 0 12px">
+   <li><a href="/submit/">Free listing</a>, reviewed in order, with install configs copied from your docs.</li>
+   <li>A README badge for every listed tool. It links to your listing and shows the date we last checked it; copy it from the "Maintainer kit" box on your listing page.</li>
+   <li>Claim your listing from the same box to send corrections straight to us.</li>
+  </ul>
+  <p class="muted" style="margin:0">Listing in several places? See <a href="/guides/where-to-submit-mcp-server/">where to submit your MCP server in 2026</a>, with free and paid options compared across directories.</p>
+ </div>
 </div></section>
 <section><div class="wrap" style="max-width:820px"><div class="head"><h2>Questions, answered</h2></div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
 </Base>

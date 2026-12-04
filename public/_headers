@@ -12,3 +12,5 @@
   Cache-Control: public, max-age=86400
 /api/*
   Access-Control-Allow-Origin: *
+/badge/*
+  Cache-Control: public, max-age=86400

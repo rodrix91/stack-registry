@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 const arg = process.argv.find((a) => a.startsWith('--base='));
-const PAGES = ['/', '/directory/', '/makers/', '/submit/', '/servers/playwright-mcp/', '/guides/', '/guides/vet-an-mcp-server/', '/contact/', '/stacks/', '/finder/', '/newsletter/', '/about/', '/es/'];
+const PAGES = ['/', '/directory/', '/makers/', '/submit/', '/servers/playwright-mcp/', '/guides/', '/guides/vet-an-mcp-server/', '/guides/where-to-submit-mcp-server/', '/contact/', '/stacks/', '/finder/', '/newsletter/', '/about/', '/es/'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain' };
 let server, base = arg?.slice(7).replace(/\/$/, '');
 if (!base) {
