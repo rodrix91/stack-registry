@@ -2,7 +2,7 @@
 // A broken site can expose an unlimited series of distinct links, while repeated
 // navigation links should never consume more than one queue slot per URL.
 // Query parameters can select different HTTP responses; fragments cannot.
-export const MAX_CRAWL_URLS = 500;
+export const MAX_CRAWL_URLS = 1000;
 // A count limit alone permits hundreds of huge URLs discovered in a 2 MiB
 // HTML page. Bound each queued HTTP request path, including its query.
 export const MAX_CRAWL_PATH_BYTES = 8 * 1024;

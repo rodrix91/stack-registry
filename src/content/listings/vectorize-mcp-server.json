@@ -14,7 +14,7 @@
  "pushed": "2026-11-02",
  "license": "MIT",
  "owner": "vectorize-io",
- "homepage": "https://docs.vectorize.io/developer-guides/mcp-server/",
+ "homepage": "https://docs.vectorize.io/",
  "readme": "https://github.com/vectorize-io/vectorize-mcp-server",
  "slug": "vectorize-mcp-server",
  "configs": [

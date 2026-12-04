@@ -14,7 +14,7 @@
  "pushed": "2026-12-03",
  "license": "MIT",
  "owner": "auth0",
- "homepage": "https://auth0.com/docs/get-started/mcp",
+ "homepage": "https://auth0.com/docs/get-started/auth0-mcp-server",
  "readme": "https://github.com/auth0/auth0-mcp-server",
  "slug": "auth0-mcp-server",
  "configs": [
