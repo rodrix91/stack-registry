@@ -8,17 +8,22 @@ const faq = [
  ['How do payments work?', 'Checkout runs on a trusted third-party store (receipts and invoices included). Monthly plans can be cancelled anytime from the receipt email.'],
  ['What if my tool is not accepted?', 'Fast-track fees are refunded if a listing is rejected for anything other than missing information or a broken install.'],
  ['How is Stack Registry different from bigger directories?', 'Large directories index tens of thousands of servers automatically. We keep a small, curated ledger: install configs copied from official docs and a visible check date on every listing, so readers can install with less guesswork. We are a young site and do not claim large traffic numbers.'],
+ ['What does "Featured" mean here?', 'Featured is a paid placement, and it is always stamped "Featured". Featured and Founding featured listings appear on the homepage rail before our editor\'s picks; the monthly Featured listing is also pinned at the top of its category page. Placements are removed when the paid period ends. Guides, comparisons and editor\'s picks are editorial and are never sold.'],
+ ['What is the refund rule?', 'Fast-track and Founding featured are refunded if we reject the listing for anything other than missing information or a broken install. The monthly Featured listing can be cancelled anytime from the checkout receipt; billing then stops from the next period.'],
+ ['Does the Founding featured listing renew?', 'No. It is a single $29 payment for 30 days of placement, starting the day it goes live. Only 10 founding slots exist.'],
+ ['What do you report back?', 'The page-view count of your listing page from Cloudflare Web Analytics (aggregate and cookieless). We do not track individual visitors or outbound clicks, and we make no traffic promises.'],
  ['Can I update my listing?', 'Yes, request a correction any time from the submit page. Changes ship in the next site refresh.'],
 ];
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 const href = (id: string, name: string) => (CHECKOUT as Record<string, string>)[id] || (SITE.email ? `mailto:${SITE.email}?subject=${encodeURIComponent(name)}` : '');
 const gum = (id: string) => (CHECKOUT_GUMROAD as Record<string, string>)[id] || '';
 ---
-<Base title="For makers — get your MCP server in front of builders" description="Fast-track review, featured listings and weekly sponsorships for MCP server and agent tool makers. Simple pricing, always labelled." jsonld={ld}>
+<Base title="For makers — get your MCP server in front of builders" description="Free listing and README badge, $29 founding featured spot, fast-track review and featured listings for MCP server and agent skill makers. Always labelled." jsonld={ld}>
 <section style="padding-top:64px"><div class="wrap">
  <span class="label">For makers · rate card</span><h1 style="font-size:clamp(2.4rem,5.4vw,4.2rem);margin-top:12px;max-width:860px">Reach builders at the moment they pick their stack.</h1>
  <p class="muted" style="font-size:1.15rem;max-width:640px">Registry readers arrive with intent: they are deciding what to install today. Get filed faster, sit on top of your drawer, or own the week.</p>
- {FOUNDING.checkout && <div class="sheet founding" style="margin-top:36px;padding:24px 26px;box-shadow:8px 8px 0 var(--cobalt)">
+ <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">{FOUNDING.checkout && <a class="btn primary" href="#founding">Founding offer: {FOUNDING.price} for 30 days</a>}<a class="btn" href="/submit/">Submit a tool for free</a></div>
+ {FOUNDING.checkout && <div id="founding" class="sheet founding" style="margin-top:36px;padding:24px 26px;box-shadow:8px 8px 0 var(--cobalt)">
   <span class="label">Founding offer · {FOUNDING.slots} slots</span>
   <h2 style="font-size:1.7rem;margin:8px 0 6px">{FOUNDING.name}: <span style="color:var(--cobalt)">{FOUNDING.price}</span> <span class="dim" style="font-size:1rem">{FOUNDING.cadence}</span></h2>
   <p class="muted" style="margin:0 0 10px;max-width:680px">{FOUNDING.blurb}</p>

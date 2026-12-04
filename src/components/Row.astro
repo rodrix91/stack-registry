@@ -1,9 +1,9 @@
 ---
 import { CATEGORIES, AUTH, fmtStars } from '../data/taxonomy';
-const { l } = Astro.props;
+const { l, featured = false } = Astro.props;
 ---
 <a class="row" href={`/servers/${l.slug}/`} data-cat={l.category} data-auth={l.auth} data-text={`${l.name} ${l.description} ${l.tags.join(' ')} ${l.category}`.toLowerCase()}>
   <span class="id">{l.rid}</span>
-  <span><span class="nm">{l.name}</span>{l.archived && <span class="tagarch">Archived upstream</span>}<span class="ds">{l.description}</span></span>
+  <span><span class="nm">{l.name}</span>{featured && <span class="stamp paid" style="margin-left:8px">Featured</span>}{l.archived && <span class="tagarch">Archived upstream</span>}<span class="ds">{l.description}</span></span>
   <span class="c">{CATEGORIES[l.category]?.name}</span><span class="c au">{AUTH[l.auth]}</span><span class="st">★ {fmtStars(l.stars)}</span>
 </a>

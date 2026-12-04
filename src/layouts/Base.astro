@@ -6,7 +6,8 @@ import { SITE, ANALYTICS } from '../config';
 import { t, type Lang } from '../i18n/ui';
 interface Props { title: string; description?: string; image?: string; jsonld?: object | object[]; lang?: Lang; noindex?: boolean }
 const { title, description = SITE.description, image = '/og/default.png', jsonld, lang = 'en', noindex = false } = Astro.props;
-const fullTitle = title === SITE.name ? `${SITE.name} — ${SITE.tagline}` : `${title} · ${SITE.name}`;
+// Keep <title> within ~65 chars so search results don't truncate it: drop the brand suffix on long titles.
+const fullTitle = title === SITE.name ? `${SITE.name} — verified MCP servers & agent skills` : `${title} · ${SITE.name}`.length > 65 ? title : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
 const tr = t(lang); const path = Astro.url.pathname;

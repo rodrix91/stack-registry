@@ -44,11 +44,14 @@ export const SPONSOR = {
   // Current homepage sponsor. Leave null to show the "your tool here" slot. Never fake this.
   active: null as null | { name: string; url: string; blurb: string },
 };
-export const FEATURED_SLUGS: string[] = []; // paid featured listings (slugs). Empty => editor's picks shown, labelled as such.
+// Paid placements. Both lists are edited by hand on purchase and removed when the paid period ends
+// (start/end dates logged in kurion/pipeline.md). Every paid entry renders with a visible "Featured" stamp.
+export const FEATURED_SLUGS: string[] = []; // homepage rail: $149/mo Featured listing + $29 Founding featured (30 days). Shown before editor's picks.
+export const CATEGORY_PINS: string[] = []; // pinned at the top of their category page: $149/mo Featured listing only.
 export const EDITORS_PICKS = ['playwright-mcp', 'context7', 'github-mcp-server', 'supabase-mcp', 'chrome-devtools-mcp', 'serena'];
 export const PRICING = [
   { id: 'fastTrack', name: 'Fast-track review', price: '$59', cadence: 'one-time', blurb: 'Your listing reviewed and published within 72 hours instead of the free queue.', features: ['Review within 72h', 'Config snippets checked against your docs', 'Listed in the next newsletter "New" section', 'One revision round'] },
-  { id: 'featured', name: 'Featured listing', price: '$149', cadence: '/ month', blurb: 'Top placement in your category and the homepage featured rail.', features: ['Homepage featured rail', 'Pinned in your category', '"Featured" badge (always labelled)', 'Monthly click report', 'Cancel anytime'], highlight: true },
+  { id: 'featured', name: 'Featured listing', price: '$149', cadence: '/ month', blurb: 'Top placement in your category and the homepage featured rail.', features: ['Homepage featured rail', 'Pinned at the top of your category page', '"Featured" stamp (always labelled)', 'Monthly page-view count for your listing page (Cloudflare Web Analytics, aggregate)', 'Cancel anytime'], highlight: true },
   { id: 'sponsorship', name: 'Weekly sponsor', price: '$99', cadence: '/ week', blurb: 'One exclusive sponsor per week across the newsletter and homepage.', features: ['Exclusive: one sponsor per week', 'Newsletter top slot', 'Homepage sponsor card', 'Clearly marked as sponsored'] },
 ] as const;
 export const CLIENTS = ['Cursor', 'Claude Code', 'Claude Desktop', 'VS Code', 'Windsurf', 'Grok Bot'];

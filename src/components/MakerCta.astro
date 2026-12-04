@@ -1,5 +1,5 @@
 ---
-import { PRICING, CHECKOUT, CHECKOUT_GUMROAD } from '../config';
+import { PRICING, CHECKOUT, CHECKOUT_GUMROAD, FOUNDING } from '../config';
 
 interface Props { context?: 'listing' | 'submit' }
 const { context = 'listing' } = Astro.props;
@@ -11,7 +11,8 @@ const gumNote = (id: string) => id === 'sponsorship' ? ' (one-time, 1 week)' : i
 <div class="sheet maker-cta" id="maker-cta">
   <span class="label">For makers</span>
   <h2>Is this your tool?</h2>
-  <p class="muted">Get it featured or fast-tracked. Paid placements are always labelled.</p>
+  <p class="muted">Get it featured or fast-tracked. Paid placements are always labelled. Listing is free: <a href="/submit/">submit a tool</a>.</p>
+  {FOUNDING.checkout && <p class="maker-founding"><strong>Founding offer:</strong> {FOUNDING.price} one-time for 30 days on the homepage featured rail, {FOUNDING.slots} slots only. <a href="/makers/#founding">See what is included →</a></p>}
   <div class="maker-plans">
     {PRICING.map(p => {
       const hl = 'highlight' in p && p.highlight;
@@ -36,6 +37,7 @@ const gumNote = (id: string) => id === 'sponsorship' ? ' (one-time, 1 week)' : i
 .maker-cta{margin-top:28px;padding:22px 24px;box-shadow:6px 6px 0 var(--ink)}
 .maker-cta h2{font-size:1.6rem;margin:8px 0 6px}
 .maker-cta > .muted{margin:0;max-width:640px}
+.maker-founding{margin:12px 0 0;padding:10px 14px;border:1.5px dashed var(--cobalt);border-radius:4px;max-width:720px}
 .maker-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .maker-plan{display:flex;flex-direction:column;gap:10px;padding:16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper)}
 .maker-plan.hl{background:var(--sky)}

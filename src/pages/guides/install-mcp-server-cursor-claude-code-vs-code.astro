@@ -1,0 +1,136 @@
+---
+import Base from '../../layouts/Base.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { SITE } from '../../config';
+
+// Every instruction below is taken from the clients' official docs, read on 2026-12-03 (America/La_Paz):
+// Cursor: https://cursor.com/docs/context/mcp (now redirects to https://docs.grok.com/build/agents-window/mcp)
+// Claude Code: https://code.claude.com/docs/en/mcp
+// VS Code: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+const ROUTE = '/guides/install-mcp-server-cursor-claude-code-vs-code/';
+const CHECKED = '2026-12-03';
+const TITLE = 'How to install an MCP server in Cursor, Claude Code and VS Code';
+const DESCRIPTION = 'Where Cursor, Claude Code and VS Code read MCP config, the exact commands and scopes, and the mistakes that silently break a server. From official docs.';
+const ANSWER = 'Cursor reads mcpServers from .cursor/mcp.json in your project or ~/.cursor/mcp.json globally. Claude Code adds servers with `claude mcp add` (local scope by default, stored in ~/.claude.json; --scope project writes a shared .mcp.json). VS Code\'s new Copilot setup uses a top-level mcpServers object in ~/.copilot/mcp-config.json or a workspace-root .mcp.json; the older .vscode/mcp.json "servers" format belongs to the Local harness, which VS Code says will be removed in February 2027.';
+
+const cursorStdio = `{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    }
+  }
+}`;
+const cursorRemote = `{
+  "mcpServers": {
+    "my-remote-server": {
+      "url": "https://api.example.com/mcp",
+      "headers": { "Authorization": "Bearer \${env:MY_TOKEN}" }
+    }
+  }
+}`;
+const claudeStdio = `claude mcp add --transport stdio playwright -- npx -y @playwright/mcp@latest`;
+const claudeHttp = `claude mcp add --transport http notion https://mcp.notion.com/mcp`;
+const claudeProject = `claude mcp add --transport http shared-server --scope project https://example.com/mcp`;
+const claudeCheck = `claude mcp list`;
+const vscodePortable = `{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "tools": ["*"]
+    }
+  }
+}`;
+const vscodeLegacy = `{
+  "servers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    }
+  }
+}`;
+
+const pitfalls = [
+  ['Claude Code: a JSON entry with a url but no type', 'Claude Code treats an entry without "type" as a stdio server, skips it and reports that it has a "url" but no "type". Add "type": "http" (Claude Code also accepts "streamable-http" as an alias).'],
+  ['Claude Code: forgetting the -- separator', 'For stdio servers, everything after -- is passed to the server untouched. Without it, Claude Code tries to parse the server\'s own flags (like --port) as its options.'],
+  ['Claude Code: a teammate\'s .mcp.json does nothing', 'Project-scoped servers from .mcp.json wait for approval. claude mcp list shows them as "Pending approval"; run claude interactively to approve them.'],
+  ['Cursor: the server works locally but not in Cloud Agents', 'Hosted Cloud Agents do not read ~/.cursor/mcp.json; they use the servers configured at cursor.com/agents and your team\'s servers.'],
+  ['Cursor: envFile on a remote server', 'envFile only works for stdio servers. For HTTP/SSE servers, use ${env:NAME} interpolation with variables from your shell or system environment.'],
+  ['VS Code: copying editor-only fields into the portable file', 'Fields such as inputs, envFile, dev and sandboxEnabled belong to the editor format. VS Code\'s docs say not to copy them into the portable mcpServers file.'],
+  ['Any client: real secrets in a shared file', 'Keep API keys out of files you commit (.mcp.json, .cursor/mcp.json). Use environment-variable references instead.'],
+];
+const faq = [
+  { q: 'Where is the MCP config file in Cursor?', a: 'Project config lives in .cursor/mcp.json in your project; global config lives in ~/.cursor/mcp.json in your home directory. Both use a top-level mcpServers object. You can also install servers from the Customize page.' },
+  { q: 'How do I add an MCP server to Claude Code?', a: 'Run claude mcp add. For a remote server: claude mcp add --transport http <name> <url>. For a local server: claude mcp add --transport stdio <name> -- <command> [args]. Check it with claude mcp list.' },
+  { q: 'What is the difference between local, project and user scope in Claude Code?', a: 'Local (the default) loads only in the project where you added it and is stored privately in ~/.claude.json. Project scope writes .mcp.json at the project root so the team shares it through version control. User scope is stored in ~/.claude.json and is available in all your projects.' },
+  { q: 'Is .vscode/mcp.json deprecated?', a: 'For new Copilot configurations, VS Code\'s docs say to use ~/.copilot/mcp-config.json (or $COPILOT_HOME/mcp-config.json) or a workspace-root .mcp.json instead of .vscode/mcp.json or profile mcp.json. Those older files belong to the Local harness, which VS Code says is deprecated and will be removed in February 2027.' },
+  { q: 'Should I use SSE or HTTP for a remote MCP server?', a: 'Use HTTP (Streamable HTTP) where the server offers it. Claude Code\'s docs call SSE deprecated and recommend HTTP for remote servers; Claude Code v2.1.265 or later falls back to SSE automatically when a server only supports it.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'HowTo', name: TITLE, description: DESCRIPTION, url: `${SITE.url}${ROUTE}`, step: [
+    { '@type': 'HowToStep', position: 1, name: 'Cursor', text: 'Add the server under mcpServers in .cursor/mcp.json (project) or ~/.cursor/mcp.json (global).', url: `${SITE.url}${ROUTE}#cursor` },
+    { '@type': 'HowToStep', position: 2, name: 'Claude Code', text: 'Run claude mcp add with --transport http or --transport stdio, then check with claude mcp list.', url: `${SITE.url}${ROUTE}#claude-code` },
+    { '@type': 'HowToStep', position: 3, name: 'VS Code', text: 'Run MCP: Add Server, or add the server under mcpServers in ~/.copilot/mcp-config.json or a workspace-root .mcp.json.', url: `${SITE.url}${ROUTE}#vs-code` },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={TITLE} description={DESCRIPTION} jsonld={ld}>
+<section style="padding-top:56px">
+  <div class="wrap prose">
+    <span class="label">Guide · checked {CHECKED}</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin-top:12px">{TITLE}</h1>
+    <div class="sheet guide" style="margin-top:24px;padding:20px 24px">
+      <span class="label">Short answer</span>
+      <p style="margin-top:8px;font-size:1.05rem;margin-bottom:0">{ANSWER}</p>
+    </div>
+    <p class="muted" style="margin-top:20px">The examples use <a href="/servers/playwright-mcp/">Playwright MCP</a> as a local (stdio) server. Swap in the command from any listing in our <a href="/directory/">directory</a>; each listing shows the install snippet copied from the project's own README, or links to it when the options change often.</p>
+
+    <h2 id="cursor">Cursor</h2>
+    <p>Create <code>.cursor/mcp.json</code> in your project for project-specific tools, or <code>~/.cursor/mcp.json</code> for tools in every project. You can also install servers from the Customize page. Note: Cursor's MCP docs URL now redirects to the Grok Build docs, which document the same files.</p>
+    <CodeBlock label=".cursor/mcp.json · local server" code={cursorStdio} />
+    <p>For a remote server, give a <code>url</code> (and optional <code>headers</code>). Cursor resolves <code>{'${env:NAME}'}</code>, <code>{'${userHome}'}</code> and <code>{'${workspaceFolder}'}</code> in command, args, env, url and headers.</p>
+    <CodeBlock label=".cursor/mcp.json · remote server" code={cursorRemote} />
+
+    <h2 id="claude-code">Claude Code</h2>
+    <p>Add servers from the terminal with <code>claude mcp add</code>. HTTP is the recommended transport for remote servers.</p>
+    <CodeBlock label="Local (stdio) server" code={claudeStdio} />
+    <CodeBlock label="Remote (HTTP) server" code={claudeHttp} />
+    <p>Scope decides where the server is saved. <strong>Local</strong> is the default: only this project, private to you, stored in <code>~/.claude.json</code>. <strong>Project</strong> writes <code>.mcp.json</code> at the project root so your team shares it through version control. <strong>User</strong> makes it available in all your projects.</p>
+    <CodeBlock label="Share with your team (.mcp.json)" code={claudeProject} />
+    <CodeBlock label="Check status" code={claudeCheck} />
+
+    <h2 id="vs-code">VS Code (GitHub Copilot)</h2>
+    <p>Run <strong>MCP: Add Server</strong> from the Command Palette for guided setup, or <strong>MCP: Browse MCP Servers</strong> to discover servers. For a personal setup, choose <strong>Global › Copilot Global</strong>, which writes <code>~/.copilot/mcp-config.json</code> (or <code>$COPILOT_HOME/mcp-config.json</code>). To share with your team, use a <code>.mcp.json</code> at the workspace root (offered when the experimental <code>chat.mcp.workspaceRootConfig.enabled</code> setting is on). Both files use a top-level <code>mcpServers</code> object:</p>
+    <CodeBlock label="~/.copilot/mcp-config.json or workspace-root .mcp.json" code={vscodePortable} />
+    <p><strong>Older setups:</strong> <code>.vscode/mcp.json</code> and profile <code>mcp.json</code> use a different format with a top-level <code>servers</code> object (plus optional <code>inputs</code> and <code>sandbox</code>). VS Code says that format belongs to the Local harness, which is deprecated and will be removed in February 2027, and recommends the native files above for new Copilot configurations.</p>
+    <CodeBlock label=".vscode/mcp.json (legacy Local harness format)" code={vscodeLegacy} />
+
+    <h2>Mistakes that silently break a server</h2>
+    <ul>{pitfalls.map(([t, d]) => <li><strong>{t}.</strong> {d}</li>)}</ul>
+    <p>Before you add any server, run through our <a href="/guides/vet-an-mcp-server/">10-minute checklist for vetting an MCP server</a>.</p>
+
+    <h2>Questions</h2>
+    {faq.map((f) => (<details class="faq"><summary>{f.q}</summary><p class="muted">{f.a}</p></details>))}
+
+    <h2>Sources</h2>
+    <ul class="muted">
+      <li><a href="https://docs.grok.com/build/agents-window/mcp" rel="noopener">Cursor / Grok Build: Model Context Protocol (MCP)</a></li>
+      <li><a href="https://code.claude.com/docs/en/mcp" rel="noopener">Claude Code: Connect Claude Code to tools via MCP</a></li>
+      <li><a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration" rel="noopener">VS Code: MCP configuration reference</a></li>
+    </ul>
+    <div style="margin-top:36px"><Newsletter /></div>
+  </div>
+</section>
+<style>
+.prose .code{margin:14px 0}
+.faq{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin-top:8px}
+</style>
+</Base>

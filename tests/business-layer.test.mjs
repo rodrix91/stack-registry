@@ -91,6 +91,7 @@ test('webhook idempotency', async () => {
 test('product mapping from src/config.ts', () => {
   assert.equal(productFromWhopPlan('plan_cNb8ZAzXZU4yT'), 'fastTrack');
   assert.equal(productFromWhopPlan('plan_MGSwS0lLOUZYn'), 'featured');
+  assert.equal(productFromWhopPlan('plan_nSbXaIznextNN'), 'founding');
   assert.equal(productFromWhopPlan('plan_fdADqIsvT9qmj'), 'sponsorship');
   assert.equal(productFromWhopPlan('plan_other'), 'unknown');
   assert.equal(productFromGumroad('goykz'), 'fastTrack');
