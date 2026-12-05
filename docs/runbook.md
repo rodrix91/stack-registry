@@ -1,8 +1,8 @@
 # Stack Registry runbook
 
 Production: https://stack-registry-2u7.pages.dev (Cloudflare Pages project `stack-registry`, free plan, no custom domain).
-Repository: https://github.com/rodrix91/stack-registry (private, default branch `master`).
-Stack: Astro 7 static build (`dist/`), `_headers` / `_redirects` in `public/`. No server code in production yet (the business layer lives on branch `feat/business-layer`).
+Repository: https://github.com/rodrix91/stack-registry (public, default branch `master`; verified 4 December 2026).
+Stack: Astro 7 static build (`dist/`), `_headers` / `_redirects` in `public/`. The source and deployment history must be checked separately; this runbook does not establish which commit or server-side components are active in production.
 
 ## 1. Local setup
 ```bash
@@ -12,10 +12,14 @@ npm run build      # -> dist/
 npm run check:build && npm run check:links
 CHROME_PATH=/usr/bin/google-chrome npm run check:a11y   # needs a Chromium; CI installs one
 ```
-Offline unit tests: `npm run test:refresh test:published test:healthcheck test:jsonld test:finder test:directory test:homepage` (run each script).
+Offline unit tests (run each script separately):
+```bash
+npm run test:refresh && npm run test:published && npm run test:healthcheck && npm run test:jsonld && npm run test:finder && npm run test:directory && npm run test:homepage
+```
+The active `Static site quality` workflow runs offline tests, the production dependency audit, build and generated-output checks with read-only permissions. It does not deploy.
 
 ## 2. Deploy
-**Preferred (cloud, no box needed):** push to `master` once `docs/ci-templates/deploy.yml` is moved to `.github/workflows/` (see docs/ci-templates/README.md). Workflow `Deploy to Cloudflare Pages` builds, verifies and runs `wrangler pages deploy`. It only deploys when repository secrets `CLOUDFLARE_API_TOKEN` (scope: Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID` exist; otherwise it logs a notice and deploys nothing.
+**Cloud deployment template (not enabled):** `docs/ci-templates/deploy.yml` is a reference, not an active GitHub workflow as of 4 December 2026. Do not move it into `.github/workflows/`, change credentials, or deploy without the maintainer's explicit approval and a review of deployment triggers, environment gates, permissions and rollback. Check Cloudflare separately for any provider-side automatic deployments; a green repository CI run does not confirm a production deployment.
 
 **Manual (current flow, from a trusted machine with a Cloudflare token in the environment):**
 ```bash
@@ -52,8 +56,8 @@ Content is the source of truth in git (`src/content/listings/*.json`); there is 
 - Daily (agents): `npm run healthcheck`; review failures in `/workspace/kurion/incidents.md`.
 - Weekly: Dependabot PRs (Mondays). Merge only with green CI; production audit blocks moderate+ advisories.
 - Weekly: `npm run refresh -- --dry-run` then `npm run refresh` to update stars and commit dates.
-- Monthly: check Cloudflare usage (Pages builds < 500/month on Free), Actions minutes (private repo: about 2,000 min/month on Free).
-- Any time a secret is suspected leaked: rotate it at the provider, then confirm the gitleaks job is green.
+- Monthly: review current Cloudflare and GitHub Actions usage, billing settings and applicable free quotas in the provider dashboards. Do not assume historical plan limits still apply; stop optional jobs before incurring additional charges.
+- Any time a secret is suspected leaked: follow the provider's revocation and rotation procedure, review access logs and validate the affected integration. The active static-site workflow does not include a Gitleaks job; do not claim a successful secret scan without separate evidence.
 
 ## 6. Secrets policy
 No secret ever goes into the repo. Local values in `.env` (git-ignored, see `.env.example`); CI values in GitHub Actions secrets; runtime values (business layer) via `wrangler pages secret put`. The public `public/<key>.txt` file is the IndexNow key and is public by design.
