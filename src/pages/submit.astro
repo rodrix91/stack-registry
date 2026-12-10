@@ -16,6 +16,7 @@ import { CATEGORIES } from '../data/taxonomy';
  <label>One-line description<textarea name="description" rows="3" maxlength="240" required></textarea></label>
  <label>Your email<input name="email" type="email" required autocomplete="email" /></label>
  <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" name="maintainer" /> I maintain this project</label>
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" name="consent" required style="margin-top:5px" /> <span>I agree that Stack Registry may store these details and email me about this submission only. No newsletter or marketing without a separate opt-in. Delete any time on request (<a href="/privacy/">privacy</a>).</span></label>
  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
  <button class="btn primary" style="justify-self:start" type="submit">Submit for review</button>
  <p id="msg" class="muted" aria-live="polite"></p>

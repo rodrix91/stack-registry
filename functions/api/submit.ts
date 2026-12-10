@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   const s = v.value;
   try {
     const row = await createSubmission(env.KV, { tool_name: s.name, repo_url: s.repo, category: s.category, description: s.description, email: s.email, is_maintainer: s.maintainer, ip_hash: ipHash });
-    await audit(env.KV, 'public', 'submission.created', `submission:${row.id}`, { category: s.category, turnstile: ts });
+    await audit(env.KV, 'public', 'submission.created', `submission:${row.id}`, { category: s.category, turnstile: ts, consent: 'review-contact-v1' });
     return json({ ok: true, id: row.id }, 201);
   } catch (e) {
     if (e instanceof StoreLimitError) return json({ ok: false, error: 'temporarily_unavailable' }, 503, { 'retry-after': '60' });

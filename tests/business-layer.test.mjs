@@ -11,7 +11,7 @@ import { productFromWhopPlan, productFromGumroad } from '../functions/_lib/produ
 import { escapeHtml, csvCell, timingSafeEqual } from '../functions/_lib/http.ts';
 import { verifyTurnstile } from '../functions/_lib/turnstile.ts';
 
-const good = { name: 'Playwright MCP', repo: 'https://github.com/microsoft/playwright-mcp', category: 'browser', description: 'Browser automation for agents.', email: 'Maker@Example.com', maintainer: 'on' };
+const good = { name: 'Playwright MCP', repo: 'https://github.com/microsoft/playwright-mcp', category: 'browser', description: 'Browser automation for agents.', email: 'Maker@Example.com', maintainer: 'on', consent: 'on' };
 
 test('valid submission is normalized', () => {
   const r = validateSubmission(good);
@@ -29,6 +29,7 @@ test('rejects unknown category, long fields, bad email, control/bidi chars', () 
   assert.ok(validateSubmission({ ...good, name: 'x'.repeat(81) }).errors.name);
   assert.ok(validateSubmission({ ...good, description: 'y'.repeat(241) }).errors.description);
   assert.ok(validateSubmission({ ...good, email: 'a@b' }).errors.email);
+  assert.ok(validateSubmission({ ...good, consent: undefined }).errors.consent);
   assert.ok(validateSubmission({ ...good, name: 'evil\u202Etxt' }).errors.name);
   assert.ok(validateSubmission({}).errors.name);
 });

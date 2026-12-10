@@ -11,7 +11,7 @@ const check = (name, cond, extra = '') => { console.log(`${cond ? 'ok  ' : 'FAIL
 const post = (path, body, headers = {}) => fetch(base + path, { method: 'POST', body, headers, redirect: 'manual' });
 const ip = `10.0.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
 const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.append(k, v); return f; };
-const good = { name: 'Integration Tool', repo: 'https://github.com/example/tool', category: 'browser', description: 'Local integration test entry.', email: 'maker@example.com', maintainer: 'on', website: '' };
+const good = { name: 'Integration Tool', repo: 'https://github.com/example/tool', category: 'browser', description: 'Local integration test entry.', email: 'maker@example.com', maintainer: 'on', consent: 'on', website: '' };
 
 let r = await post('/api/submit', form(good), { 'cf-connecting-ip': ip }); let j = await r.json();
 check('submit valid -> 201 with id', r.status === 201 && typeof j.id === 'string' && /^[0-9]{13}[a-f0-9]{8}$/.test(j.id), `status=${r.status} id=${j.id}`);
