@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import { listings } from '../lib';
+import { CATEGORIES, AUTH, fmtStars } from '../data/taxonomy';
+import { SITE } from '../config';
+const all = await listings();
+const DEFAULT = ['playwright-mcp', 'chrome-devtools-mcp', 'browser-mcp'].filter((s) => all.some((l) => l.slug === s));
+const pick = DEFAULT.map((s) => all.find((l) => l.slug === s)!);
+const sorted = [...all].sort((a, b) => a.name.localeCompare(b.name));
+const lic = (l: string) => (l === 'NOASSERTION' ? 'See repo' : l);
+const maxStars = Math.max(...pick.map((l) => l.stars));
+const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Compare MCP servers and agent tools', url: `${SITE.url}/compare/`, description: 'Side-by-side comparison of MCP servers, agent skills and frameworks: auth, license, stars, supported clients and the date each install config was checked.' };
+---
+<Base title="Compare MCP servers & agent tools side by side" description="Compare up to three MCP servers, agent skills or frameworks: auth, license, GitHub stars, supported clients, last commit and the date we checked the install config." jsonld={ld}>
+<section style="padding-top:56px"><div class="wrap">
+  <span class="label">Compare</span><h1 style="font-size:clamp(2.2rem,5vw,3.6rem);margin-top:12px">Compare tools side by side</h1>
+  <p class="muted" style="font-size:1.1rem;max-width:680px">Pick up to three entries. Every value comes from the listing ledger: GitHub metadata from our last refresh and install configs copied from official docs, with the date we checked them.</p>
+  <form class="cmp-pick" id="cmp-form" action="/compare/" method="get">
+    {[0, 1, 2].map((i) => <label>Entry {i + 1}<select name="e" data-i={i}><option value="">— none —</option>{sorted.map((l) => <option value={l.slug} selected={DEFAULT[i] === l.slug}>{l.name}</option>)}</select></label>)}
+    <button class="btn primary" type="submit">Compare</button>
+  </form>
+  <p class="dim" style="margin-top:10px;font-size:.88rem">Tip: press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> anywhere and use "Add to compare" in the quick view.</p>
+  <div class="cmp-wrap" id="cmp-out" aria-live="polite">
+    <table class="cmp"><caption class="sr">Comparison of selected entries</caption>
+      <thead><tr><td></td>{pick.map((l) => <th scope="col"><a href={`/servers/${l.slug}/`}>{l.name}</a></th>)}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Registry ID</th>{pick.map((l) => <td class="mono">{l.rid}</td>)}</tr>
+        <tr><th scope="row">Drawer</th>{pick.map((l) => <td>{CATEGORIES[l.category]?.name}</td>)}</tr>
+        <tr><th scope="row">Auth</th>{pick.map((l) => <td>{AUTH[l.auth]}</td>)}</tr>
+        <tr><th scope="row">Stars</th>{pick.map((l) => <td class:list={[l.stars === maxStars && 'best']}>★ {fmtStars(l.stars)}{l.stars === maxStars && <span class="sr"> (highest)</span>}</td>)}</tr>
+        <tr><th scope="row">License</th>{pick.map((l) => <td>{lic(l.license)}</td>)}</tr>
+        <tr><th scope="row">Last commit</th>{pick.map((l) => <td>{l.pushed}</td>)}</tr>
+        <tr><th scope="row">Config checked</th>{pick.map((l) => <td>{l.verified}</td>)}</tr>
+        <tr><th scope="row">Configs for</th>{pick.map((l) => <td>{l.configs.length ? l.configs.map((c) => c.client).join(', ') : 'See README'}</td>)}</tr>
+        <tr><th scope="row">What it does</th>{pick.map((l) => <td>{l.description}</td>)}</tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="sheet" style="margin-top:32px;padding:20px 22px;box-shadow:6px 6px 0 var(--cobalt)"><span class="label">Maintain one of these?</span><p style="margin:8px 0 0">Listing is free. Paid placements are always stamped. <a href="/submit/">Submit a tool (free)</a> · <a href="/makers/">See the rate card</a></p></div>
+</div></section>
+<script>
+type L = { s: string; n: string; r: string; c: string; a: string; st: number; v: string; p: string; li: string; d: string; cl: string[]; ar?: boolean };
+const form = document.getElementById('cmp-form') as HTMLFormElement;
+const out = document.getElementById('cmp-out')!;
+const sels = [...form.querySelectorAll('select')] as HTMLSelectElement[];
+const SLUG = /^[a-z0-9-]{1,80}$/;
+const fmt = (n: number) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n));
+let idx: { cats: Record<string, string>; auth: Record<string, string>; l: L[] } | null = null;
+const readUrl = () => { const p = new URLSearchParams(location.search); const s = (p.get('s') ?? p.getAll('e').join(',')).split(',').filter((x) => SLUG.test(x)).slice(0, 3); return s; };
+function cell(tr: HTMLTableRowElement, text: string, best = false) { const td = document.createElement('td'); td.textContent = text; if (best) { td.className = 'best'; const s = document.createElement('span'); s.className = 'sr'; s.textContent = ' (best in row)'; td.append(s); } tr.append(td); }
+function render(slugs: string[]) {
+  if (!idx) return;
+  const pick = slugs.map((s) => idx!.l.find((x) => x.s === s)).filter(Boolean) as L[];
+  if (!pick.length) { out.textContent = ''; const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Choose at least one entry above.'; out.append(p); return; }
+  const t = document.createElement('table'); t.className = 'cmp';
+  const cap = document.createElement('caption'); cap.className = 'sr'; cap.textContent = 'Comparison of selected entries'; t.append(cap);
+  const head = t.createTHead().insertRow(); head.append(document.createElement('td'));
+  for (const x of pick) { const th = document.createElement('th'); th.scope = 'col'; const a = document.createElement('a'); a.href = `/servers/${x.s}/`; a.textContent = x.n; th.append(a); head.append(th); }
+  const body = t.createTBody();
+  const maxSt = Math.max(...pick.map((x) => x.st)), newest = pick.map((x) => x.v).sort().pop(), recent = pick.map((x) => x.p).sort().pop();
+  const rows: [string, (x: L) => string, ((x: L) => boolean)?][] = [
+    ['Registry ID', (x) => x.r], ['Drawer', (x) => idx!.cats[x.c] ?? x.c],
+    ['Auth', (x) => idx!.auth[x.a] ?? x.a, (x) => pick.length > 1 && (x.a === 'none') && pick.some((y) => y.a !== 'none')],
+    ['Stars', (x) => '★ ' + fmt(x.st), (x) => pick.length > 1 && x.st === maxSt],
+    ['License', (x) => (x.li === 'NOASSERTION' ? 'See repo' : x.li)],
+    ['Last commit', (x) => x.p + (x.ar ? ' (archived upstream)' : ''), (x) => pick.length > 1 && x.p === recent],
+    ['Config checked', (x) => x.v, (x) => pick.length > 1 && x.v === newest],
+    ['Configs for', (x) => (x.cl.length ? x.cl.join(', ') : 'See README')],
+    ['What it does', (x) => x.d],
+  ];
+  for (const [label, get, best] of rows) { const tr = body.insertRow(); const th = document.createElement('th'); th.scope = 'row'; th.textContent = label; tr.append(th); for (const x of pick) cell(tr, get(x), best?.(x) ?? false); }
+  out.textContent = ''; out.append(t);
+}
+function sync() { const s = sels.map((x) => x.value).filter(Boolean); history.replaceState(null, '', s.length ? `?s=${s.join(',')}` : location.pathname); render(s); try { localStorage.setItem('compare', JSON.stringify(s)); } catch { /* ignore */ } }
+form.addEventListener('submit', (e) => { e.preventDefault(); sync(); });
+for (const s of sels) s.addEventListener('change', sync);
+fetch('/api/search-index.json').then((r) => r.json()).then((j) => {
+  idx = j;
+  let s = readUrl();
+  if (!s.length) { try { const c = JSON.parse(localStorage.getItem('compare') || '[]'); if (Array.isArray(c)) s = c.filter((x) => SLUG.test(x)).slice(0, 3); } catch { /* ignore */ } }
+  if (s.length) { sels.forEach((sel, i) => { sel.value = s[i] && [...sel.options].some((o) => o.value === s[i]) ? s[i] : ''; }); render(sels.map((x) => x.value).filter(Boolean)); }
+}).catch(() => { /* static table stays */ });
+</script>
+</Base>

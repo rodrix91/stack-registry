@@ -42,7 +42,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', 
           : <p class="muted">The maintainers document several install options and change them often, so we link to the source instead of copying a snippet that could go stale. <a href={l.readme} rel="noopener">Read the install section →</a></p>}
         <p class="dim" style="font-size:.88rem;margin-top:14px">Replace placeholder paths and keys with your own. Never paste real secrets into shared configs. Where each client keeps its config: <a href="/guides/install-mcp-server-cursor-claude-code-vs-code/">install an MCP server in Cursor, Claude Code and VS Code</a>.</p>
         <h2 style="font-size:1.5rem;margin-top:34px">Verification note</h2><p class="muted">{l.verification}</p>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:22px"><a class="btn primary" href={l.readme} rel="noopener">Official README ↗</a>{l.homepage && <a class="btn" href={l.homepage} rel="noopener">Website ↗</a>}</div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:22px"><a class="btn primary" href={l.readme} rel="noopener">Official README ↗</a>{l.homepage && <a class="btn" href={l.homepage} rel="noopener">Website ↗</a>}<a class="btn" href={`/compare/?s=${l.slug}`}>Compare with others</a></div>
       </div>
       <dl class="spec" style="margin:0;padding:24px 24px 28px;border-top:0;grid-template-columns:96px 1fr;align-content:start;font-size:.94rem">
         <dt>Repo</dt><dd style="overflow-wrap:anywhere"><a href={`https://github.com/${l.repo}`} rel="noopener">{l.repo}</a></dd>

@@ -22,7 +22,8 @@
     "check:a11y": "node scripts/a11y-check.mjs",
     "test:business": "node --test tests/business-layer.test.mjs tests/admin-auth.test.mjs tests/placements.test.mjs",
     "test:business:integration": "node scripts/business-integration.mjs",
-    "test:mcp": "node --test packages/stack-registry-mcp/test/server.test.mjs"
+    "test:mcp": "node --test packages/stack-registry-mcp/test/server.test.mjs",
+    "check:interactive": "node scripts/interactive-check.mjs"
   },
   "keywords": [],
   "author": "",

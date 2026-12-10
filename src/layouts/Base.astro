@@ -39,9 +39,10 @@ import SubscribeLink from '../components/SubscribeLink.astro';
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><a href="/"><Wordmark /></a><div class="actions"><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span aria-hidden="true">◐</span><span class="tt-label">Dark mode</span></button><button class="menu" aria-expanded="false" aria-controls="rail" id="menu">Index</button></div></div>
+<div class="topbar"><a href="/"><Wordmark /></a><div class="actions"><button class="cmdk-open" type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K"><span aria-hidden="true">⌕</span> Search</button><button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span aria-hidden="true">◐</span><span class="tt-label">Dark mode</span></button><button class="menu" aria-expanded="false" aria-controls="rail" id="menu">Index</button></div></div>
 <aside class="rail" id="rail" aria-label="Site index">
   <a href="/"><Wordmark /></a>
+  <button class="cmdk-open rail-search" type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K"><span aria-hidden="true">⌕</span> Search<kbd>Ctrl K</kbd></button>
   <nav aria-label="Main"><ol>{nav.map(([h, l], i) => <li><a href={h} aria-current={path.startsWith(h) ? 'page' : undefined}><span>0{i + 1}</span>{l}</a></li>)}</ol></nav>
   <a class="submit" href="/submit/"><strong>{tr('cta.submit')} →</strong>Free review. Fast-track in 72h.</a>
   <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span aria-hidden="true">◐</span><span class="tt-label">Dark mode</span></button>
@@ -59,4 +60,5 @@ import SubscribeLink from '../components/SubscribeLink.astro';
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
 const sync=()=>document.querySelectorAll('[data-theme-toggle]').forEach(x=>{const d=isDark();x.setAttribute('aria-pressed',String(d))});
 document.querySelectorAll('[data-theme-toggle]').forEach(x=>x.addEventListener('click',()=>{const n=isDark()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}sync()}));mq.addEventListener?.('change',sync);sync();</script>
+<script is:inline>(function(){var w=window,p=0;function o(){if(w.__cmdk)return w.__cmdk();if(p)return;p=1;var s=document.createElement("script");s.src="/palette.js";s.onload=function(){w.__cmdk&&w.__cmdk()};s.onerror=function(){p=0;location.href="/directory/"};document.head.appendChild(s)}document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-cmdk]");if(b){e.preventDefault();o()}});document.addEventListener("keydown",function(e){if(w.__cmdk)return;var t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));if(((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==="k")||(e.key==="/"&&!typing)){e.preventDefault();o()}})})()</script>
 </body></html>

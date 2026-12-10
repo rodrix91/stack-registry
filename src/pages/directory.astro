@@ -16,7 +16,7 @@ const all = await listings();
   </div>
   <h2 class="sr">Results</h2><p class="dim" id="count" aria-live="polite">{all.length} results</p>
   <div class="ledger"><div class="row ledger-h" aria-hidden="true"><span>No.</span><span>Entry</span><span>Drawer</span><span class="au">Auth</span><span style="text-align:right">Stars</span></div><div id="list">{all.map(l => <Row l={l} />)}</div></div>
-  <p id="empty" hidden class="muted">No match. Try the <a href="/finder/">stack finder</a> or <a href="/submit/">suggest a tool</a>.</p>
+  <p id="empty" hidden class="muted">No match. Try the <a href="/finder/">stack finder</a>, <a href="/compare/">compare tools side by side</a> or <a href="/submit/">suggest a tool</a>.</p>
 </div></section>
 <script>
 import { directoryResults } from '../directory-search.mjs';
