@@ -10,8 +10,8 @@
   "answers"
  ],
  "description": "The official MCP server implementation for the Perplexity API Platform",
- "stars": 2599,
- "pushed": "2026-10-21",
+ "stars": 2691,
+ "pushed": "2026-12-05",
  "license": "MIT",
  "owner": "perplexityai",
  "homepage": "https://docs.perplexity.ai/guides/mcp-server",

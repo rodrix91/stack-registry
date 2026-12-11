@@ -10,8 +10,8 @@
   "pdf"
  ],
  "description": "MCP server that converts PDFs, images, audio, Office documents and web pages to Markdown, with an allow-list of local paths it may read.",
- "stars": 3007,
- "pushed": "2026-12-03",
+ "stars": 3012,
+ "pushed": "2026-12-07",
  "license": "MIT",
  "owner": "zcaceres",
  "homepage": "",

@@ -10,8 +10,8 @@
   "debugging"
  ],
  "description": "Agentic tooling for Sentry",
- "stars": 950,
- "pushed": "2026-10-30",
+ "stars": 990,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "getsentry",
  "homepage": "https://mcp.sentry.dev",

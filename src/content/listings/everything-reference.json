@@ -9,8 +9,8 @@
   "testing"
  ],
  "description": "Official MCP test server that exercises every protocol feature (tools, resources, prompts) for client builders.",
- "stars": 91701,
- "pushed": "2026-10-29",
+ "stars": 92756,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "modelcontextprotocol",
  "homepage": "https://modelcontextprotocol.io",

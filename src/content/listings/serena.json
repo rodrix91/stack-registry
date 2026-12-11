@@ -10,8 +10,8 @@
   "lsp"
  ],
  "description": "A powerful MCP toolkit for coding, providing semantic retrieval and editing capabilities  - the IDE for your agent",
- "stars": 30876,
- "pushed": "2026-10-28",
+ "stars": 32120,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "oraios",
  "homepage": "https://oraios.github.io/serena",

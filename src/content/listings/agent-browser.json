@@ -12,8 +12,8 @@
   "skills"
  ],
  "description": "Browser automation CLI for AI agents from Vercel Labs. Ships an agent skill and an MCP server over stdio (`agent-browser mcp`). First run downloads Chrome for Testing.",
- "stars": 47194,
- "pushed": "2026-11-08",
+ "stars": 56089,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "vercel-labs",
  "homepage": "https://agent-browser.dev",

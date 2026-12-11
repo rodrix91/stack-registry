@@ -11,8 +11,8 @@
   "docs"
  ],
  "description": "Curated Agent Skills for Microsoft and Azure — structured, production-ready skills from Microsoft Learn docs for Claude Code, Cursor, Copilot, Codex and other agents that follow the Agent Skills open standard.",
- "stars": 807,
- "pushed": "2026-11-02",
+ "stars": 838,
+ "pushed": "2026-11-09",
  "license": "CC-BY-4.0",
  "owner": "MicrosoftDocs",
  "homepage": "https://learn.microsoft.com/",

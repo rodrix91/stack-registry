@@ -10,9 +10,9 @@
   "gamedev"
  ],
  "description": "Community plugin to control Blender 3D with any LLM of your choice. Not affiliated with the official Blender Foundation.",
- "stars": 32827,
- "pushed": "2026-10-29",
- "license": "MIT",
+ "stars": 38300,
+ "pushed": "2026-12-08",
+ "license": "GPL-3.0",
  "owner": "ahujasid",
  "homepage": "https://www.mcp-for-blender.com/",
  "readme": "https://github.com/ahujasid/blender-mcp",

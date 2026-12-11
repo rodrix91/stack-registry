@@ -9,8 +9,8 @@
   "automation"
  ],
  "description": "Browser MCP is a Model Context Provider (MCP) server that allows AI applications to control your browser",
- "stars": 7254,
- "pushed": "2026-10-30",
+ "stars": 7474,
+ "pushed": "2026-11-12",
  "license": "Apache-2.0",
  "owner": "BrowserMCP",
  "homepage": "https://browsermcp.io",

@@ -10,8 +10,8 @@
   "ui"
  ],
  "description": "MCP server to provide Figma layout information to AI coding agents like Cursor",
- "stars": 16123,
- "pushed": "2026-10-27",
+ "stars": 16429,
+ "pushed": "2026-12-08",
  "license": "MIT",
  "owner": "GLips",
  "homepage": "https://www.framelink.ai/",

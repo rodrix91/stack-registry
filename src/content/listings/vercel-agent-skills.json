@@ -10,8 +10,8 @@
   "react"
  ],
  "description": "Vercel's official collection of agent skills, installable with the skills CLI and used automatically by the agent when a relevant task comes up.",
- "stars": 33389,
- "pushed": "2026-10-28",
+ "stars": 35801,
+ "pushed": "2026-11-20",
  "license": "MIT",
  "owner": "vercel-labs",
  "homepage": "https://skills.sh/vercel-labs/agent-skills",

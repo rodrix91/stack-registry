@@ -10,8 +10,8 @@
   "installer"
  ],
  "description": "The CLI for the open agent skills ecosystem: find, add, use, check, update and remove skills across Claude Code, Codex, Cursor, OpenCode and 75 more agents. Discover skills at skills.sh.",
- "stars": 37724,
- "pushed": "2026-10-30",
+ "stars": 43200,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "vercel-labs",
  "homepage": "https://skills.sh",

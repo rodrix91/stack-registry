@@ -10,8 +10,8 @@
   "sql"
  ],
  "description": "Local MCP server for querying DuckDB files, in-memory databases and MotherDuck cloud with SQL.",
- "stars": 536,
- "pushed": "2026-10-26",
+ "stars": 547,
+ "pushed": "2026-11-14",
  "license": "MIT",
  "owner": "motherduckdb",
  "homepage": "",

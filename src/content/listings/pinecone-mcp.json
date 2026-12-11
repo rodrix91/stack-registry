@@ -11,7 +11,7 @@
  ],
  "description": "Pinecone's official developer MCP server: search Pinecone docs, configure indexes, and upsert or query records in your projects from Cursor, Claude and other assistants.",
  "stars": 72,
- "pushed": "2026-11-13",
+ "pushed": "2026-12-07",
  "license": "Apache-2.0",
  "owner": "pinecone-io",
  "homepage": "https://docs.pinecone.io",

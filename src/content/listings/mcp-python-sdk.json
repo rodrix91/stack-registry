@@ -10,8 +10,8 @@
   "official"
  ],
  "description": "Official Python SDK for building MCP servers and clients, with the FastMCP-style decorator API and CLI tooling. Security: use mcp 1.30.0+ or 2.2.0+ (several advisories fixed, incl. a high-severity OAuth credential issue).",
- "stars": 24715,
- "pushed": "2026-10-27",
+ "stars": 25123,
+ "pushed": "2026-12-01",
  "license": "MIT",
  "owner": "modelcontextprotocol",
  "homepage": "https://py.sdk.modelcontextprotocol.io/",

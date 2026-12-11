@@ -10,8 +10,8 @@
   "web"
  ],
  "description": "Official Firecrawl MCP server, the context API for AI agents: search, scrape, and interact with the web, plus parse, crawl, map, Agent and Monitor, from any MCP client.",
- "stars": 7729,
- "pushed": "2026-10-29",
+ "stars": 8038,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "firecrawl",
  "homepage": "https://firecrawl.dev",

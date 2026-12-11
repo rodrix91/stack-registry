@@ -10,7 +10,7 @@
   "agent-toolkit"
  ],
  "description": "PayPal's official agent toolkit: PayPal API tools for invoices, orders, subscriptions and more, usable from the OpenAI Agents SDK, LangChain, Vercel AI SDK or as an MCP server.",
- "stars": 201,
+ "stars": 204,
  "pushed": "2026-09-01",
  "license": "Apache-2.0",
  "owner": "paypal",

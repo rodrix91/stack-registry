@@ -12,9 +12,9 @@
   "plugins"
  ],
  "description": "Dependency manager for AI agent context from Microsoft: one apm.yml describes skills, prompts, plugins and MCP servers, and `apm install` configures them across Copilot, Claude, Cursor, Codex and other clients. README positions it as a drop-in for `npx skills add`.",
- "stars": 4287,
- "pushed": "2026-11-06",
- "license": "MIT",
+ "stars": 4552,
+ "pushed": "2026-12-10",
+ "license": "Apache-2.0",
  "owner": "microsoft",
  "homepage": "https://microsoft.github.io/apm/",
  "readme": "https://github.com/microsoft/apm",

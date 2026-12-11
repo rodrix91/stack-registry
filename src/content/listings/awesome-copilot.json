@@ -10,8 +10,8 @@
   "skills"
  ],
  "description": "GitHub-maintained collection of community instructions, custom agents, skills and plugins for GitHub Copilot.",
- "stars": 40606,
- "pushed": "2026-10-30",
+ "stars": 42032,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "github",
  "homepage": "https://awesome-copilot.github.com/",

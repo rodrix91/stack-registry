@@ -10,7 +10,7 @@
   "cli"
  ],
  "description": "Official Google Cloud MCP server that lets AI assistants work with your Google Cloud environment through the gcloud CLI, using your existing gcloud credentials.",
- "stars": 962,
+ "stars": 965,
  "pushed": "2026-10-17",
  "license": "Apache-2.0",
  "owner": "googleapis",

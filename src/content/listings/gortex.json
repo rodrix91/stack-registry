@@ -10,8 +10,8 @@
   "cli"
  ],
  "description": "Local code-intelligence engine: indexes a repo into a graph of functions, classes and call chains, queried by agents via CLI or MCP server (README lists 100+ to 175 tools, configurable). Single static binary for macOS, Linux and Windows.",
- "stars": 2082,
- "pushed": "2026-11-16",
+ "stars": 2902,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "homepage": "https://gortex.dev/",
  "configs": [

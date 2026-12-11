@@ -10,8 +10,8 @@
   "engineering"
  ],
  "description": "Small, composable agent skills for real engineering work, straight from Matt Pocock's .agents directory. Works with any model; installs as a Claude Code or Copilot plugin, Gemini skills, or via npx skills.",
- "stars": 309655,
- "pushed": "2026-11-01",
+ "stars": 344746,
+ "pushed": "2026-12-10",
  "license": "MIT",
  "owner": "mattpocock",
  "homepage": "https://aihero.dev/skills",

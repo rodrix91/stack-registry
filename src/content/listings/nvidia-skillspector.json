@@ -11,8 +11,8 @@
   "prompt-injection"
  ],
  "description": "Security scanner for AI agent skills: detects prompt injection, data exfiltration and supply-chain risks in Claude Code, Codex and MCP skills before you install them.",
- "stars": 25963,
- "pushed": "2026-11-14",
+ "stars": 29447,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "NVIDIA",
  "homepage": "https://docs.nvidia.com/skills/scanning-agent-skills",

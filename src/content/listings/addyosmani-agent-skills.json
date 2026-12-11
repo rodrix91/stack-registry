@@ -11,8 +11,8 @@
   "code-review"
  ],
  "description": "25 production-grade engineering workflow skills for AI coding agents: spec, build, test, review and ship. Installs into 70+ agents via the skills CLI.",
- "stars": 117332,
- "pushed": "2026-11-14",
+ "stars": 124118,
+ "pushed": "2026-12-03",
  "license": "MIT",
  "owner": "addyosmani",
  "homepage": "https://github.com/addyosmani/agent-skills",

@@ -10,8 +10,8 @@
   "google"
  ],
  "description": "Agent Skills and plugins for Google Stitch (design, build and utility plugins), following the Agent Skills open standard. Works with Codex, Antigravity, Gemini CLI, Claude Code, Cursor and OpenCode (manual install). Skills pair with the Stitch MCP server.",
- "stars": 9908,
- "pushed": "2026-08-17",
+ "stars": 17803,
+ "pushed": "2026-12-10",
  "license": "Apache-2.0",
  "homepage": "https://stitch.withgoogle.com/docs/mcp/setup",
  "configs": [

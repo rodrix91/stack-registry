@@ -11,8 +11,8 @@
   "skills"
  ],
  "description": "Official Playwright CLI with skills for coding agents: record and generate Playwright code, inspect selectors and take screenshots. More token-efficient than Playwright MCP because it does not force page data into the model.",
- "stars": 14870,
- "pushed": "2026-11-01",
+ "stars": 15939,
+ "pushed": "2026-12-10",
  "license": "Apache-2.0",
  "owner": "microsoft",
  "homepage": "https://playwright.dev",

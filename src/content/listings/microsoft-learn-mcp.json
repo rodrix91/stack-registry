@@ -12,8 +12,8 @@
   "azure"
  ],
  "description": "Official Microsoft Learn MCP Server — remote Streamable HTTP endpoint with real-time trusted Microsoft docs and code samples for AI assistants. Free, no API key.",
- "stars": 1976,
- "pushed": "2026-10-30",
+ "stars": 2042,
+ "pushed": "2026-12-08",
  "license": "CC-BY-4.0",
  "owner": "MicrosoftDocs",
  "homepage": "https://learn.microsoft.com",

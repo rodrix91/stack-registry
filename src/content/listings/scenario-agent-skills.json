@@ -12,8 +12,8 @@
   "mcp"
  ],
  "description": "Skills for AI agents to create images, video, audio and 3D through the Scenario MCP server, plus expert skill teams that drive Blender, Maya, Unreal and Unity locally. Needs a Scenario account for the MCP part.",
- "stars": 3747,
- "pushed": "2026-11-12",
+ "stars": 5007,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "scenario-labs",
  "homepage": "https://www.skills.sh/scenario-labs/skills",

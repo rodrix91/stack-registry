@@ -10,8 +10,8 @@
   "analytics"
  ],
  "description": "Official ClickHouse MCP server to list databases and tables and run read-only SQL queries, with optional embedded chDB.",
- "stars": 899,
- "pushed": "2026-10-27",
+ "stars": 927,
+ "pushed": "2026-12-10",
  "license": "Apache-2.0",
  "owner": "ClickHouse",
  "homepage": "",

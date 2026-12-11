@@ -10,8 +10,8 @@
   "devops"
  ],
  "description": "Native Go MCP server for Kubernetes and OpenShift: CRUD on any resource, pod logs/exec, events, Helm releases and Tekton pipelines, no kubectl required.",
- "stars": 2207,
- "pushed": "2026-10-30",
+ "stars": 2317,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "containers",
  "homepage": "",

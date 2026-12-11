@@ -10,8 +10,8 @@
   "metrics"
  ],
  "description": "MCP server for Grafana",
- "stars": 3629,
- "pushed": "2026-10-30",
+ "stars": 3761,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "grafana",
  "homepage": "",

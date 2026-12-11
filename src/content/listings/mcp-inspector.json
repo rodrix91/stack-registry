@@ -10,8 +10,8 @@
   "build-mcp"
  ],
  "description": "Deterministic testing tools for MCP servers",
- "stars": 11196,
- "pushed": "2026-10-29",
+ "stars": 11468,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "modelcontextprotocol",
  "homepage": "https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector",

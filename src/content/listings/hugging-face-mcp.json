@@ -10,8 +10,8 @@
   "gradio"
  ],
  "description": "Official Hugging Face MCP server: connect your LLM to the Hugging Face Hub to search models, datasets, papers and Spaces, and call Gradio AI apps as tools.",
- "stars": 327,
- "pushed": "2026-12-02",
+ "stars": 331,
+ "pushed": "2026-12-10",
  "license": "MIT",
  "owner": "huggingface",
  "homepage": "https://huggingface.co/mcp",

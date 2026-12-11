@@ -10,8 +10,8 @@
   "memory"
  ],
  "description": "Official Qdrant MCP server that stores and retrieves memories as embeddings in a Qdrant vector collection.",
- "stars": 1561,
- "pushed": "2026-09-04",
+ "stars": 1586,
+ "pushed": "2026-12-04",
  "license": "Apache-2.0",
  "owner": "qdrant",
  "homepage": "https://qdrant.tech",

@@ -10,8 +10,8 @@
   "database"
  ],
  "description": "Connect Supabase to your AI assistants",
- "stars": 2985,
- "pushed": "2026-10-30",
+ "stars": 3050,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "supabase",
  "homepage": "https://supabase.com/mcp",

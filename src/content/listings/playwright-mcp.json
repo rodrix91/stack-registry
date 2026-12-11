@@ -10,8 +10,8 @@
   "testing"
  ],
  "description": "Microsoft's MCP server for browser automation with Playwright: agents interact with pages through structured accessibility snapshots, so no screenshots or vision model are needed.",
- "stars": 38869,
- "pushed": "2026-10-30",
+ "stars": 40896,
+ "pushed": "2026-12-10",
  "license": "Apache-2.0",
  "owner": "microsoft",
  "homepage": "https://www.npmjs.com/package/@playwright/mcp",

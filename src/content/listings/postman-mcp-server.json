@@ -10,7 +10,7 @@
   "testing"
  ],
  "description": "Postman's official MCP server: connect Claude Code, Cursor, VS Code and other agents to your Postman workspaces, collections, specs and environments, remote or via npm.",
- "stars": 336,
+ "stars": 338,
  "pushed": "2026-12-03",
  "license": "Apache-2.0",
  "owner": "postmanlabs",

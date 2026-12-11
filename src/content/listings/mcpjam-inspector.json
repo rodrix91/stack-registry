@@ -10,8 +10,8 @@
   "debugging"
  ],
  "description": "Open-source testing and evaluation platform for MCP server developers: interactively test tools, prompts, resources and authorization, and run evals against many models.",
- "stars": 2365,
- "pushed": "2026-12-04",
+ "stars": 2377,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "MCPJam",
  "homepage": "https://www.mcpjam.com/",

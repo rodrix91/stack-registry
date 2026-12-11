@@ -10,8 +10,8 @@
   "mcp-apps"
  ],
  "description": "Full-stack MCP framework for building MCP servers and MCP Apps (interactive widgets) for ChatGPT, Claude and other clients, with a project scaffolder and React hooks.",
- "stars": 11050,
- "pushed": "2026-12-03",
+ "stars": 11068,
+ "pushed": "2026-12-09",
  "license": "MIT",
  "owner": "mcp-use",
  "homepage": "https://mcp-use.com",

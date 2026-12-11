@@ -12,7 +12,7 @@
   "cursor"
  ],
  "description": "Portable `.agent/` memory, skills and protocols layer that works across Claude Code, Cursor, Windsurf, OpenCode and other agent harnesses. Last push 2026-10-12.",
- "stars": 2312,
+ "stars": 2322,
  "pushed": "2026-10-12",
  "license": "Apache-2.0",
  "owner": "codejunkie99",

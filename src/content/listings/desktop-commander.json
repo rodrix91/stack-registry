@@ -10,8 +10,8 @@
   "local"
  ],
  "description": "This is MCP server for Claude that gives it terminal control, file system search and diff file editing capabilities",
- "stars": 10173,
- "pushed": "2026-10-30",
+ "stars": 10607,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "wonderwhy-er",
  "homepage": "https://desktopcommander.app/",

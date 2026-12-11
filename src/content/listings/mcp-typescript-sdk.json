@@ -10,8 +10,8 @@
   "official"
  ],
  "description": "Official TypeScript SDK for building MCP servers and clients in Node.js, Bun and Deno.",
- "stars": 13687,
- "pushed": "2026-10-30",
+ "stars": 13900,
+ "pushed": "2026-12-08",
  "license": "NOASSERTION",
  "owner": "modelcontextprotocol",
  "homepage": "https://ts.sdk.modelcontextprotocol.io/v2",

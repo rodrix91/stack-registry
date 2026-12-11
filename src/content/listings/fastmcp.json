@@ -10,8 +10,8 @@
   "build-mcp"
  ],
  "description": "🚀 The fast, Pythonic way to build MCP servers and clients.",
- "stars": 28247,
- "pushed": "2026-10-30",
+ "stars": 28944,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "PrefectHQ",
  "homepage": "https://gofastmcp.com",

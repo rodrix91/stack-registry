@@ -11,8 +11,8 @@
   "mcp"
  ],
  "description": "Plugin and MCP server (9 tools) that keeps coding-agent tool output out of the context window; works across 10+ agents. License is Elastic License 2.0: source-available, not OSI open source. Needs Node 24.15.0 or later.",
- "stars": 34165,
- "pushed": "2026-11-16",
+ "stars": 36119,
+ "pushed": "2026-12-11",
  "license": "Elastic-2.0 (source-available)",
  "owner": "mksglu",
  "homepage": "https://contextmode.ai",

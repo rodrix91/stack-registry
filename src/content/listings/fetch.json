@@ -10,8 +10,8 @@
   "markdown"
  ],
  "description": "Official reference MCP server that fetches a URL and converts the page to Markdown for LLM context. Security: update to mcp-server-fetch 2026.11.27 or later (advisory GHSA-g7v6-hfx3-8rv6, low, published 2026-11-27).",
- "stars": 91701,
- "pushed": "2026-10-29",
+ "stars": 92756,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "modelcontextprotocol",
  "homepage": "https://modelcontextprotocol.io",

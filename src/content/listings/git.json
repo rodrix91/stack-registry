@@ -9,8 +9,8 @@
   "version-control"
  ],
  "description": "Official reference MCP server for reading and manipulating local Git repositories (status, diff, log, commit). Security: update to mcp-server-git 2026.11.27 or later (6 advisories published 2026-11-18 and 6 more on 2026-11-27); do not open untrusted repositories with older versions.",
- "stars": 91701,
- "pushed": "2026-10-29",
+ "stars": 92756,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "modelcontextprotocol",
  "homepage": "https://modelcontextprotocol.io",

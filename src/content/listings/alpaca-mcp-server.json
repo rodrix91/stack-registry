@@ -12,8 +12,8 @@
   "mcp"
  ],
  "description": "Official Alpaca MCP server: market data, option chains and order placement for stocks, ETFs, crypto and options. It can place real trades, so start with a paper trading account.",
- "stars": 1082,
- "pushed": "2026-11-13",
+ "stars": 1172,
+ "pushed": "2026-11-24",
  "license": "MIT",
  "owner": "alpacahq",
  "homepage": "https://github.com/alpacahq/alpaca-mcp-server",

@@ -9,8 +9,8 @@
   "sdk"
  ],
  "description": "Go implementation of the Model Context Protocol for building MCP servers and clients.",
- "stars": 9206,
- "pushed": "2026-10-30",
+ "stars": 9288,
+ "pushed": "2026-12-09",
  "license": "MIT",
  "owner": "mark3labs",
  "homepage": "https://mcp-go.dev/",

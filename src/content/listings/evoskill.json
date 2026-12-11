@@ -10,7 +10,7 @@
   "opencode"
  ],
  "description": "Open-source framework that discovers and synthesizes reusable agent skills from failed trajectories to improve coding agents. Bring your own model provider key. Last push 2026-10-26.",
- "stars": 1297,
+ "stars": 1345,
  "pushed": "2026-10-26",
  "license": "Apache-2.0",
  "owner": "sentient-agi",

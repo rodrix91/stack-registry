@@ -9,8 +9,8 @@
   "timezone"
  ],
  "description": "Official reference MCP server for current time and timezone conversion using IANA timezone names.",
- "stars": 91701,
- "pushed": "2026-10-29",
+ "stars": 92756,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "modelcontextprotocol",
  "homepage": "https://modelcontextprotocol.io",

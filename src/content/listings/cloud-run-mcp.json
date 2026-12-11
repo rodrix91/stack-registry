@@ -11,7 +11,7 @@
  ],
  "description": "Official Google Cloud MCP server and Gemini CLI extension that lets MCP-compatible agents deploy apps to Cloud Run and inspect services, using your Google Cloud credentials.",
  "stars": 643,
- "pushed": "2026-12-03",
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "GoogleCloudPlatform",
  "homepage": "https://cloud.google.com/run",

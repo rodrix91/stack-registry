@@ -9,7 +9,7 @@
   "code-execution"
  ],
  "description": "Giving Claude ability to run code with E2B via MCP (Model Context Protocol)",
- "stars": 392,
+ "stars": 397,
  "pushed": "2026-04-16",
  "license": "Apache-2.0",
  "owner": "e2b-dev",

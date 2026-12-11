@@ -10,7 +10,7 @@
   "embeddings"
  ],
  "description": "Official Jina AI remote MCP server for the Jina Reader, Search, Embeddings and Reranker APIs: read URLs as Markdown, search the web and rerank results from any MCP client.",
- "stars": 928,
+ "stars": 935,
  "pushed": "2026-12-03",
  "license": "Apache-2.0",
  "owner": "jina-ai",

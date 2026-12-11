@@ -11,7 +11,7 @@
  ],
  "description": "Plane's official MCP server: lets an agent read and manage Plane projects, work items, cycles, modules and releases, run locally with an API key or via Plane's hosted endpoint.",
  "stars": 381,
- "pushed": "2026-12-03",
+ "pushed": "2026-12-08",
  "license": "MIT",
  "owner": "makeplane",
  "homepage": "https://plane.so",

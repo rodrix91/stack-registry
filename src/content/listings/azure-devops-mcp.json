@@ -10,8 +10,8 @@
   "repos"
  ],
  "description": "Microsoft's official Azure DevOps MCP server: gives agents work items, repos, pipelines and more, via the recommended hosted remote server or a local stdio server.",
- "stars": 2110,
- "pushed": "2026-12-03",
+ "stars": 2112,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "microsoft",
  "homepage": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server",

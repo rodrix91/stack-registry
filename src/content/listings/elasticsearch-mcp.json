@@ -10,8 +10,8 @@
   "database"
  ],
  "description": "Official Elastic MCP server to list indices, read mappings and run searches and ES|QL queries against an Elasticsearch cluster.",
- "stars": 728,
- "pushed": "2026-10-28",
+ "stars": 744,
+ "pushed": "2026-12-10",
  "license": "Apache-2.0",
  "owner": "elastic",
  "homepage": "https://www.elastic.co/elasticsearch",

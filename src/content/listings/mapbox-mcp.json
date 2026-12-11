@@ -10,8 +10,8 @@
   "routing"
  ],
  "description": "Mapbox's official MCP server for geocoding, POI search, routing, travel-time matrices, isochrones and map rendering, hosted at mcp.mapbox.com or run locally with an access token.",
- "stars": 377,
- "pushed": "2026-12-03",
+ "stars": 378,
+ "pushed": "2026-12-10",
  "license": "MIT",
  "owner": "mapbox",
  "homepage": "https://www.mapbox.com",

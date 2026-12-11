@@ -11,7 +11,7 @@
  ],
  "description": "Official MCP server for Opik, the open-source LLM observability and evaluation platform by Comet: read traces, log scores and save prompt versions from your MCP client.",
  "stars": 226,
- "pushed": "2026-12-03",
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "comet-ml",
  "homepage": "https://www.comet.com/site/products/opik/",

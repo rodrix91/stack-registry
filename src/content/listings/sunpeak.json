@@ -12,8 +12,8 @@
   "framework"
  ],
  "description": "Server-agnostic MCP testing framework and full-stack MCP App framework for ChatGPT Apps, Claude Connectors, and more.",
- "stars": 219,
- "pushed": "2026-11-06",
+ "stars": 223,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "Alignbase",
  "homepage": "https://sunpeak.ai",

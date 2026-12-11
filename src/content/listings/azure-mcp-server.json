@@ -10,8 +10,8 @@
   "microsoft"
  ],
  "description": "Microsoft's official Azure MCP Server: Azure tools in a single server for agents in VS Code, Visual Studio, Claude Code and other clients; you sign in to Azure first.",
- "stars": 3912,
- "pushed": "2026-12-04",
+ "stars": 3929,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "microsoft",
  "homepage": "https://aka.ms/azmcp/2.0-ga",

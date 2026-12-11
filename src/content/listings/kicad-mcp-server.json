@@ -9,8 +9,8 @@
   "mcp"
  ],
  "description": "MCP server that lets LLMs such as Claude drive KiCAD for printed circuit board design. Requires a local KiCAD install.",
- "stars": 3307,
- "pushed": "2026-11-12",
+ "stars": 3883,
+ "pushed": "2026-12-07",
  "license": "MIT",
  "owner": "mixelpixx",
  "homepage": "https://github.com/mixelpixx/KiCAD-MCP-Server",

@@ -10,8 +10,8 @@
   "database"
  ],
  "description": "The official Redis MCP Server is a natural language interface designed for agentic applications to manage and search data in Redis efficiently",
- "stars": 641,
- "pushed": "2026-10-26",
+ "stars": 646,
+ "pushed": "2026-12-10",
  "license": "MIT",
  "owner": "redis",
  "homepage": "https://redis.io/docs/latest/integrate/redis-mcp/",

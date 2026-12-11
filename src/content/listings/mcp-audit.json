@@ -9,7 +9,7 @@
   "python"
  ],
  "description": "APIsec's scanner for MCP configurations: finds exposed secrets and risky access across the MCP servers on your machine. A no-install web app is also available.",
- "stars": 166,
+ "stars": 168,
  "pushed": "2026-08-18",
  "license": "MIT",
  "owner": "apisec-inc",

@@ -10,8 +10,8 @@
   "skills"
  ],
  "description": "Python web scraping framework with fast HTTP, stealth browsers, parsing and crawling, plus an MCP server and an Agent Skill. Responsible use: its README advertises Cloudflare and CAPTCHA handling, so respect each site's terms of service and robots.txt.",
- "stars": 100861,
- "pushed": "2026-11-09",
+ "stars": 109005,
+ "pushed": "2026-12-08",
  "license": "BSD-3-Clause",
  "owner": "D4Vinci",
  "homepage": "https://scrapling.readthedocs.io/en/latest/ai/mcp-server.html",

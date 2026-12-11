@@ -11,8 +11,8 @@
   "rust"
  ],
  "description": "Rust MCP server from the DBX database client: agents list connections, browse tables and run SQL on connections you configured in DBX, with read-only, read/write and full-access modes.",
- "stars": 31210,
- "pushed": "2026-11-23",
+ "stars": 33027,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "t8y2",
  "homepage": "",

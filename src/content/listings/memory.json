@@ -9,8 +9,8 @@
   "knowledge-graph"
  ],
  "description": "Official reference MCP server providing persistent memory as a local knowledge graph of entities and relations. Security: update to @modelcontextprotocol/server-memory 2.2.2 or later (advisory GHSA-48j5-hj63-c82c, medium, published 2026-11-27).",
- "stars": 91701,
- "pushed": "2026-10-29",
+ "stars": 92756,
+ "pushed": "2026-12-11",
  "license": "NOASSERTION",
  "owner": "modelcontextprotocol",
  "homepage": "https://modelcontextprotocol.io",

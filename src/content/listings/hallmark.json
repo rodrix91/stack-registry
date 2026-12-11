@@ -11,8 +11,8 @@
   "lint"
  ],
  "description": "Anti-AI-slop design skill for Claude Code, Cursor, and Codex.",
- "stars": 49897,
- "pushed": "2026-11-05",
+ "stars": 69379,
+ "pushed": "2026-11-11",
  "license": "MIT",
  "owner": "Nutlope",
  "homepage": "https://github.com/Nutlope/hallmark",

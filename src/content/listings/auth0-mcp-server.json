@@ -11,7 +11,7 @@
  ],
  "description": "Auth0's official MCP server (beta) for the Auth0 Management API: create applications, deploy Actions, read logs and manage users in your tenant from Claude, Cursor or Windsurf.",
  "stars": 125,
- "pushed": "2026-12-03",
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "auth0",
  "homepage": "https://auth0.com/docs/get-started/auth0-mcp-server",

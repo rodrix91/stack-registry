@@ -9,8 +9,8 @@
   "confluence"
  ],
  "description": "MCP server for Atlassian tools (Confluence, Jira)",
- "stars": 6069,
- "pushed": "2026-09-19",
+ "stars": 6202,
+ "pushed": "2026-12-10",
  "license": "MIT",
  "owner": "sooperset",
  "homepage": "https://mcp-atlassian.soomiles.com",

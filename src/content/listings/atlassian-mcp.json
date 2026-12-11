@@ -10,7 +10,7 @@
   "atlassian"
  ],
  "description": "Atlassian's official remote MCP server: OAuth access to Jira, Confluence, Jira Service Management, Bitbucket, Compass and Loom for your AI tools, hosted by Atlassian.",
- "stars": 1204,
+ "stars": 1214,
  "pushed": "2026-12-01",
  "license": "Apache-2.0",
  "owner": "atlassian",

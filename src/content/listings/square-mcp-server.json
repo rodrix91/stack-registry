@@ -10,8 +10,8 @@
   "square"
  ],
  "description": "Square's official MCP server for the Square Connect API: payments, orders, catalog and customers, via Square's hosted OAuth server or locally with your own access token.",
- "stars": 112,
- "pushed": "2026-12-04",
+ "stars": 113,
+ "pushed": "2026-12-10",
  "license": "Apache-2.0",
  "owner": "square",
  "homepage": "https://developer.squareup.com/docs/mcp",

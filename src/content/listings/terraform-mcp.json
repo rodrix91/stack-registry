@@ -10,8 +10,8 @@
   "infrastructure"
  ],
  "description": "The Terraform MCP Server provides seamless integration with Terraform ecosystem, enabling advanced automation and interaction capabilities for Infrastructure as Code (IaC) development.",
- "stars": 1556,
- "pushed": "2026-10-30",
+ "stars": 1565,
+ "pushed": "2026-12-10",
  "license": "MPL-2.0",
  "owner": "hashicorp",
  "homepage": "",

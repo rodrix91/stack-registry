@@ -11,8 +11,8 @@
   "headless"
  ],
  "description": "Open-source (MIT), local-first Figma alternative whose MCP server lets agents inspect, modify and export design documents headlessly. Reads .fig files natively.",
- "stars": 9874,
- "pushed": "2026-11-16",
+ "stars": 10625,
+ "pushed": "2026-12-10",
  "license": "MIT",
  "owner": "open-pencil",
  "homepage": "https://openpencil.dev/programmable/mcp-server",

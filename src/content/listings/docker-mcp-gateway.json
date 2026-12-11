@@ -10,8 +10,8 @@
   "catalog"
  ],
  "description": "Docker CLI plugin that runs an MCP gateway in front of containerised MCP servers from the Docker MCP Catalog, with profiles, secrets and OAuth.",
- "stars": 1617,
- "pushed": "2026-10-26",
+ "stars": 1670,
+ "pushed": "2026-11-19",
  "license": "MIT",
  "owner": "docker",
  "homepage": "",

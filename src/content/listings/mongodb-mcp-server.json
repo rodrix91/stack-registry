@@ -9,8 +9,8 @@
   "database"
  ],
  "description": "A Model Context Protocol server to connect to MongoDB databases and MongoDB Atlas Clusters.",
- "stars": 1153,
- "pushed": "2026-10-30",
+ "stars": 1171,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "mongodb-js",
  "homepage": "",

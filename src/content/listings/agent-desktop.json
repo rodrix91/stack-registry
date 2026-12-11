@@ -11,8 +11,8 @@
   "mcp"
  ],
  "description": "Computer-use CLI from Vercel Labs: reads the OS accessibility tree of desktop apps on macOS, Windows and Linux as JSON with refs the agent can click or type on, no screenshots. `agent-desktop mcp` serves every command as an MCP tool over stdio. Snapshots can contain private desktop content.",
- "stars": 24820,
- "pushed": "2026-11-17",
+ "stars": 28803,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "homepage": "https://agent-browser.dev/desktop",
  "configs": [

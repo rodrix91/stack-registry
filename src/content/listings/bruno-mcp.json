@@ -10,7 +10,7 @@
   "testing"
  ],
  "description": "Official Bruno MCP server: lets agents discover, inspect and run requests from local Bruno API collections; collections stay on disk.",
- "stars": 36,
+ "stars": 40,
  "pushed": "2026-11-23",
  "license": "MIT",
  "owner": "usebruno",

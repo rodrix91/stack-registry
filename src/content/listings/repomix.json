@@ -11,8 +11,8 @@
   "codebase"
  ],
  "description": "Packs your entire repository into a single AI-friendly file for LLMs. Also runs as an MCP server (`repomix --mcp`) so assistants can pack local or remote repos without manual prep. README recommends `--sandbox` for untrusted clients.",
- "stars": 29168,
- "pushed": "2026-11-05",
+ "stars": 29823,
+ "pushed": "2026-12-06",
  "license": "MIT",
  "owner": "yamadashy",
  "homepage": "https://repomix.com",

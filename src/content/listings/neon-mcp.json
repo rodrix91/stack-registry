@@ -10,8 +10,8 @@
   "database"
  ],
  "description": "MCP server for interacting with Neon Management API and databases",
- "stars": 659,
- "pushed": "2026-10-30",
+ "stars": 672,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "neondatabase",
  "homepage": "https://mcp-server-neon-jet.vercel.app",

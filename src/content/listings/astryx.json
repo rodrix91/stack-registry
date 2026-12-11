@@ -9,8 +9,8 @@
   "cli"
  ],
  "description": "Meta's open source, customizable design system built on React 19 and StyleX; its CLI is meant to make coding agents aware of Astryx. Currently in beta.",
- "stars": 21357,
- "pushed": "2026-11-10",
+ "stars": 35960,
+ "pushed": "2026-12-11",
  "license": "MIT",
  "owner": "meta",
  "homepage": "https://astryx.atmeta.com",

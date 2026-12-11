@@ -10,8 +10,8 @@
   "infrastructure"
  ],
  "description": "Open source MCP Servers for AWS",
- "stars": 9850,
- "pushed": "2026-10-30",
+ "stars": 10018,
+ "pushed": "2026-12-11",
  "license": "Apache-2.0",
  "owner": "awslabs",
  "homepage": "https://awslabs.github.io/mcp/",
