@@ -1,5 +1,7 @@
 # Stack Registry MCP server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-rodrix91-stack-registry-dc0f62c4/badge.svg)](https://www.tensorblock.co/mcp/servers/github-rodrix91-stack-registry-dc0f62c4)
+
 Read-only [MCP](https://modelcontextprotocol.io) server for [Stack Registry](https://stack-registry-2u7.pages.dev/), a curated directory of MCP servers, agent skill packs and MCP frameworks. Your agent can search the directory, read a listing, and get its install config, which was copied verbatim from the maintainer's README and carries the date it was checked.
 
 - **Zero dependencies.** One Node.js file plus a small library (Node 18+). It talks over stdio, using newline-delimited JSON-RPC 2.0.
