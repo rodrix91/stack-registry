@@ -1,0 +1,36 @@
+{
+ "repo": "crystaldba/postgres-mcp",
+ "path": "",
+ "name": "Postgres MCP Pro",
+ "category": "database",
+ "auth": "none",
+ "tags": [
+  "postgres",
+  "sql",
+  "performance",
+  "index-tuning"
+ ],
+ "description": "Postgres MCP server from Crystal DBA with configurable read/write access and performance analysis for agents: database health checks, index tuning and query plans. Restricted mode limits operations to read-only transactions.",
+ "stars": 3531,
+ "pushed": "2026-11-30",
+ "license": "MIT",
+ "owner": "crystaldba",
+ "homepage": "",
+ "readme": "https://github.com/crystaldba/postgres-mcp",
+ "slug": "postgres-mcp-pro",
+ "configs": [
+  {
+   "client": "Claude Desktop / Cursor, Docker (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"postgres\": {\n      \"command\": \"docker\",\n      \"args\": [\n        \"run\",\n        \"-i\",\n        \"--rm\",\n        \"-e\",\n        \"DATABASE_URI\",\n        \"crystaldba/postgres-mcp\",\n        \"--access-mode=unrestricted\"\n      ],\n      \"env\": {\n        \"DATABASE_URI\": \"postgresql://username:password@localhost:5432/dbname\"\n      }\n    }\n  }\n}"
+  },
+  {
+   "client": "Claude Desktop / Cursor, uvx (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"postgres\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"postgres-mcp\",\n        \"--access-mode=unrestricted\"\n      ],\n      \"env\": {\n        \"DATABASE_URI\": \"postgresql://username:password@localhost:5432/dbname\"\n      }\n    }\n  }\n}"
+  }
+ ],
+ "verified": "2026-12-11",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-11. Not run by Stack Registry. The examples use --access-mode=unrestricted (read/write); the README says to use --access-mode=restricted for read-only transactions.",
+ "kind": "mcp-server"
+}

@@ -1,0 +1,36 @@
+{
+ "repo": "bytebase/dbhub",
+ "path": "",
+ "name": "DBHub",
+ "category": "database",
+ "auth": "none",
+ "tags": [
+  "sql",
+  "postgres",
+  "mysql",
+  "multi-database"
+ ],
+ "description": "Token-conscious database MCP server from Bytebase for PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, ClickHouse and SQLite, with two tools by default, read-only mode, row limits and query timeouts. The README presents it as a maintained replacement for the archived @modelcontextprotocol/server-postgres.",
+ "stars": 4122,
+ "pushed": "2026-12-10",
+ "license": "MIT",
+ "owner": "bytebase",
+ "homepage": "https://dbhub.ai",
+ "readme": "https://github.com/bytebase/dbhub",
+ "slug": "dbhub",
+ "configs": [
+  {
+   "client": "Cursor / Claude Desktop (mcpServers JSON)",
+   "language": "json",
+   "code": "{\n  \"mcpServers\": {\n    \"dbhub\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@bytebase/dbhub@latest\", \"--dsn\", \"postgresql://localhost/mydb\"]\n    }\n  }\n}"
+  },
+  {
+   "client": "HTTP transport (run locally)",
+   "language": "bash",
+   "code": "npx @bytebase/dbhub@latest --transport http --port 8080 --dsn \"postgres://user:password@localhost:5432/dbname?sslmode=disable\""
+  }
+ ],
+ "verified": "2026-12-11",
+ "verification": "Config snippets copied verbatim from the official README on 2026-12-11. Not run by Stack Registry. With --dsn alone, execute_sql can also write; the README says to keep it read-only with a TOML config that sets readonly = true, and to connect with a least-privilege, read-only database user.",
+ "kind": "mcp-server"
+}

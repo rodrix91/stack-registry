@@ -23,6 +23,8 @@ const rows = [
   ['milvus-mcp', 'Milvus vector database collections; optional MILVUS_TOKEN'],
   ['dbx-mcp', 'Connections already configured in the DBX client'],
   ['heroku-mcp', 'Heroku Postgres alongside apps, dynos and add-ons (cloud category)'],
+  ['dbhub', 'One server for Postgres, MySQL, MariaDB, SQL Server, Oracle, ClickHouse and SQLite'],
+  ['postgres-mcp-pro', 'Postgres with configurable read/write access and performance analysis'],
 ].map(([slug, best]) => ({ slug, best, d: bySlug.get(slug) })).filter((r) => r.d);
 const faq = [
   { q: 'What is the best MCP server for Postgres?', a: 'If your Postgres is on Supabase or Neon, use their official servers (Supabase MCP, Neon MCP). For Postgres among other databases, MCP Toolbox for Databases or DBX MCP cover several engines from one server.' },
