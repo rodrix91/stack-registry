@@ -1,0 +1,23 @@
+{
+  "slug": "leilao-de-imoveis-brasil-mcp",
+  "name": "Leilão de Imóveis Brasil MCP",
+  "type": "mcp-server",
+  "tagline": "Search real-estate auctions across Brazil",
+  "description": "Leilão de Imóveis Brasil is an MCP server for searching real-estate auctions in Brazil, with filters by city, state, property type, price and auction date. It offers 5 tools and is free to use with no login or API key. Hosted endpoint: https://leilaodeimoveisbr.com.br/mcp",
+  "homepageUrl": "https://leilaodeimoveisbr.com.br",
+  "githubUrl": "https://github.com/alexgurrao/leilao-de-imoveis-brasil-mcp",
+  "pricing": "free",
+  "categories": ["real-estate", "search", "brazil"],
+  "tags": ["mcp", "real-estate", "auctions", "imoveis", "leilao", "brazil"],
+  "license": "MIT",
+  "githubStars": 0,
+  "lastPushedAt": "2026-12-18T10:34:26Z",
+  "transports": ["streamable-http"],
+  "installMethods": [],
+  "install": null,
+  "compatibility": ["claude-code", "cursor"],
+  "status": "active",
+  "featured": false,
+  "sponsored": false,
+  "verified": false
+}

@@ -1,0 +1,23 @@
+{
+  "slug": "achadinho-mcp",
+  "name": "Achadinho MCP",
+  "type": "mcp-server",
+  "tagline": "Brazilian price comparison with AI-powered deal search",
+  "description": "Achadinho is a Brazilian price-comparison MCP server with AI-powered deal search across major Brazilian retailers. It offers 11 tools and is free to use with no login or API key. Hosted endpoint: https://ofertasachadinhos.com.br/mcp",
+  "homepageUrl": "https://ofertasachadinhos.com.br",
+  "githubUrl": "https://github.com/alexgurrao/achadinho-mcp",
+  "pricing": "free",
+  "categories": ["shopping", "search", "brazil"],
+  "tags": ["mcp", "price-comparison", "deals", "ecommerce", "brazil", "shopping"],
+  "license": "MIT",
+  "githubStars": 0,
+  "lastPushedAt": "2026-12-18T10:34:23Z",
+  "transports": ["streamable-http"],
+  "installMethods": [],
+  "install": null,
+  "compatibility": ["claude-code", "cursor"],
+  "status": "active",
+  "featured": false,
+  "sponsored": false,
+  "verified": false
+}
